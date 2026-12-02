@@ -1,0 +1,769 @@
+{
+  "mo_ta": "Vector thử giao thức v2 khóa cửa (HMAC-SHA256 + nonce, ký cả tin đi lên v2.4). KHÓA THỬ CÔNG KHAI — không dùng cho cửa thật. Định nghĩa: mqtt/README.md, mục \"Giao thức v2\".",
+  "sinh_boi": "mqtt/tao-vector-thu.py (Python hmac); kiểm lại: dashboard/tests/ky-lenh.test.ts (node:crypto)",
+  "k_goc_hex": "000102030405060708090a0b0c0d0e0f101112131415161718191a1b1c1d1e1f",
+  "nha": "nhom3-a7f2",
+  "khoa_cua": [
+    {
+      "cua": "cua-chinh",
+      "k_cua_hex": "1b243a95b70d6caddd1dee4f6381d351602524649ca09e3cbb38072febdcc501"
+    },
+    {
+      "cua": "cua-sau",
+      "k_cua_hex": "70e378d2375e34c04738185e1044ac475b4df580b4d176a6a5a7898ad377cea3"
+    }
+  ],
+  "lenh": [
+    {
+      "ten": "mo",
+      "cua": "cua-chinh",
+      "tin": {
+        "id": "a1b2c3",
+        "lenh": "mo",
+        "nonce": "0123456789abcdef",
+        "ky": "6ac184746758ac3289739be8e860fc3d5614298fd1f555c6895da6b0951d3e17"
+      },
+      "chuoi_chuan": "v1|nhom3-a7f2|cua-chinh|a1b2c3|mo|0123456789abcdef|",
+      "ky": "6ac184746758ac3289739be8e860fc3d5614298fd1f555c6895da6b0951d3e17"
+    },
+    {
+      "ten": "trang_thai",
+      "cua": "cua-chinh",
+      "tin": {
+        "id": "tt01",
+        "lenh": "trang_thai",
+        "nonce": "fedcba9876543210",
+        "ky": "65718f5e7044792125489dc4e992a1ca63a54e8c825129dd8867247b9bc855d8"
+      },
+      "chuoi_chuan": "v1|nhom3-a7f2|cua-chinh|tt01|trang_thai|fedcba9876543210|",
+      "ky": "65718f5e7044792125489dc4e992a1ca63a54e8c825129dd8867247b9bc855d8"
+    },
+    {
+      "ten": "huy_khoa_tam",
+      "cua": "cua-chinh",
+      "tin": {
+        "id": "huy01",
+        "lenh": "huy_khoa_tam",
+        "nonce": "00000000000000ff",
+        "ky": "34d43745f17dd13e897f84d22e90daef3abc734aec78c340f2608402aaf29e08"
+      },
+      "chuoi_chuan": "v1|nhom3-a7f2|cua-chinh|huy01|huy_khoa_tam|00000000000000ff|",
+      "ky": "34d43745f17dd13e897f84d22e90daef3abc734aec78c340f2608402aaf29e08"
+    },
+    {
+      "ten": "them_the",
+      "cua": "cua-chinh",
+      "tin": {
+        "id": "them01",
+        "lenh": "them_the",
+        "nonce": "1111222233334444",
+        "uid": "DE:AD:BE:EF",
+        "ky": "9ce2a73f75c015298879847953f627cec7e8f1eb2d8cbc36e48ada1903c34a38"
+      },
+      "chuoi_chuan": "v1|nhom3-a7f2|cua-chinh|them01|them_the|1111222233334444|DE:AD:BE:EF",
+      "ky": "9ce2a73f75c015298879847953f627cec7e8f1eb2d8cbc36e48ada1903c34a38"
+    },
+    {
+      "ten": "xoa_the",
+      "cua": "cua-chinh",
+      "tin": {
+        "id": "xoa01",
+        "lenh": "xoa_the",
+        "nonce": "5555666677778888",
+        "uid": "11:22:33:44",
+        "ky": "aa72786a4071e8658e78782979a0539eef4fe3b70831181987d74d1eca0fa39a"
+      },
+      "chuoi_chuan": "v1|nhom3-a7f2|cua-chinh|xoa01|xoa_the|5555666677778888|11:22:33:44",
+      "ky": "aa72786a4071e8658e78782979a0539eef4fe3b70831181987d74d1eca0fa39a"
+    },
+    {
+      "ten": "dk_van_tay",
+      "cua": "cua-chinh",
+      "tin": {
+        "id": "dk7",
+        "lenh": "dk_van_tay",
+        "nonce": "9999aaaabbbbcccc",
+        "vt": 7,
+        "ky": "9c4f7aa5adbbd7278c6a0072432abea0cdf5a17cb429649a4f568b280938214e"
+      },
+      "chuoi_chuan": "v1|nhom3-a7f2|cua-chinh|dk7|dk_van_tay|9999aaaabbbbcccc|7",
+      "ky": "9c4f7aa5adbbd7278c6a0072432abea0cdf5a17cb429649a4f568b280938214e"
+    },
+    {
+      "ten": "xoa_van_tay",
+      "cua": "cua-chinh",
+      "tin": {
+        "id": "xvt299",
+        "lenh": "xoa_van_tay",
+        "nonce": "ddddeeeeffff0000",
+        "vt": 299,
+        "ky": "e899903c17a93b41202c2b7b4ce865eb5d4829cfa117092dd333308d283567e2"
+      },
+      "chuoi_chuan": "v1|nhom3-a7f2|cua-chinh|xvt299|xoa_van_tay|ddddeeeeffff0000|299",
+      "ky": "e899903c17a93b41202c2b7b4ce865eb5d4829cfa117092dd333308d283567e2"
+    },
+    {
+      "ten": "che_do_2_lop bat",
+      "cua": "cua-chinh",
+      "tin": {
+        "id": "hl1",
+        "lenh": "che_do_2_lop",
+        "nonce": "0a1b2c3d4e5f6071",
+        "bat": true,
+        "ky": "b18cf2af7f24ed5a72fb9d19c4d138b79fe2b7495ff62222822cae50a8a492d3"
+      },
+      "chuoi_chuan": "v1|nhom3-a7f2|cua-chinh|hl1|che_do_2_lop|0a1b2c3d4e5f6071|1",
+      "ky": "b18cf2af7f24ed5a72fb9d19c4d138b79fe2b7495ff62222822cae50a8a492d3"
+    },
+    {
+      "ten": "che_do_2_lop tat",
+      "cua": "cua-chinh",
+      "tin": {
+        "id": "hl0",
+        "lenh": "che_do_2_lop",
+        "nonce": "8192a3b4c5d6e7f8",
+        "bat": false,
+        "ky": "37de6a07fca1cc95ae4b1bc71835c5e908a37f74fe7a70f29ec40d0f8000e7d7"
+      },
+      "chuoi_chuan": "v1|nhom3-a7f2|cua-chinh|hl0|che_do_2_lop|8192a3b4c5d6e7f8|0",
+      "ky": "37de6a07fca1cc95ae4b1bc71835c5e908a37f74fe7a70f29ec40d0f8000e7d7"
+    },
+    {
+      "ten": "mo cua-sau (cung id + nonce voi ca mo: khac cua -> khac ky)",
+      "cua": "cua-sau",
+      "tin": {
+        "id": "a1b2c3",
+        "lenh": "mo",
+        "nonce": "0123456789abcdef",
+        "ky": "3121e0946ad5a7610bbafc9d9b6e4d3b2b0f0799465df55d60b3bcbe96b47806"
+      },
+      "chuoi_chuan": "v1|nhom3-a7f2|cua-sau|a1b2c3|mo|0123456789abcdef|",
+      "ky": "3121e0946ad5a7610bbafc9d9b6e4d3b2b0f0799465df55d60b3bcbe96b47806"
+    }
+  ],
+  "phan_hoi": [
+    {
+      "ten": "mo xong, nonce doi",
+      "cua": "cua-chinh",
+      "chuoi_chuan": "v1|ph|nhom3-a7f2|cua-chinh|a1b2c3|1|da_mo|9f8e7d6c5b4a3921",
+      "ky": "ce928ed4b779c2338df0b690d9d3de9acdebe39ad8c6cc937fd8189933cce6e9",
+      "tin": {
+        "id": "a1b2c3",
+        "ok": true,
+        "lydo": "da_mo",
+        "t": 1790846500,
+        "nonce_moi": "9f8e7d6c5b4a3921",
+        "ky": "ce928ed4b779c2338df0b690d9d3de9acdebe39ad8c6cc937fd8189933cce6e9"
+      }
+    },
+    {
+      "ten": "tu choi nonce cu, nonce giu nguyen",
+      "cua": "cua-chinh",
+      "chuoi_chuan": "v1|ph|nhom3-a7f2|cua-chinh|x9y8|0|nonce_cu|0123456789abcdef",
+      "ky": "43ce34769511528fa2655b5eb9a3e687e60063a033b9417af5b15379f689d979",
+      "tin": {
+        "id": "x9y8",
+        "ok": false,
+        "lydo": "nonce_cu",
+        "t": 1790846500,
+        "nonce_moi": "0123456789abcdef",
+        "ky": "43ce34769511528fa2655b5eb9a3e687e60063a033b9417af5b15379f689d979"
+      }
+    },
+    {
+      "ten": "tin khong co id dung -> id rong",
+      "cua": "cua-chinh",
+      "chuoi_chuan": "v1|ph|nhom3-a7f2|cua-chinh||0|sai_dinh_dang|0123456789abcdef",
+      "ky": "9fe5af90fc917ea63f004733eab26464719faab2ec564085c70b5ed399ab07ed",
+      "tin": {
+        "id": "",
+        "ok": false,
+        "lydo": "sai_dinh_dang",
+        "t": 1790846500,
+        "nonce_moi": "0123456789abcdef",
+        "ky": "9fe5af90fc917ea63f004733eab26464719faab2ec564085c70b5ed399ab07ed"
+      }
+    }
+  ],
+  "su_kien": [
+    {
+      "ten": "nhatky mo bang the (co gio NTP)",
+      "cua": "cua-chinh",
+      "chuoi_chuan": "v1|sk|nhom3-a7f2|cua-chinh|3|7|1790846500|mo|the|DE:AD:BE:EF|0|The hop le",
+      "ky": "2c04a74017ebe6a4a91b07ae312c267afdc65ea92be8abca924c7d63a3217708",
+      "tin": {
+        "boot": 3,
+        "stt": 7,
+        "t": 1790846500,
+        "su_kien": "mo",
+        "cach": "the",
+        "ma": "DE:AD:BE:EF",
+        "lydo": "The hop le",
+        "sai": 0,
+        "ky": "2c04a74017ebe6a4a91b07ae312c267afdc65ea92be8abca924c7d63a3217708"
+      }
+    },
+    {
+      "ten": "nhatky khoi_dong khong gio NTP (t = null)",
+      "cua": "cua-sau",
+      "chuoi_chuan": "v1|sk|nhom3-a7f2|cua-sau|1|1||khoi_dong|he_thong||0|Bat dien",
+      "ky": "370abedbdb1c2a2457f12b07bed60a94d045a737d3b630c22e2a4293f290f9bc",
+      "tin": {
+        "boot": 1,
+        "stt": 1,
+        "t": null,
+        "su_kien": "khoi_dong",
+        "cach": "he_thong",
+        "lydo": "Bat dien",
+        "sai": 0,
+        "ky": "370abedbdb1c2a2457f12b07bed60a94d045a737d3b630c22e2a4293f290f9bc"
+      }
+    }
+  ],
+  "trang_thai": [
+    {
+      "ten": "trangthai thuong (co gio NTP)",
+      "cua": "cua-chinh",
+      "chuoi_chuan": "v1|tt|nhom3-a7f2|cua-chinh|3|1790846500|khoa|thuong|0|2|1|1|0123456789abcdef|0|0|0",
+      "ky": "98f997961ca96943fcfe44246e5913ffbd8d0466e26df008b73700df5d48d93a",
+      "tin": {
+        "t": 1790846500,
+        "boot": 3,
+        "cua": "khoa",
+        "che_do": "thuong",
+        "sai": 0,
+        "so_the": 2,
+        "van_tay": true,
+        "so_van_tay": 1,
+        "fw": "nop-2.4",
+        "nonce": "0123456789abcdef",
+        "uptime": 120,
+        "heap": 115000,
+        "con_lai": 0,
+        "muc_khoa": 0,
+        "hai_lop": false,
+        "ky": "98f997961ca96943fcfe44246e5913ffbd8d0466e26df008b73700df5d48d93a"
+      }
+    },
+    {
+      "ten": "trangthai khoa_tam + 2 lop (t = null)",
+      "cua": "cua-sau",
+      "chuoi_chuan": "v1|tt|nhom3-a7f2|cua-sau|2||khoa|khoa_tam|5|1|0|0|fedcba9876543210|1|1|28",
+      "ky": "df81241a4786bb6913fdfdf0c37b4c5c7a5d58c7fa6340b762b5ea39f8bee636",
+      "tin": {
+        "t": null,
+        "boot": 2,
+        "cua": "khoa",
+        "che_do": "khoa_tam",
+        "sai": 5,
+        "so_the": 1,
+        "van_tay": false,
+        "so_van_tay": 0,
+        "fw": "nop-2.4",
+        "nonce": "fedcba9876543210",
+        "uptime": 45,
+        "heap": 110000,
+        "con_lai": 28,
+        "muc_khoa": 1,
+        "hai_lop": true,
+        "ky": "df81241a4786bb6913fdfdf0c37b4c5c7a5d58c7fa6340b762b5ea39f8bee636"
+      }
+    }
+  ],
+  "lenh_sai": [
+    {
+      "ten": "ky_sai: doi ky tu cuoi cua chu ky",
+      "cua": "cua-chinh",
+      "nonce_hien_tai": "0123456789abcdef",
+      "id_cuoi": null,
+      "tin": {
+        "id": "a1b2c3",
+        "lenh": "mo",
+        "nonce": "0123456789abcdef",
+        "ky": "6ac184746758ac3289739be8e860fc3d5614298fd1f555c6895da6b0951d3e10"
+      },
+      "ket_qua": "ky_sai",
+      "id_tra_loi": "a1b2c3"
+    },
+    {
+      "ten": "ky_sai: giu chu ky, doi lenh mo -> trang_thai",
+      "cua": "cua-chinh",
+      "nonce_hien_tai": "0123456789abcdef",
+      "id_cuoi": null,
+      "tin": {
+        "id": "a1b2c3",
+        "lenh": "trang_thai",
+        "nonce": "0123456789abcdef",
+        "ky": "6ac184746758ac3289739be8e860fc3d5614298fd1f555c6895da6b0951d3e17"
+      },
+      "ket_qua": "ky_sai",
+      "id_tra_loi": "a1b2c3"
+    },
+    {
+      "ten": "ky_sai: ky bang K_cua cua cua-sau, gui cho cua-chinh",
+      "cua": "cua-chinh",
+      "nonce_hien_tai": "0123456789abcdef",
+      "id_cuoi": null,
+      "tin": {
+        "id": "lac01",
+        "lenh": "mo",
+        "nonce": "0123456789abcdef",
+        "ky": "95842361e75c50472df9915a2aabf51ea5ac91e2630e86a4bfff3a2e79411f0b"
+      },
+      "ket_qua": "ky_sai",
+      "id_tra_loi": "lac01"
+    },
+    {
+      "ten": "nonce_cu: phat lai lenh mo that sau khi nonce da doi",
+      "cua": "cua-chinh",
+      "nonce_hien_tai": "9f8e7d6c5b4a3921",
+      "id_cuoi": null,
+      "tin": {
+        "id": "a1b2c3",
+        "lenh": "mo",
+        "nonce": "0123456789abcdef",
+        "ky": "6ac184746758ac3289739be8e860fc3d5614298fd1f555c6895da6b0951d3e17"
+      },
+      "ket_qua": "nonce_cu",
+      "id_tra_loi": "a1b2c3"
+    },
+    {
+      "ten": "trung_id: ban QoS 1 gui lai, bo im lang (xet truoc nonce)",
+      "cua": "cua-chinh",
+      "nonce_hien_tai": "9f8e7d6c5b4a3921",
+      "id_cuoi": "a1b2c3",
+      "tin": {
+        "id": "a1b2c3",
+        "lenh": "mo",
+        "nonce": "0123456789abcdef",
+        "ky": "6ac184746758ac3289739be8e860fc3d5614298fd1f555c6895da6b0951d3e17"
+      },
+      "ket_qua": "trung_id",
+      "id_tra_loi": null
+    },
+    {
+      "ten": "sai_tham_so: uid chu thuong",
+      "cua": "cua-chinh",
+      "nonce_hien_tai": "1111222233334444",
+      "id_cuoi": null,
+      "tin": {
+        "id": "them01",
+        "lenh": "them_the",
+        "nonce": "1111222233334444",
+        "uid": "de:ad:be:ef",
+        "ky": "9ce2a73f75c015298879847953f627cec7e8f1eb2d8cbc36e48ada1903c34a38"
+      },
+      "ket_qua": "sai_tham_so",
+      "id_tra_loi": "them01"
+    },
+    {
+      "ten": "sai_tham_so: vt = 0",
+      "cua": "cua-chinh",
+      "nonce_hien_tai": "9999aaaabbbbcccc",
+      "id_cuoi": null,
+      "tin": {
+        "id": "dk7",
+        "lenh": "dk_van_tay",
+        "nonce": "9999aaaabbbbcccc",
+        "vt": 0,
+        "ky": "9c4f7aa5adbbd7278c6a0072432abea0cdf5a17cb429649a4f568b280938214e"
+      },
+      "ket_qua": "sai_tham_so",
+      "id_tra_loi": "dk7"
+    },
+    {
+      "ten": "sai_dinh_dang: id chu hoa",
+      "cua": "cua-chinh",
+      "nonce_hien_tai": "0123456789abcdef",
+      "id_cuoi": null,
+      "tin": {
+        "id": "A1B2C3",
+        "lenh": "mo",
+        "nonce": "0123456789abcdef",
+        "ky": "6ac184746758ac3289739be8e860fc3d5614298fd1f555c6895da6b0951d3e17"
+      },
+      "ket_qua": "sai_dinh_dang",
+      "id_tra_loi": ""
+    },
+    {
+      "ten": "sai_dinh_dang: thua truong (khong nam trong chu ky)",
+      "cua": "cua-chinh",
+      "nonce_hien_tai": "0123456789abcdef",
+      "id_cuoi": null,
+      "tin": {
+        "id": "a1b2c3",
+        "lenh": "mo",
+        "nonce": "0123456789abcdef",
+        "ky": "6ac184746758ac3289739be8e860fc3d5614298fd1f555c6895da6b0951d3e17",
+        "t": 1
+      },
+      "ket_qua": "sai_dinh_dang",
+      "id_tra_loi": "a1b2c3"
+    },
+    {
+      "ten": "khong_ho_tro: lenh la",
+      "cua": "cua-chinh",
+      "nonce_hien_tai": "0123456789abcdef",
+      "id_cuoi": null,
+      "tin": {
+        "id": "a1b2c3",
+        "lenh": "mo_het",
+        "nonce": "0123456789abcdef",
+        "ky": "6ac184746758ac3289739be8e860fc3d5614298fd1f555c6895da6b0951d3e17"
+      },
+      "ket_qua": "khong_ho_tro",
+      "id_tra_loi": "a1b2c3"
+    },
+    {
+      "ten": "ky_sai: chu ky hong VA nonce cu -> ky_sai (kiem chu ky TRUOC nonce)",
+      "cua": "cua-chinh",
+      "nonce_hien_tai": "9f8e7d6c5b4a3921",
+      "id_cuoi": null,
+      "tin": {
+        "id": "a1b2c3",
+        "lenh": "mo",
+        "nonce": "0123456789abcdef",
+        "ky": "6ac184746758ac3289739be8e860fc3d5614298fd1f555c6895da6b0951d3e10"
+      },
+      "ket_qua": "ky_sai",
+      "id_tra_loi": "a1b2c3"
+    },
+    {
+      "ten": "ky_sai: K_cua cua-chinh cua NHA KHAC (cung K_goc, cung ten cua) ky lenh cho nha nay",
+      "cua": "cua-chinh",
+      "nonce_hien_tai": "0123456789abcdef",
+      "id_cuoi": null,
+      "tin": {
+        "id": "lac02",
+        "lenh": "mo",
+        "nonce": "0123456789abcdef",
+        "ky": "81d6ce30b08888614c15770488e58dcae8efe50443d2ca2b86221343402c7851"
+      },
+      "ket_qua": "ky_sai",
+      "id_tra_loi": "lac02"
+    },
+    {
+      "ten": "trung_id: id = id_cuoi, thieu ky -> van im lang (xet trung id TRUOC bo truong)",
+      "cua": "cua-chinh",
+      "nonce_hien_tai": "9f8e7d6c5b4a3921",
+      "id_cuoi": "a1b2c3",
+      "tin": {
+        "id": "a1b2c3",
+        "lenh": "mo",
+        "nonce": "0123456789abcdef"
+      },
+      "ket_qua": "trung_id",
+      "id_tra_loi": null
+    },
+    {
+      "ten": "trung_id: id = id_cuoi, lenh la -> van im lang (xet trung id TRUOC ten lenh)",
+      "cua": "cua-chinh",
+      "nonce_hien_tai": "9f8e7d6c5b4a3921",
+      "id_cuoi": "a1b2c3",
+      "tin": {
+        "id": "a1b2c3",
+        "lenh": "mo_het",
+        "nonce": "0123456789abcdef",
+        "ky": "6ac184746758ac3289739be8e860fc3d5614298fd1f555c6895da6b0951d3e17"
+      },
+      "ket_qua": "trung_id",
+      "id_tra_loi": null
+    },
+    {
+      "ten": "sai_tham_so: them_the THIEU uid (buoc 4 chi loai truong la; dung dem doc.size())",
+      "cua": "cua-chinh",
+      "nonce_hien_tai": "1111222233334444",
+      "id_cuoi": null,
+      "tin": {
+        "id": "them01",
+        "lenh": "them_the",
+        "nonce": "1111222233334444",
+        "ky": "9ce2a73f75c015298879847953f627cec7e8f1eb2d8cbc36e48ada1903c34a38"
+      },
+      "ket_qua": "sai_tham_so",
+      "id_tra_loi": "them01"
+    },
+    {
+      "ten": "sai_tham_so: dk_van_tay THIEU vt",
+      "cua": "cua-chinh",
+      "nonce_hien_tai": "9999aaaabbbbcccc",
+      "id_cuoi": null,
+      "tin": {
+        "id": "dk7",
+        "lenh": "dk_van_tay",
+        "nonce": "9999aaaabbbbcccc",
+        "ky": "9c4f7aa5adbbd7278c6a0072432abea0cdf5a17cb429649a4f568b280938214e"
+      },
+      "ket_qua": "sai_tham_so",
+      "id_tra_loi": "dk7"
+    },
+    {
+      "ten": "sai_dinh_dang: null (khong phai object)",
+      "cua": "cua-chinh",
+      "nonce_hien_tai": "0123456789abcdef",
+      "id_cuoi": null,
+      "tin": null,
+      "ket_qua": "sai_dinh_dang",
+      "id_tra_loi": ""
+    },
+    {
+      "ten": "sai_dinh_dang: mang [] (khong phai object)",
+      "cua": "cua-chinh",
+      "nonce_hien_tai": "0123456789abcdef",
+      "id_cuoi": null,
+      "tin": [],
+      "ket_qua": "sai_dinh_dang",
+      "id_tra_loi": ""
+    },
+    {
+      "ten": "sai_dinh_dang: thieu ky",
+      "cua": "cua-chinh",
+      "nonce_hien_tai": "0123456789abcdef",
+      "id_cuoi": null,
+      "tin": {
+        "id": "a1b2c3",
+        "lenh": "mo",
+        "nonce": "0123456789abcdef"
+      },
+      "ket_qua": "sai_dinh_dang",
+      "id_tra_loi": "a1b2c3"
+    },
+    {
+      "ten": "sai_dinh_dang: ky viet hoa",
+      "cua": "cua-chinh",
+      "nonce_hien_tai": "0123456789abcdef",
+      "id_cuoi": null,
+      "tin": {
+        "id": "a1b2c3",
+        "lenh": "mo",
+        "nonce": "0123456789abcdef",
+        "ky": "6AC184746758AC3289739BE8E860FC3D5614298FD1F555C6895DA6B0951D3E17"
+      },
+      "ket_qua": "sai_dinh_dang",
+      "id_tra_loi": "a1b2c3"
+    },
+    {
+      "ten": "sai_dinh_dang: nonce viet hoa",
+      "cua": "cua-chinh",
+      "nonce_hien_tai": "0123456789abcdef",
+      "id_cuoi": null,
+      "tin": {
+        "id": "a1b2c3",
+        "lenh": "mo",
+        "nonce": "0123456789ABCDEF",
+        "ky": "6ac184746758ac3289739be8e860fc3d5614298fd1f555c6895da6b0951d3e17"
+      },
+      "ket_qua": "sai_dinh_dang",
+      "id_tra_loi": "a1b2c3"
+    },
+    {
+      "ten": "sai_dinh_dang: id rong",
+      "cua": "cua-chinh",
+      "nonce_hien_tai": "0123456789abcdef",
+      "id_cuoi": null,
+      "tin": {
+        "id": "",
+        "lenh": "mo",
+        "nonce": "0123456789abcdef",
+        "ky": "6ac184746758ac3289739be8e860fc3d5614298fd1f555c6895da6b0951d3e17"
+      },
+      "ket_qua": "sai_dinh_dang",
+      "id_tra_loi": ""
+    },
+    {
+      "ten": "sai_dinh_dang: id 24 ky tu",
+      "cua": "cua-chinh",
+      "nonce_hien_tai": "0123456789abcdef",
+      "id_cuoi": null,
+      "tin": {
+        "id": "aaaaaaaaaaaaaaaaaaaaaaaa",
+        "lenh": "mo",
+        "nonce": "0123456789abcdef",
+        "ky": "6ac184746758ac3289739be8e860fc3d5614298fd1f555c6895da6b0951d3e17"
+      },
+      "ket_qua": "sai_dinh_dang",
+      "id_tra_loi": ""
+    },
+    {
+      "ten": "sai_dinh_dang: lenh la so",
+      "cua": "cua-chinh",
+      "nonce_hien_tai": "0123456789abcdef",
+      "id_cuoi": null,
+      "tin": {
+        "id": "a1b2c3",
+        "lenh": 1,
+        "nonce": "0123456789abcdef",
+        "ky": "6ac184746758ac3289739be8e860fc3d5614298fd1f555c6895da6b0951d3e17"
+      },
+      "ket_qua": "sai_dinh_dang",
+      "id_tra_loi": "a1b2c3"
+    },
+    {
+      "ten": "sai_dinh_dang: mo kem tham so bat (truong thua)",
+      "cua": "cua-chinh",
+      "nonce_hien_tai": "0123456789abcdef",
+      "id_cuoi": null,
+      "tin": {
+        "id": "a1b2c3",
+        "lenh": "mo",
+        "nonce": "0123456789abcdef",
+        "ky": "6ac184746758ac3289739be8e860fc3d5614298fd1f555c6895da6b0951d3e17",
+        "bat": true
+      },
+      "ket_qua": "sai_dinh_dang",
+      "id_tra_loi": "a1b2c3"
+    },
+    {
+      "ten": "sai_tham_so: vt la chuoi \"7\"",
+      "cua": "cua-chinh",
+      "nonce_hien_tai": "9999aaaabbbbcccc",
+      "id_cuoi": null,
+      "tin": {
+        "id": "dk7",
+        "lenh": "dk_van_tay",
+        "nonce": "9999aaaabbbbcccc",
+        "vt": "7",
+        "ky": "9c4f7aa5adbbd7278c6a0072432abea0cdf5a17cb429649a4f568b280938214e"
+      },
+      "ket_qua": "sai_tham_so",
+      "id_tra_loi": "dk7"
+    },
+    {
+      "ten": "sai_tham_so: vt = 7.5",
+      "cua": "cua-chinh",
+      "nonce_hien_tai": "9999aaaabbbbcccc",
+      "id_cuoi": null,
+      "tin": {
+        "id": "dk7",
+        "lenh": "dk_van_tay",
+        "nonce": "9999aaaabbbbcccc",
+        "vt": 7.5,
+        "ky": "9c4f7aa5adbbd7278c6a0072432abea0cdf5a17cb429649a4f568b280938214e"
+      },
+      "ket_qua": "sai_tham_so",
+      "id_tra_loi": "dk7"
+    },
+    {
+      "ten": "sai_tham_so: bat = 1 (so, khong phai true/false)",
+      "cua": "cua-chinh",
+      "nonce_hien_tai": "0a1b2c3d4e5f6071",
+      "id_cuoi": null,
+      "tin": {
+        "id": "hl1",
+        "lenh": "che_do_2_lop",
+        "nonce": "0a1b2c3d4e5f6071",
+        "bat": 1,
+        "ky": "b18cf2af7f24ed5a72fb9d19c4d138b79fe2b7495ff62222822cae50a8a492d3"
+      },
+      "ket_qua": "sai_tham_so",
+      "id_tra_loi": "hl1"
+    },
+    {
+      "ten": "sai_tham_so: uid 7 byte",
+      "cua": "cua-chinh",
+      "nonce_hien_tai": "5555666677778888",
+      "id_cuoi": null,
+      "tin": {
+        "id": "xoa01",
+        "lenh": "xoa_the",
+        "nonce": "5555666677778888",
+        "uid": "04:11:22:33:44:55:66",
+        "ky": "aa72786a4071e8658e78782979a0539eef4fe3b70831181987d74d1eca0fa39a"
+      },
+      "ket_qua": "sai_tham_so",
+      "id_tra_loi": "xoa01"
+    }
+  ],
+  "tin_tho": [
+    {
+      "ten": "hop_le: dung nguyen chuoi server gui",
+      "cua": "cua-chinh",
+      "nonce_hien_tai": "0123456789abcdef",
+      "id_cuoi": null,
+      "tho": "{\"id\":\"a1b2c3\",\"lenh\":\"mo\",\"nonce\":\"0123456789abcdef\",\"ky\":\"6ac184746758ac3289739be8e860fc3d5614298fd1f555c6895da6b0951d3e17\"}",
+      "ket_qua": "hop_le",
+      "id_tra_loi": "a1b2c3"
+    },
+    {
+      "ten": "hop_le: co dau cach, xuong dong CRLF, escape \\u006f trong gia tri",
+      "cua": "cua-chinh",
+      "nonce_hien_tai": "0123456789abcdef",
+      "id_cuoi": null,
+      "tho": "{ \"id\" : \"a1b2c3\",\r\n  \"lenh\" : \"m\\u006f\",\n  \"nonce\" : \"0123456789abcdef\",\t\"ky\" : \"6ac184746758ac3289739be8e860fc3d5614298fd1f555c6895da6b0951d3e17\" }\n",
+      "ket_qua": "hop_le",
+      "id_tra_loi": "a1b2c3"
+    },
+    {
+      "ten": "sai_tham_so: vt viet 7.0 (so thuc, chu ky van dung)",
+      "cua": "cua-chinh",
+      "nonce_hien_tai": "9999aaaabbbbcccc",
+      "id_cuoi": null,
+      "tho": "{\"id\":\"dk7\",\"lenh\":\"dk_van_tay\",\"nonce\":\"9999aaaabbbbcccc\",\"vt\":7.0,\"ky\":\"9c4f7aa5adbbd7278c6a0072432abea0cdf5a17cb429649a4f568b280938214e\"}",
+      "ket_qua": "sai_tham_so",
+      "id_tra_loi": "dk7"
+    },
+    {
+      "ten": "sai_tham_so: vt viet 7e0",
+      "cua": "cua-chinh",
+      "nonce_hien_tai": "9999aaaabbbbcccc",
+      "id_cuoi": null,
+      "tho": "{\"id\":\"dk7\",\"lenh\":\"dk_van_tay\",\"nonce\":\"9999aaaabbbbcccc\",\"vt\":7e0,\"ky\":\"9c4f7aa5adbbd7278c6a0072432abea0cdf5a17cb429649a4f568b280938214e\"}",
+      "ket_qua": "sai_tham_so",
+      "id_tra_loi": "dk7"
+    },
+    {
+      "ten": "sai_tham_so: vt viet 70e-1",
+      "cua": "cua-chinh",
+      "nonce_hien_tai": "9999aaaabbbbcccc",
+      "id_cuoi": null,
+      "tho": "{\"id\":\"dk7\",\"lenh\":\"dk_van_tay\",\"nonce\":\"9999aaaabbbbcccc\",\"vt\":70e-1,\"ky\":\"9c4f7aa5adbbd7278c6a0072432abea0cdf5a17cb429649a4f568b280938214e\"}",
+      "ket_qua": "sai_tham_so",
+      "id_tra_loi": "dk7"
+    },
+    {
+      "ten": "sai_dinh_dang: khoa trung id (JSON.parse / json.loads mac dinh lay khoa sau)",
+      "cua": "cua-chinh",
+      "nonce_hien_tai": "0123456789abcdef",
+      "id_cuoi": null,
+      "tho": "{\"id\":\"zz\",\"id\":\"a1b2c3\",\"lenh\":\"mo\",\"nonce\":\"0123456789abcdef\",\"ky\":\"6ac184746758ac3289739be8e860fc3d5614298fd1f555c6895da6b0951d3e17\"}",
+      "ket_qua": "sai_dinh_dang",
+      "id_tra_loi": ""
+    },
+    {
+      "ten": "sai_dinh_dang: khoa trung lenh",
+      "cua": "cua-chinh",
+      "nonce_hien_tai": "0123456789abcdef",
+      "id_cuoi": null,
+      "tho": "{\"id\":\"a1b2c3\",\"lenh\":\"xoa_the\",\"lenh\":\"mo\",\"nonce\":\"0123456789abcdef\",\"ky\":\"6ac184746758ac3289739be8e860fc3d5614298fd1f555c6895da6b0951d3e17\"}",
+      "ket_qua": "sai_dinh_dang",
+      "id_tra_loi": ""
+    },
+    {
+      "ten": "sai_dinh_dang: khoa trung trong object long nhau",
+      "cua": "cua-chinh",
+      "nonce_hien_tai": "0123456789abcdef",
+      "id_cuoi": null,
+      "tho": "{\"id\":\"a1b2c3\",\"lenh\":\"mo\",\"nonce\":\"0123456789abcdef\",\"ky\":\"6ac184746758ac3289739be8e860fc3d5614298fd1f555c6895da6b0951d3e17\",\"x\":{\"a\":1,\"a\":2}}",
+      "ket_qua": "sai_dinh_dang",
+      "id_tra_loi": ""
+    },
+    {
+      "ten": "sai_dinh_dang: NaN (json.loads mac dinh nhan, JSON.parse khong)",
+      "cua": "cua-chinh",
+      "nonce_hien_tai": "9999aaaabbbbcccc",
+      "id_cuoi": null,
+      "tho": "{\"id\":\"dk7\",\"lenh\":\"dk_van_tay\",\"nonce\":\"9999aaaabbbbcccc\",\"vt\":NaN,\"ky\":\"9c4f7aa5adbbd7278c6a0072432abea0cdf5a17cb429649a4f568b280938214e\"}",
+      "ket_qua": "sai_dinh_dang",
+      "id_tra_loi": ""
+    },
+    {
+      "ten": "sai_dinh_dang: JSON hong (dau phay cuoi)",
+      "cua": "cua-chinh",
+      "nonce_hien_tai": "0123456789abcdef",
+      "id_cuoi": null,
+      "tho": "{\"id\":\"a1b2c3\",\"lenh\":\"mo\",\"nonce\":\"0123456789abcdef\",\"ky\":\"6ac184746758ac3289739be8e860fc3d5614298fd1f555c6895da6b0951d3e17\",}",
+      "ket_qua": "sai_dinh_dang",
+      "id_tra_loi": ""
+    }
+  ]
+}

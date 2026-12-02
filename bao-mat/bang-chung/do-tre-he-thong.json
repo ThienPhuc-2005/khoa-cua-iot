@@ -1,0 +1,303 @@
+{
+  "mo_ta": "Do tre bam Mo tren web -> phanhoi ky dung (kiem-thu/do-tre.mjs). p95 = hang gan nhat (ceil(0.95 n)). ms_client: script gui POST -> nhan HTTP; ms_server: xongLuc - guiLuc cua ket qua lenh.",
+  "may": {
+    "node": "v24.13.0",
+    "server_pid": 24492
+  },
+  "cua": {
+    "cua-gia": {
+      "cua": "cua-gia",
+      "thiet_bi": "thiet bi gia TS trong server (tien trinh con, cung may)",
+      "duong_di": "POST /api/lenh (cho=true) -> server ky HMAC-SHA256 + nonce -> Mosquitto TLS 127.0.0.1:8883 -> thiet bi kiem 10 buoc, mo, ky phanhoi -> broker -> server kiem chu ky phanhoi -> tra HTTP",
+      "bat_dau": "2026-10-12T09:05:54.558Z",
+      "ket_thuc": "2026-10-12T09:07:22.485Z",
+      "so_lan_thu": 20,
+      "khong_tinh": [],
+      "client_ms": {
+        "n": 20,
+        "trung_vi": 99.2,
+        "p95": 112.1,
+        "min": 91.7,
+        "max": 114.4,
+        "trung_binh": 100.7
+      },
+      "server_ms": {
+        "n": 20,
+        "trung_vi": 94.5,
+        "p95": 109,
+        "min": 86,
+        "max": 109,
+        "trung_binh": 95.4
+      },
+      "mau": [
+        {
+          "lan": 1,
+          "ms_client": 99.1,
+          "ms_server": 95,
+          "id": "20d0ae94abe90700"
+        },
+        {
+          "lan": 2,
+          "ms_client": 107.1,
+          "ms_server": 101,
+          "id": "263c2dd6cb6f1f78"
+        },
+        {
+          "lan": 3,
+          "ms_client": 97.1,
+          "ms_server": 90,
+          "id": "f4e1970408607864"
+        },
+        {
+          "lan": 4,
+          "ms_client": 98.9,
+          "ms_server": 93,
+          "id": "b9fa09cd32fcf37a"
+        },
+        {
+          "lan": 5,
+          "ms_client": 111.2,
+          "ms_server": 106,
+          "id": "83178ff8958ce9e7"
+        },
+        {
+          "lan": 6,
+          "ms_client": 99.3,
+          "ms_server": 95,
+          "id": "e5d93ed514bcbc00"
+        },
+        {
+          "lan": 7,
+          "ms_client": 102.9,
+          "ms_server": 95,
+          "id": "03104b383e301ae2"
+        },
+        {
+          "lan": 8,
+          "ms_client": 98.9,
+          "ms_server": 93,
+          "id": "ce9e1907e929a7ef"
+        },
+        {
+          "lan": 9,
+          "ms_client": 91.7,
+          "ms_server": 87,
+          "id": "03c5cd7bbe858f63"
+        },
+        {
+          "lan": 10,
+          "ms_client": 114.4,
+          "ms_server": 109,
+          "id": "b423fba01a66980e"
+        },
+        {
+          "lan": 11,
+          "ms_client": 99.9,
+          "ms_server": 94,
+          "id": "bad74464d34eb399"
+        },
+        {
+          "lan": 12,
+          "ms_client": 112.1,
+          "ms_server": 109,
+          "id": "10703e1d004b4ef4"
+        },
+        {
+          "lan": 13,
+          "ms_client": 94,
+          "ms_server": 89,
+          "id": "ae84528270c65c60"
+        },
+        {
+          "lan": 14,
+          "ms_client": 100.4,
+          "ms_server": 96,
+          "id": "d15421073765cbd8"
+        },
+        {
+          "lan": 15,
+          "ms_client": 96.6,
+          "ms_server": 91,
+          "id": "b532b5b02d2673db"
+        },
+        {
+          "lan": 16,
+          "ms_client": 95.6,
+          "ms_server": 89,
+          "id": "c1f9e08ab5af8049"
+        },
+        {
+          "lan": 17,
+          "ms_client": 92.4,
+          "ms_server": 86,
+          "id": "9df7f4f649b80783"
+        },
+        {
+          "lan": 18,
+          "ms_client": 110.5,
+          "ms_server": 106,
+          "id": "f353db5a91828bc9"
+        },
+        {
+          "lan": 19,
+          "ms_client": 99.6,
+          "ms_server": 96,
+          "id": "2e33892826b967a8"
+        },
+        {
+          "lan": 20,
+          "ms_client": 92.8,
+          "ms_server": 88,
+          "id": "4c2178c865797069"
+        }
+      ]
+    },
+    "cua-chinh": {
+      "cua": "cua-chinh",
+      "thiet_bi": "firmware nop-2.2 tren Velxio (QEMU ESP32, WiFi ao slirp, container docker)",
+      "duong_di": "POST /api/lenh (cho=true) -> server ky HMAC-SHA256 + nonce -> Mosquitto TLS 127.0.0.1:8883 -> thiet bi kiem 10 buoc, mo, ky phanhoi -> broker -> server kiem chu ky phanhoi -> tra HTTP",
+      "bat_dau": "2026-10-12T09:07:23.013Z",
+      "ket_thuc": "2026-10-12T09:08:17.495Z",
+      "so_lan_thu": 20,
+      "khong_tinh": [],
+      "client_ms": {
+        "n": 20,
+        "trung_vi": 152.5,
+        "p95": 188.4,
+        "min": 124,
+        "max": 195.8,
+        "trung_binh": 153
+      },
+      "server_ms": {
+        "n": 20,
+        "trung_vi": 144.5,
+        "p95": 183,
+        "min": 120,
+        "max": 191,
+        "trung_binh": 147.7
+      },
+      "mau": [
+        {
+          "lan": 1,
+          "ms_client": 130,
+          "ms_server": 125,
+          "id": "fd2959c845d25329"
+        },
+        {
+          "lan": 2,
+          "ms_client": 195.8,
+          "ms_server": 191,
+          "id": "38470e9032a1d47d"
+        },
+        {
+          "lan": 3,
+          "ms_client": 124,
+          "ms_server": 120,
+          "id": "4af765ce805ac8ff"
+        },
+        {
+          "lan": 4,
+          "ms_client": 156.9,
+          "ms_server": 153,
+          "id": "b0b4fe87eb89d99f"
+        },
+        {
+          "lan": 5,
+          "ms_client": 153.1,
+          "ms_server": 143,
+          "id": "3a908205d5547cd7"
+        },
+        {
+          "lan": 6,
+          "ms_client": 162.6,
+          "ms_server": 159,
+          "id": "39a777dae3523db8"
+        },
+        {
+          "lan": 7,
+          "ms_client": 134.9,
+          "ms_server": 129,
+          "id": "269c8dbbef676017"
+        },
+        {
+          "lan": 8,
+          "ms_client": 149.1,
+          "ms_server": 145,
+          "id": "a5249b1e9709d543"
+        },
+        {
+          "lan": 9,
+          "ms_client": 188.4,
+          "ms_server": 183,
+          "id": "30cb22ed72654438"
+        },
+        {
+          "lan": 10,
+          "ms_client": 148.6,
+          "ms_server": 143,
+          "id": "f02ff3adf20fb60e"
+        },
+        {
+          "lan": 11,
+          "ms_client": 151.9,
+          "ms_server": 144,
+          "id": "5cf5fe27c65cef01"
+        },
+        {
+          "lan": 12,
+          "ms_client": 156.8,
+          "ms_server": 152,
+          "id": "784c16a2439f1ed8"
+        },
+        {
+          "lan": 13,
+          "ms_client": 159.1,
+          "ms_server": 153,
+          "id": "f426c2a06dc761eb"
+        },
+        {
+          "lan": 14,
+          "ms_client": 154.4,
+          "ms_server": 150,
+          "id": "6820d8dd0ccba66e"
+        },
+        {
+          "lan": 15,
+          "ms_client": 146.8,
+          "ms_server": 142,
+          "id": "2bcf9251442b3de1"
+        },
+        {
+          "lan": 16,
+          "ms_client": 157.9,
+          "ms_server": 154,
+          "id": "3e346054302dba17"
+        },
+        {
+          "lan": 17,
+          "ms_client": 151.4,
+          "ms_server": 143,
+          "id": "cf11e30613f4a45d"
+        },
+        {
+          "lan": 18,
+          "ms_client": 175.4,
+          "ms_server": 170,
+          "id": "e5ff858703207403"
+        },
+        {
+          "lan": 19,
+          "ms_client": 127.1,
+          "ms_server": 123,
+          "id": "40d662fc0a30c374"
+        },
+        {
+          "lan": 20,
+          "ms_client": 135.1,
+          "ms_server": 131,
+          "id": "3c36f95b3c9a3f53"
+        }
+      ]
+    }
+  }
+}

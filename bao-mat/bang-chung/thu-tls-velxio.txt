@@ -1,0 +1,358 @@
+BẰNG CHỨNG: ESP32 TRÊN VELXIO NỐI BROKER RIÊNG QUA TLS (giai đoạn A3 — thử TLS trên Velxio)
+Ngày chạy: 11/10/2026 (giờ trong log broker và [GIO] là UTC; giờ VN = UTC+7).
+File này KHÔNG chứa mật khẩu / khóa bí mật. Mật khẩu nằm ở khoa-cua/bi-mat/tai-khoan.json (gitignore).
+Chạy lại: khoa-cua/wokwi/thu-tls/README.md
+================================================================================
+
+KẾT LUẬN
+--------
+KENH_VELXIO = tls8883
+  ESP32 trong Velxio (QEMU) nối được broker riêng 10.89.0.10:8883 bằng WiFiClientSecure + setCACert(CA nhóm)
+  + PubSubClient + tài khoản cua-chinh: 22/22 lần nối TLS thành công qua 6 lần chạy, 0 lần rớt kết nối,
+  60/60 lệnh khứ hồi có trả lời. Kênh dự phòng 1883 + mật khẩu cũng chạy (18/18) nhưng KHÔNG cần dùng.
+  Firmware bản nộp: TLS 8883, stack tác vụ mạng 16 KB là dư (dùng tối đa ~4,2 KB), có thể hạ còn 8-12 KB
+  nếu cần RAM — giữ 16 KB cho an toàn vì firmware thật còn ArduinoJson + HMAC trong cùng tác vụ.
+
+MÔI TRƯỜNG
+----------
+Velxio tự host (container velxio, WSL2 Ubuntu 24.04), ESP-IDF 5.5.4 + arduino-esp32 3.3.10, mbedTLS 3.6.5,
+PubSubClient 2.8. Mạng: ESP32 ảo 192.168.4.15 (slirp của QEMU) -> đi ra từ container velxio (10.89.0.20)
+-> broker khoacua-broker 10.89.0.10 (Mosquitto 2.0.22, mạng docker khoacua). Server đo: Windows,
+paho 2.1.0, tài khoản may-chu, 127.0.0.1:8883 (TLSv1.3).
+Công cụ chạy: khoa-cua/wokwi/chay-velxio.py (biên dịch qua API Velxio + chạy qua WebSocket, không trình duyệt).
+
+SỐ ĐO (gộp 6 lần chạy: mỗi lần 3 lần TLS + 3 lần 1883, cộng lần nối TLS của pha giữ kết nối)
+----------------------------------------------------------------------------------------------
+  Chỉ số                                    n    min   trung vị   max    TB
+  TLS: TCP + bắt tay TLS (tls->connect) ms  22   3498   3699      4199   3771   (TCP riêng chỉ 11-39 ms)
+  TLS: MQTT CONNECT -> CONNACK ms           22     11     14        21     14
+  1883: TCP ms                              17     10     18        23     18
+  1883: MQTT CONNECT -> CONNACK ms          17     15     17        24     18
+  Heap TLS chiếm khi đang nối (byte)        22  28460  28672     29108  28631   (trả lại đủ khi ngắt)
+  Heap 1883 chiếm khi đang nối (byte)       17   2216   2232      2264   2240
+  (1883 có 18 lần nối, 17 dòng số đo: lần chạy 3 mất 1 dòng vì bộ lọc nhiễu cũ của runner — lỗi 4 bên dưới)
+  Stack tác vụ mạng 16384 B: còn trống ít nhất 12152 B -> dùng tối đa 4232 B (cả lúc bắt tay TLS)
+  Heap trống: 244516 B lúc đầu tác vụ -> 200700 B sau WiFi -> ~170300 B khi giữ kết nối TLS;
+              heap_min thấp nhất qua các phiên 157888 B; khối liền lớn nhất 110592 B (không phân mảnh đáng kể).
+  Phiên bản / bộ mã: TLSv1.2, TLS-ECDHE-ECDSA-WITH-AES-128-GCM-SHA256 (mbedTLS của ESP32 chỉ bật TLS 1.2).
+  Bắt tay ~3,7 s chỉ xảy ra lúc nối; khi đã nối, tin đi/về nhanh như 1883 (xem khứ hồi).
+  1883: mỗi lần nối-ngắt heap hụt ~425 B (có lẽ do TCP TIME_WAIT của lwIP giữ PCB — chưa kiểm), TLS không thấy.
+
+KHỨ HỒI server -> broker -> ESP32 -> broker -> server (qua TLS cả hai đầu, QoS 1 chiều xuống)
+---------------------------------------------------------------------------------------------
+  Lần chạy 3: n=20/20, min 18.3, trung vị 24.2, p95 29.4, max 43.6, TB 24.8 ms
+  Lần chạy 4: n=20/20, min 23.0, trung vị 28.1, p95 42.0, max 45.0, TB 29.7 ms
+  Lần chạy 5: n=20/20, min 22.1, trung vị 25.1, p95 26.7, max 29.3, TB 24.8 ms
+  Gộp n=60:   min 18.3, trung vị 25.4, p95 39.2, max 45.0, TB 26.4 ms. Mất 0/60.
+  (p95 kiểu nearest-rank: giá trị thứ ceil(0,95·n).)
+
+THỬ ÂM (ESP32 phải từ chối broker giả / tên sai; broker phải từ chối mật khẩu sai) — 5 lần chạy đều 3/3 (15/15)
+-------------------------------------------------------------------------------------------------------
+  ca-la(broker-gia)   : CA ECDSA tự ký khác CA nhóm -> mbedtls -0x2700 X509 verify failed sau 1530-1755 ms.
+                        Broker ghi: "tlsv1 alert unknown ca". (= kiểu tấn công "fake control server", ch.4)
+  dung-ca-sai-ten     : đúng CA nhưng kiểm tên "khoacua-sai.example" -> -0x2700 sau 1381-1680 ms.
+                        Broker ghi: "ssl/tls alert bad certificate".
+  mat-khau-sai-qua-tls: TLS xong, CONNECT sai mật khẩu -> CONNACK 5 (not authorised), PubSubClient state=5.
+  Ghi chú: dòng broker "unexpected eof while reading" ngay trước mỗi lần nối TLS là phép đo TCP thuần
+  (sketch mở TCP tới 8883 rồi đóng để tách thời gian mạng khỏi thời gian bắt tay) — không phải lỗi.
+
+KHÔNG CẦN ĐỒNG HỒ THẬT (-D BO_NTP: bỏ NTP, đồng hồ ESP32 ở năm 1970) — demo offline vẫn TLS được
+-------------------------------------------------------------------------------------------------
+  [   2.375] [GIO] chua co gio thuc (time=0), millis=399
+  [   4.531] [GIO] BO_NTP: khong lay gio NTP — TLS van phai chay (mbedTLS o day khong kiem han chung chi)
+  [   4.547] [GIO] chua co gio thuc (time=2), millis=2534
+  [  12.297] [KQ] tong am=3/3
+  [  16.515] [THU] TLS xong 4107 ms: TLSv1.2 TLS-ECDHE-ECDSA-WITH-AES-128-GCM-SHA256
+  [  18.297] [KQ] kenh=tls8883 lan=1 ok=1 tcp_ms=15 tls_ms=4107 mqtt_ms=17 heap_truoc=200520 heap_sau_noi=171772 heap_sau_dong=200264 heap_min=162656 stack_con=12464
+  [  23.031] [THU] TLS xong 4116 ms: TLSv1.2 TLS-ECDHE-ECDSA-WITH-AES-128-GCM-SHA256
+  [  24.812] [KQ] kenh=tls8883 lan=2 ok=1 tcp_ms=19 tls_ms=4116 mqtt_ms=15 heap_truoc=200284 heap_sau_noi=171600 heap_sau_dong=200284 heap_min=162412 stack_con=12464
+  [  29.609] [THU] TLS xong 4199 ms: TLSv1.2 TLS-ECDHE-ECDSA-WITH-AES-128-GCM-SHA256
+  [  31.390] [KQ] kenh=tls8883 lan=3 ok=1 tcp_ms=16 tls_ms=4199 mqtt_ms=12 heap_truoc=200284 heap_sau_noi=171588 heap_sau_dong=200260 heap_min=162412 stack_con=12464
+  [  38.937] [GIO] chua co gio thuc (time=36), millis=36396
+  [  38.937] [KQ] tong tls8883=3/3 mk1883=3/3 am=3/3
+  => mbedTLS ở đây không kiểm hạn chứng chỉ (CONFIG_MBEDTLS_HAVE_TIME_DATE tắt) nhưng VẪN kiểm CA + tên (thử âm).
+
+LỖI GẶP TRONG LÚC LÀM (đã sửa)
+------------------------------
+  1. Arduino chèn nguyên mẫu hàm lên trên hàm đầu tiên -> "KetQua does not name a type": khai báo struct trước mọi hàm.
+  2. Lần chạy 2: ESP32 nhận lệnh (broker ghi PUBACK từ ESP32) nhưng không trả lời: json.dumps của Python có
+     dấu cách ({"id": "..."}), bộ tách chuỗi của sketch chỉ tìm "id":" -> sửa sketch chịu dấu cách + server gửi JSON gọn.
+  3. Runner: QEMU không giả lập điện trở kéo lên -> chân nút đọc 0 lúc đầu, lần nhấn đầu bị nuốt. Giao diện Velxio
+     đáp sự kiện gpio_pull bằng cách đặt mức chân; runner giờ làm y như vậy.
+  4. Runner: log "W (..) periph_ctrl: phy module clock bits" của Velxio chen GIỮA dòng của sketch; bỏ cả dòng thì mất
+     số liệu -> chỉ cắt đoạn nhiễu và ghép phần còn lại với dòng sau.
+  Còn lại (không sửa được ở runner): log ESP-IDF của tác vụ khác đôi khi trộn với Serial TỪNG KÝ TỰ (vd dòng
+     12.203 trong log dưới) vì hai bên ghi UART không chung khóa. Không đụng tới dòng [KQ] nào ở lần chạy 5.
+
+LOG SERIAL ESP32 (lần chạy 5, rút gọn: bỏ dòng ROM khởi động; [giây] tính từ lúc gửi start_esp32)
+-------------------------------------------------------------------------------------------------
+[   0.000] [chay-velxio] bài C:\dev\iot-hoc\khoa-cua\wokwi\thu-tls (19052 ký tự sketch)
+[   1.062] [chay-velxio] biên dịch: done (1 s)
+[   1.062] [chay-velxio] biên dịch xong 1 s, ảnh flash 981 KB, has_wifi=True
+[   0.015] [chay-velxio] đã gửi start_esp32 (client chay-velxio-74555f2e68e2::esp32, wifi=True), chạy tối đa 400 s
+[   0.125] [chay-velxio] system: {"event": "booting"}
+[   0.297] [chay-velxio] system: {"event": "booted"}
+[   2.203] [THU] Thu TLS tren Velxio — khoa-cua/wokwi/thu-tls
+[   2.203] [THU] broker 10.89.0.10, tai khoan cua-chinh, nha nhom3-a7f2
+[   2.218] [GIO] chua co gio thuc (time=0), millis=383
+[   2.234] [MEM] dau tac vu             heap_trong=244516 heap_min=244484 khoi_lon_nhat=110592 stack_con=15064/16384
+[   2.390] W (5884) phy_init: failed to load RF calibration data (0x1102), falling back to full calibration
+[   4.218] [WIFI] Da noi sau 1945 ms, IP 192.168.4.15, gateway 192.168.4.2
+[   9.203] [GIO] 2026-10-11 17:28:01 UTC, millis=7273
+[   9.234] [MEM] sau WiFi               heap_trong=200696 heap_min=198128 khoi_lon_nhat=110592 stack_con=13912/16384
+[   9.234] [THU] ===== thu am: ESP32 phai tu choi broker gia / ten sai, broker phai tu choi mat khau sai =====
+[  10.765] [  8783][E][ssl_client.cpp:41] _handle_error(): [ssl_starttls_handshake():333]: (-9984) X509 - Certificate verification failed, e.g. CRL, CA or signature check failed
+[  10.781] [  8803][E][NetworkClientSecure.cpp:159] connect(): start_ssl_client: connect failed: -9984
+[  10.812] [AM] ca-la(broker-gia)        BI TU CHOI (DAT) sau 1530 ms: mbedtls -0x2700 X509 - Certificate verification failed, e.g. CRL, CA or signature check failed
+[  10.812] [KQ] am=ca-la(broker-gia) dat=1 ms=1530 loi_tls=-0x2700
+[  12.203] W (1554[ 10205][E][ssl_client.cpp:41] 6_handle_error(): [ssl_startt) periph_ctlrl: phy module clock s_handshake():333]bit: (-99s 0x0, requi84) X509 - Certificate verificatreid 0xon 8faf8f
+[  12.203] iled, e.g. CRL, CA or signature check failed
+[  12.218] [ 10222][E][NetworkClientSecure.cpp:159] connect(): start_ssl_client: connect failed: -9984
+[  12.234] [AM] dung-ca-sai-ten          BI TU CHOI (DAT) sau 1393 ms: mbedtls -0x2700 X509 - Certificate verification failed, e.g. CRL, CA or signature check failed
+[  12.250] [KQ] am=dung-ca-sai-ten dat=1 ms=1393 loi_tls=-0x2700
+[  16.000] [AM] mat-khau-sai-qua-tls     BI TU CHOI (DAT): state=5 (4 = sai user/pass, 5 = khong duoc phep)
+[  16.015] [KQ] am=mat-khau-sai-qua-tls dat=1 mqtt_state=5
+[  16.015] [KQ] tong am=3/3
+[  16.031] [MEM] sau thu am             heap_trong=200272 heap_min=165780 khoi_lon_nhat=110592 stack_con=12584/16384
+[  16.031] [THU] ===== tls8883 lan 1: 10.89.0.10:8883 =====
+[  16.047] [THU] TCP noi duoc (13 ms)
+[  19.812] [THU] TLS xong 3700 ms: TLSv1.2 TLS-ECDHE-ECDSA-WITH-AES-128-GCM-SHA256
+[  19.828] [THU] MQTT CONNACK 0 sau 12 ms (id thu-tls-aa2e0f78, user cua-chinh)
+[  19.843] [THU] publish nhatky OK, subscribe lenh OK
+[  21.578] [KQ] kenh=tls8883 lan=1 ok=1 tcp_ms=13 tls_ms=3700 mqtt_ms=12 heap_truoc=200272 heap_sau_noi=171568 heap_sau_dong=200068 heap_min=162436 stack_con=12472
+[  22.109] [THU] ===== tls8883 lan 2: 10.89.0.10:8883 =====
+[  22.140] [THU] TCP noi duoc (25 ms)
+[  25.828] [THU] TLS xong 3615 ms: TLSv1.2 TLS-ECDHE-ECDSA-WITH-AES-128-GCM-SHA256
+[  25.843] [THU] MQTT CONNACK 0 sau 14 ms (id thu-tls-16fbfca0, user cua-chinh)
+[  25.843] [THU] publish nhatky OK, subscribe lenh OK
+[  27.593] [KQ] kenh=tls8883 lan=2 ok=1 tcp_ms=25 tls_ms=3615 mqtt_ms=14 heap_truoc=200068 heap_sau_noi=171576 heap_sau_dong=200068 heap_min=162204 stack_con=12472
+[  28.093] [THU] ===== tls8883 lan 3: 10.89.0.10:8883 =====
+[  28.125] [THU] TCP noi duoc (11 ms)
+[  31.828] [THU] TLS xong 3638 ms: TLSv1.2 TLS-ECDHE-ECDSA-WITH-AES-128-GCM-SHA256
+[  31.843] [THU] MQTT CONNACK 0 sau 11 ms (id thu-tls-280fa749, user cua-chinh)
+[  31.859] [THU] publish nhatky OK, subscribe lenh OK
+[  33.609] [KQ] kenh=tls8883 lan=3 ok=1 tcp_ms=11 tls_ms=3638 mqtt_ms=11 heap_truoc=200068 heap_sau_noi=171396 heap_sau_dong=200068 heap_min=162204 stack_con=12472
+[  34.109] [MEM] sau cac lan TLS        heap_trong=200068 heap_min=162204 khoi_lon_nhat=110592 stack_con=12472/16384
+[  34.125] [THU] ===== mk1883 lan 1: 10.89.0.10:1883 =====
+[  34.156] [THU] TCP noi duoc (18 ms)
+[  34.203] [THU] MQTT CONNACK 0 sau 24 ms (id thu-tls-d76cf549, user cua-chinh)
+[  34.203] [THU] publish nhatky OK, subscribe lenh OK
+[  35.953] [KQ] kenh=mk1883 lan=1 ok=1 tcp_ms=18 tls_ms=-1 mqtt_ms=24 heap_truoc=200068 heap_sau_noi=197812 heap_sau_dong=199624 heap_min=162204 stack_con=12472
+[  36.468] [THU] ===== mk1883 lan 2: 10.89.0.10:1883 =====
+[  36.484] [THU] TCP noi duoc (10 ms)
+[  36.531] [THU] MQTT CONNACK 0 sau 18 ms (id thu-tls-21cff109, user cua-chinh)
+[  36.531] [THU] publish nhatky OK, subscribe lenh OK
+[  38.281] [KQ] kenh=mk1883 lan=2 ok=1 tcp_ms=10 tls_ms=-1 mqtt_ms=18 heap_truoc=199624 heap_sau_noi=197392 heap_sau_dong=199200 heap_min=162204 stack_con=12472
+[  38.797] [THU] ===== mk1883 lan 3: 10.89.0.10:1883 =====
+[  38.812] [THU] TCP noi duoc (17 ms)
+[  38.859] [THU] MQTT CONNACK 0 sau 16 ms (id thu-tls-77914763, user cua-chinh)
+[  38.859] [THU] publish nhatky OK, subscribe lenh OK
+[  40.609] [KQ] kenh=mk1883 lan=3 ok=1 tcp_ms=17 tls_ms=-1 mqtt_ms=16 heap_truoc=199200 heap_sau_noi=196968 heap_sau_dong=198776 heap_min=162204 stack_con=12472
+[  41.125] [MEM] sau cac lan 1883       heap_trong=198776 heap_min=162204 khoi_lon_nhat=110592 stack_con=12472/16384
+[  41.125] [GIO] 2026-10-11 17:28:32 UTC, millis=38674
+[  41.140] [KQ] tong tls8883=3/3 mk1883=3/3 am=3/3
+[  41.140] [THU] ===== giu ket noi tls8883, tra loi lenh o khoacua/nhom3-a7f2/cua-chinh/phanhoi =====
+[  41.140] [THU] ===== tls8883 lan 0: 10.89.0.10:8883 =====
+[  41.172] [THU] TCP noi duoc (18 ms)
+[  44.937] [THU] TLS xong 3698 ms: TLSv1.2 TLS-ECDHE-ECDSA-WITH-AES-128-GCM-SHA256
+[  44.953] [THU] MQTT CONNACK 0 sau 12 ms (id thu-tls-e17b2cd6, user cua-chinh)
+[  44.953] [THU] publish nhatky OK, subscribe lenh OK
+[  44.968] [KQ] kenh=tls8883 lan=0 ok=1 tcp_ms=18 tls_ms=3698 mqtt_ms=12 heap_truoc=198776 heap_sau_noi=170092 heap_sau_dong=166908 heap_min=159956 stack_con=12152
+[  44.968] [THU] SAN SANG NHAN LENH
+[  45.968] [LENH] #1 id=p010c6f lenh=ping -> phanhoi OK
+[  46.500] [LENH] #2 id=p026623 lenh=ping -> phanhoi OK
+[  47.031] [LENH] #3 id=p038e68 lenh=ping -> phanhoi OK
+[  47.562] [LENH] #4 id=p04795f lenh=ping -> phanhoi OK
+[  48.078] [LENH] #5 id=p05c830 lenh=ping -> phanhoi OK
+[  48.609] [LENH] #6 id=p06cd78 lenh=ping -> phanhoi OK
+[  49.125] [LENH] #7 id=p073932 lenh=ping -> phanhoi OK
+[  49.656] [LENH] #8 id=p08753d lenh=ping -> phanhoi OK
+[  50.172] [LENH] #9 id=p0905f7 lenh=ping -> phanhoi OK
+[  50.703] [LENH] #10 id=p10744c lenh=ping -> phanhoi OK
+[  51.218] [LENH] #11 id=p118326 lenh=ping -> phanhoi OK
+[  51.750] [LENH] #12 id=p12d989 lenh=ping -> phanhoi OK
+[  52.281] [LENH] #13 id=p136bfc lenh=ping -> phanhoi OK
+[  52.812] [LENH] #14 id=p143584 lenh=ping -> phanhoi OK
+[  53.328] [LENH] #15 id=p15ef1a lenh=ping -> phanhoi OK
+[  53.859] [LENH] #16 id=p16dad3 lenh=ping -> phanhoi OK
+[  54.375] [LENH] #17 id=p173c96 lenh=ping -> phanhoi OK
+[  54.906] [LENH] #18 id=p1885f5 lenh=ping -> phanhoi OK
+[  55.437] [LENH] #19 id=p195716 lenh=ping -> phanhoi OK
+[  55.953] [LENH] #20 id=p2080b8 lenh=ping -> phanhoi OK
+[  56.390] [MEM] dang giu ket noi       heap_trong=170288 heap_min=159700 khoi_lon_nhat=110592 stack_con=12152/16384
+[  56.484] [LENH] #21 id=ketthuc lenh=ket_thuc -> phanhoi OK
+[  56.484] [MEM] tong ket               heap_trong=167168 heap_min=159700 khoi_lon_nhat=110592 stack_con=12152/16384
+[  56.500] [KQ] pha=giu kenh=tls8883 so_lenh=21 noi_lai=0 heap_min=159700 stack_con=12152
+[  56.500] [chay-velxio] thấy /KET THUC/ -> dừng sau 1 s
+[  56.500] [THU] KET THUC
+[  57.531] [chay-velxio] dừng sau 57.5 s; tin khác nhận được: {'system': 2, 'gpio_pull': 6, 'gpio_change': 5, 'gpio_dir': 5}; ẩn 106 dòng nhiễu
+
+LOG SERVER do-khu-hoi.py (lần chạy 5)
+-------------------------------------
+[   0.047] [server] nối broker 127.0.0.1:8883: Success (TLSv1.3)
+[   0.047] [server] nghe khoacua/nhom3-a7f2/cua-chinh/nhatky + /phanhoi; chờ ESP32 vào pha giữ kết nối (tối đa 400 s)
+[  22.843] [server] nhatky thu-tls: kenh=tls8883 lan=1 tcp=13 ms tls=3700 ms mqtt=12 ms heap=171568 stack_con=12472
+[  28.843] [server] nhatky thu-tls: kenh=tls8883 lan=2 tcp=25 ms tls=3615 ms mqtt=14 ms heap=171576 stack_con=12472
+[  34.843] [server] nhatky thu-tls: kenh=tls8883 lan=3 tcp=11 ms tls=3638 ms mqtt=11 ms heap=171396 stack_con=12472
+[  37.203] [server] nhatky thu-tls: kenh=mk1883 lan=1 tcp=18 ms tls=-1 ms mqtt=24 ms heap=197812 stack_con=12472
+[  39.531] [server] nhatky thu-tls: kenh=mk1883 lan=2 tcp=10 ms tls=-1 ms mqtt=18 ms heap=197392 stack_con=12472
+[  41.859] [server] nhatky thu-tls: kenh=mk1883 lan=3 tcp=17 ms tls=-1 ms mqtt=16 ms heap=196968 stack_con=12472
+[  47.953] [server] nhatky thu-tls: kenh=tls8883 lan=0 tcp=18 ms tls=3698 ms mqtt=12 ms heap=170092 stack_con=12152
+[  48.968] [server] ping 1/20 id=p010c6f: 26.4 ms
+[  49.500] [server] ping 2/20 id=p026623: 25.7 ms
+[  50.031] [server] ping 3/20 id=p038e68: 29.3 ms
+[  50.562] [server] ping 4/20 id=p04795f: 24.0 ms
+[  51.078] [server] ping 5/20 id=p05c830: 26.3 ms
+[  51.609] [server] ping 6/20 id=p06cd78: 23.2 ms
+[  52.125] [server] ping 7/20 id=p073932: 22.7 ms
+[  52.656] [server] ping 8/20 id=p08753d: 23.7 ms
+[  53.172] [server] ping 9/20 id=p0905f7: 24.7 ms
+[  53.703] [server] ping 10/20 id=p10744c: 22.6 ms
+[  54.234] [server] ping 11/20 id=p118326: 23.9 ms
+[  54.750] [server] ping 12/20 id=p12d989: 25.4 ms
+[  55.281] [server] ping 13/20 id=p136bfc: 26.7 ms
+[  55.812] [server] ping 14/20 id=p143584: 25.7 ms
+[  56.328] [server] ping 15/20 id=p15ef1a: 26.6 ms
+[  56.859] [server] ping 16/20 id=p16dad3: 22.1 ms
+[  57.375] [server] ping 17/20 id=p173c96: 25.4 ms
+[  57.906] [server] ping 18/20 id=p1885f5: 23.5 ms
+[  58.437] [server] ping 19/20 id=p195716: 25.5 ms
+[  58.953] [server] ping 20/20 id=p2080b8: 23.4 ms
+[  60.484] [server] KHỨ HỒI n=20/20: min 22.1 | trung vị 25.1 | p95 26.7 | max 29.3 | TB 24.8 ms
+
+LOG BROKER (lần chạy 5, rút gọn: bỏ PING, lượt lệnh 3..20)
+----------------------------------------------------------
+2026-10-11T17:27:48: New connection from 10.89.0.1:50356 on port 8883.
+2026-10-11T17:27:48: New client connected from 10.89.0.1:50356 as do-khu-hoi-25516 (p2, c1, k30, u'may-chu').
+2026-10-11T17:27:48: Sending CONNACK to do-khu-hoi-25516 (0, 0)
+2026-10-11T17:27:48: Received SUBSCRIBE from do-khu-hoi-25516
+2026-10-11T17:27:48: 	khoacua/nhom3-a7f2/cua-chinh/nhatky (QoS 1)
+2026-10-11T17:27:48: do-khu-hoi-25516 1 khoacua/nhom3-a7f2/cua-chinh/nhatky
+2026-10-11T17:27:48: 	khoacua/nhom3-a7f2/cua-chinh/phanhoi (QoS 1)
+2026-10-11T17:27:48: do-khu-hoi-25516 1 khoacua/nhom3-a7f2/cua-chinh/phanhoi
+2026-10-11T17:27:48: Sending SUBACK to do-khu-hoi-25516
+2026-10-11T17:28:00: New connection from 10.89.0.20:45378 on port 8883.
+2026-10-11T17:28:02: OpenSSL Error[0]: error:0A000418:SSL routines::tlsv1 alert unknown ca
+2026-10-11T17:28:02: Client <unknown> disconnected: Protocol error.
+2026-10-11T17:28:02: New connection from 10.89.0.20:45386 on port 8883.
+2026-10-11T17:28:03: OpenSSL Error[0]: error:0A000412:SSL routines::ssl/tls alert bad certificate
+2026-10-11T17:28:03: Client <unknown> disconnected: Protocol error.
+2026-10-11T17:28:03: New connection from 10.89.0.20:45390 on port 8883.
+2026-10-11T17:28:07: Sending CONNACK to thu-am-mk (0, 5)
+2026-10-11T17:28:07: Client thu-am-mk disconnected, not authorised.
+2026-10-11T17:28:07: New connection from 10.89.0.20:45396 on port 8883.
+2026-10-11T17:28:07: OpenSSL Error[0]: error:0A000126:SSL routines::unexpected eof while reading
+2026-10-11T17:28:07: Client <unknown> disconnected: Protocol error.
+2026-10-11T17:28:07: New connection from 10.89.0.20:45400 on port 8883.
+2026-10-11T17:28:11: New client connected from 10.89.0.20:45400 as thu-tls-aa2e0f78 (p2, c1, k30, u'cua-chinh').
+2026-10-11T17:28:11: Sending CONNACK to thu-tls-aa2e0f78 (0, 0)
+2026-10-11T17:28:11: Received PUBLISH from thu-tls-aa2e0f78 (d0, q0, r0, m0, 'khoacua/nhom3-a7f2/cua-chinh/nhatky', ... (114 bytes))
+2026-10-11T17:28:11: Sending PUBLISH to do-khu-hoi-25516 (d0, q0, r0, m0, 'khoacua/nhom3-a7f2/cua-chinh/nhatky', ... (114 bytes))
+2026-10-11T17:28:11: Received SUBSCRIBE from thu-tls-aa2e0f78
+2026-10-11T17:28:11: 	khoacua/nhom3-a7f2/cua-chinh/lenh (QoS 1)
+2026-10-11T17:28:11: thu-tls-aa2e0f78 1 khoacua/nhom3-a7f2/cua-chinh/lenh
+2026-10-11T17:28:11: Sending SUBACK to thu-tls-aa2e0f78
+2026-10-11T17:28:13: Received DISCONNECT from thu-tls-aa2e0f78
+2026-10-11T17:28:13: Client thu-tls-aa2e0f78 disconnected.
+2026-10-11T17:28:13: New connection from 10.89.0.20:48224 on port 8883.
+2026-10-11T17:28:13: OpenSSL Error[0]: error:0A000126:SSL routines::unexpected eof while reading
+2026-10-11T17:28:13: Client <unknown> disconnected: Protocol error.
+2026-10-11T17:28:13: New connection from 10.89.0.20:48232 on port 8883.
+2026-10-11T17:28:17: New client connected from 10.89.0.20:48232 as thu-tls-16fbfca0 (p2, c1, k30, u'cua-chinh').
+2026-10-11T17:28:17: Sending CONNACK to thu-tls-16fbfca0 (0, 0)
+2026-10-11T17:28:17: Received PUBLISH from thu-tls-16fbfca0 (d0, q0, r0, m0, 'khoacua/nhom3-a7f2/cua-chinh/nhatky', ... (114 bytes))
+2026-10-11T17:28:17: Sending PUBLISH to do-khu-hoi-25516 (d0, q0, r0, m0, 'khoacua/nhom3-a7f2/cua-chinh/nhatky', ... (114 bytes))
+2026-10-11T17:28:17: Received SUBSCRIBE from thu-tls-16fbfca0
+2026-10-11T17:28:17: 	khoacua/nhom3-a7f2/cua-chinh/lenh (QoS 1)
+2026-10-11T17:28:17: thu-tls-16fbfca0 1 khoacua/nhom3-a7f2/cua-chinh/lenh
+2026-10-11T17:28:17: Sending SUBACK to thu-tls-16fbfca0
+2026-10-11T17:28:19: Received DISCONNECT from thu-tls-16fbfca0
+2026-10-11T17:28:19: Client thu-tls-16fbfca0 disconnected.
+2026-10-11T17:28:19: New connection from 10.89.0.20:48236 on port 8883.
+2026-10-11T17:28:19: OpenSSL Error[0]: error:0A000126:SSL routines::unexpected eof while reading
+2026-10-11T17:28:19: Client <unknown> disconnected: Protocol error.
+2026-10-11T17:28:19: New connection from 10.89.0.20:48246 on port 8883.
+2026-10-11T17:28:23: New client connected from 10.89.0.20:48246 as thu-tls-280fa749 (p2, c1, k30, u'cua-chinh').
+2026-10-11T17:28:23: Sending CONNACK to thu-tls-280fa749 (0, 0)
+2026-10-11T17:28:23: Received PUBLISH from thu-tls-280fa749 (d0, q0, r0, m0, 'khoacua/nhom3-a7f2/cua-chinh/nhatky', ... (114 bytes))
+2026-10-11T17:28:23: Sending PUBLISH to do-khu-hoi-25516 (d0, q0, r0, m0, 'khoacua/nhom3-a7f2/cua-chinh/nhatky', ... (114 bytes))
+2026-10-11T17:28:23: Received SUBSCRIBE from thu-tls-280fa749
+2026-10-11T17:28:23: 	khoacua/nhom3-a7f2/cua-chinh/lenh (QoS 1)
+2026-10-11T17:28:23: thu-tls-280fa749 1 khoacua/nhom3-a7f2/cua-chinh/lenh
+2026-10-11T17:28:23: Sending SUBACK to thu-tls-280fa749
+2026-10-11T17:28:24: Received DISCONNECT from thu-tls-280fa749
+2026-10-11T17:28:24: Client thu-tls-280fa749 disconnected.
+2026-10-11T17:28:25: New connection from 10.89.0.20:50704 on port 1883.
+2026-10-11T17:28:25: Client <unknown> closed its connection.
+2026-10-11T17:28:25: New connection from 10.89.0.20:50710 on port 1883.
+2026-10-11T17:28:25: New client connected from 10.89.0.20:50710 as thu-tls-d76cf549 (p2, c1, k30, u'cua-chinh').
+2026-10-11T17:28:25: Sending CONNACK to thu-tls-d76cf549 (0, 0)
+2026-10-11T17:28:25: Received PUBLISH from thu-tls-d76cf549 (d0, q0, r0, m0, 'khoacua/nhom3-a7f2/cua-chinh/nhatky', ... (111 bytes))
+2026-10-11T17:28:25: Sending PUBLISH to do-khu-hoi-25516 (d0, q0, r0, m0, 'khoacua/nhom3-a7f2/cua-chinh/nhatky', ... (111 bytes))
+2026-10-11T17:28:25: Received SUBSCRIBE from thu-tls-d76cf549
+2026-10-11T17:28:25: 	khoacua/nhom3-a7f2/cua-chinh/lenh (QoS 1)
+2026-10-11T17:28:25: thu-tls-d76cf549 1 khoacua/nhom3-a7f2/cua-chinh/lenh
+2026-10-11T17:28:25: Sending SUBACK to thu-tls-d76cf549
+2026-10-11T17:28:27: Received DISCONNECT from thu-tls-d76cf549
+2026-10-11T17:28:27: Client thu-tls-d76cf549 disconnected.
+2026-10-11T17:28:27: New connection from 10.89.0.20:50718 on port 1883.
+2026-10-11T17:28:28: Client <unknown> closed its connection.
+2026-10-11T17:28:28: New connection from 10.89.0.20:50726 on port 1883.
+2026-10-11T17:28:28: New client connected from 10.89.0.20:50726 as thu-tls-21cff109 (p2, c1, k30, u'cua-chinh').
+2026-10-11T17:28:28: Sending CONNACK to thu-tls-21cff109 (0, 0)
+2026-10-11T17:28:28: Received PUBLISH from thu-tls-21cff109 (d0, q0, r0, m0, 'khoacua/nhom3-a7f2/cua-chinh/nhatky', ... (111 bytes))
+2026-10-11T17:28:28: Sending PUBLISH to do-khu-hoi-25516 (d0, q0, r0, m0, 'khoacua/nhom3-a7f2/cua-chinh/nhatky', ... (111 bytes))
+2026-10-11T17:28:28: Received SUBSCRIBE from thu-tls-21cff109
+2026-10-11T17:28:28: 	khoacua/nhom3-a7f2/cua-chinh/lenh (QoS 1)
+2026-10-11T17:28:28: thu-tls-21cff109 1 khoacua/nhom3-a7f2/cua-chinh/lenh
+2026-10-11T17:28:28: Sending SUBACK to thu-tls-21cff109
+2026-10-11T17:28:29: Received DISCONNECT from thu-tls-21cff109
+2026-10-11T17:28:29: Client thu-tls-21cff109 disconnected.
+2026-10-11T17:28:30: New connection from 10.89.0.20:39758 on port 1883.
+2026-10-11T17:28:30: Client <unknown> closed its connection.
+2026-10-11T17:28:30: New connection from 10.89.0.20:39774 on port 1883.
+2026-10-11T17:28:30: New client connected from 10.89.0.20:39774 as thu-tls-77914763 (p2, c1, k30, u'cua-chinh').
+2026-10-11T17:28:30: Sending CONNACK to thu-tls-77914763 (0, 0)
+2026-10-11T17:28:30: Received PUBLISH from thu-tls-77914763 (d0, q0, r0, m0, 'khoacua/nhom3-a7f2/cua-chinh/nhatky', ... (111 bytes))
+2026-10-11T17:28:30: Sending PUBLISH to do-khu-hoi-25516 (d0, q0, r0, m0, 'khoacua/nhom3-a7f2/cua-chinh/nhatky', ... (111 bytes))
+2026-10-11T17:28:30: Received SUBSCRIBE from thu-tls-77914763
+2026-10-11T17:28:30: 	khoacua/nhom3-a7f2/cua-chinh/lenh (QoS 1)
+2026-10-11T17:28:30: thu-tls-77914763 1 khoacua/nhom3-a7f2/cua-chinh/lenh
+2026-10-11T17:28:30: Sending SUBACK to thu-tls-77914763
+2026-10-11T17:28:31: Received DISCONNECT from thu-tls-77914763
+2026-10-11T17:28:31: Client thu-tls-77914763 disconnected.
+2026-10-11T17:28:32: New connection from 10.89.0.20:46190 on port 8883.
+2026-10-11T17:28:32: OpenSSL Error[0]: error:0A000126:SSL routines::unexpected eof while reading
+2026-10-11T17:28:32: Client <unknown> disconnected: Protocol error.
+2026-10-11T17:28:32: New connection from 10.89.0.20:46194 on port 8883.
+2026-10-11T17:28:36: New client connected from 10.89.0.20:46194 as thu-tls-e17b2cd6 (p2, c1, k30, u'cua-chinh').
+2026-10-11T17:28:36: Sending CONNACK to thu-tls-e17b2cd6 (0, 0)
+2026-10-11T17:28:36: Received PUBLISH from thu-tls-e17b2cd6 (d0, q0, r0, m0, 'khoacua/nhom3-a7f2/cua-chinh/nhatky', ... (114 bytes))
+2026-10-11T17:28:36: Sending PUBLISH to do-khu-hoi-25516 (d0, q0, r0, m0, 'khoacua/nhom3-a7f2/cua-chinh/nhatky', ... (114 bytes))
+2026-10-11T17:28:36: Received SUBSCRIBE from thu-tls-e17b2cd6
+2026-10-11T17:28:36: 	khoacua/nhom3-a7f2/cua-chinh/lenh (QoS 1)
+2026-10-11T17:28:36: thu-tls-e17b2cd6 1 khoacua/nhom3-a7f2/cua-chinh/lenh
+2026-10-11T17:28:36: Sending SUBACK to thu-tls-e17b2cd6
+2026-10-11T17:28:37: Received PUBLISH from do-khu-hoi-25516 (d0, q1, r0, m2, 'khoacua/nhom3-a7f2/cua-chinh/lenh', ... (30 bytes))
+2026-10-11T17:28:37: Sending PUBLISH to thu-tls-e17b2cd6 (d0, q1, r0, m1, 'khoacua/nhom3-a7f2/cua-chinh/lenh', ... (30 bytes))
+2026-10-11T17:28:37: Sending PUBACK to do-khu-hoi-25516 (m2, rc0)
+2026-10-11T17:28:37: Received PUBACK from thu-tls-e17b2cd6 (Mid: 1, RC:0)
+2026-10-11T17:28:37: Received PUBLISH from thu-tls-e17b2cd6 (d0, q0, r0, m0, 'khoacua/nhom3-a7f2/cua-chinh/phanhoi', ... (102 bytes))
+2026-10-11T17:28:37: Sending PUBLISH to do-khu-hoi-25516 (d0, q0, r0, m0, 'khoacua/nhom3-a7f2/cua-chinh/phanhoi', ... (102 bytes))
+2026-10-11T17:28:38: Received PUBLISH from do-khu-hoi-25516 (d0, q1, r0, m3, 'khoacua/nhom3-a7f2/cua-chinh/lenh', ... (30 bytes))
+2026-10-11T17:28:38: Sending PUBLISH to thu-tls-e17b2cd6 (d0, q1, r0, m2, 'khoacua/nhom3-a7f2/cua-chinh/lenh', ... (30 bytes))
+2026-10-11T17:28:38: Sending PUBACK to do-khu-hoi-25516 (m3, rc0)
+2026-10-11T17:28:38: Received PUBACK from thu-tls-e17b2cd6 (Mid: 2, RC:0)
+2026-10-11T17:28:38: Received PUBLISH from thu-tls-e17b2cd6 (d0, q0, r0, m0, 'khoacua/nhom3-a7f2/cua-chinh/phanhoi', ... (102 bytes))
+2026-10-11T17:28:38: Sending PUBLISH to do-khu-hoi-25516 (d0, q0, r0, m0, 'khoacua/nhom3-a7f2/cua-chinh/phanhoi', ... (102 bytes))
+   ... (lượt lệnh 3..20 giống hệt, lược bớt) ...
+2026-10-11T17:28:48: Received PUBLISH from do-khu-hoi-25516 (d0, q1, r0, m22, 'khoacua/nhom3-a7f2/cua-chinh/lenh', ... (34 bytes))
+2026-10-11T17:28:48: Sending PUBLISH to thu-tls-e17b2cd6 (d0, q1, r0, m21, 'khoacua/nhom3-a7f2/cua-chinh/lenh', ... (34 bytes))
+2026-10-11T17:28:48: Sending PUBACK to do-khu-hoi-25516 (m22, rc0)
+2026-10-11T17:28:48: Received PUBACK from thu-tls-e17b2cd6 (Mid: 21, RC:0)
+2026-10-11T17:28:48: Received PUBLISH from thu-tls-e17b2cd6 (d0, q0, r0, m0, 'khoacua/nhom3-a7f2/cua-chinh/phanhoi', ... (106 bytes))
+2026-10-11T17:28:48: Sending PUBLISH to do-khu-hoi-25516 (d0, q0, r0, m0, 'khoacua/nhom3-a7f2/cua-chinh/phanhoi', ... (106 bytes))
+2026-10-11T17:28:48: Received DISCONNECT from thu-tls-e17b2cd6
+2026-10-11T17:28:48: Client thu-tls-e17b2cd6 disconnected.
+2026-10-11T17:28:49: Received DISCONNECT from do-khu-hoi-25516
+2026-10-11T17:28:49: Client do-khu-hoi-25516 disconnected.

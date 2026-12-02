@@ -1,0 +1,91 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1100" height="640" viewBox="0 0 1100 640" role="img" aria-labelledby="tieu-de mo-ta">
+  <title id="tieu-de">Máy trạng thái cửa của firmware bản nộp</title>
+  <desc id="mo-ta">Ba chế độ cửa: thường, quản trị (thẻ master, 10 s), khóa tạm (sai 5 lần, 30 s rồi 60 s rồi 5 phút, lưu NVS). Nút Exit luôn mở. Chế độ 2 lớp: thẻ rồi vân tay trong 10 s; mất cảm biến thì đóng an toàn. Nonce đổi ở ba lúc.</desc>
+  <defs>
+    <marker id="mDo" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto"><path d="M0,0 L10,5 L0,10 z" fill="#C62828"/></marker>
+    <marker id="mXam" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto"><path d="M0,0 L10,5 L0,10 z" fill="#555555"/></marker>
+    <marker id="mTim" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto"><path d="M0,0 L10,5 L0,10 z" fill="#6A3FA0"/></marker>
+    <marker id="mLuc" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto"><path d="M0,0 L10,5 L0,10 z" fill="#2E7D32"/></marker>
+  </defs>
+  <rect x="0" y="0" width="1100" height="640" fill="#FFFFFF"/>
+  <g font-family="Segoe UI, Arial, Helvetica, sans-serif" fill="#1F2328">
+    <text x="550" y="32" text-anchor="middle" font-size="19" font-weight="700">Máy trạng thái cửa — firmware bản nộp (nop-2.2)</text>
+    <text x="550" y="54" text-anchor="middle" font-size="12.5" fill="#555555">Mọi chuyển trạng thái chạy trong loop() · nút Exit (ngắt GPIO32) luôn mở được ở mọi chế độ · lệnh mo có ký mở được cả khi khóa tạm</text>
+
+    <!-- Diem dau -->
+    <circle cx="120" cy="186" r="7" fill="#1F2328"/>
+    <text x="120" y="170" text-anchor="middle" font-size="11.5" fill="#555555">bật điện / khởi động lại</text>
+    <line x1="120" y1="193" x2="120" y2="227" stroke="#555555" stroke-width="2" marker-end="url(#mXam)"/>
+
+    <!-- Trang thai THUONG -->
+    <rect x="60" y="230" width="240" height="120" rx="14" fill="#EAF1FB" stroke="#2B5C9E" stroke-width="2"/>
+    <text x="180" y="258" text-anchor="middle" font-size="16" font-weight="700" fill="#1D3F6E">THƯỜNG</text>
+    <text x="180" y="279" text-anchor="middle" font-size="12">che_do = thuong</text>
+    <text x="180" y="298" text-anchor="middle" font-size="12">thẻ / vân tay đúng → mở 4 s</text>
+    <text x="180" y="315" text-anchor="middle" font-size="12">(sai = 0, bậc khóa = 0)</text>
+    <text x="180" y="334" text-anchor="middle" font-size="12">thẻ / vân tay lạ → sai + 1</text>
+
+    <!-- Trang thai QUAN TRI -->
+    <rect x="560" y="90" width="250" height="110" rx="14" fill="#F1EAFB" stroke="#6A3FA0" stroke-width="2"/>
+    <text x="685" y="120" text-anchor="middle" font-size="16" font-weight="700" fill="#4A2A78">QUẢN TRỊ</text>
+    <text x="685" y="142" text-anchor="middle" font-size="12">che_do = quan_tri, tối đa 10 s</text>
+    <text x="685" y="162" text-anchor="middle" font-size="12">quẹt thẻ chưa có → thêm thẻ</text>
+    <text x="685" y="180" text-anchor="middle" font-size="12">quẹt thẻ đã có → xóa thẻ (tối đa 20 thẻ)</text>
+
+    <!-- Trang thai KHOA TAM -->
+    <rect x="560" y="390" width="250" height="130" rx="14" fill="#FDECEC" stroke="#C62828" stroke-width="2"/>
+    <text x="685" y="420" text-anchor="middle" font-size="16" font-weight="700" fill="#8E1B1B">KHÓA TẠM</text>
+    <text x="685" y="442" text-anchor="middle" font-size="12">che_do = khoa_tam, muc_khoa = 1, 2, 3…</text>
+    <text x="685" y="461" text-anchor="middle" font-size="12">thời gian: 30 s → 60 s → 5 phút</text>
+    <text x="685" y="480" text-anchor="middle" font-size="12">thẻ / vân tay → tu_choi "Dang khoa tam"</text>
+    <text x="685" y="499" text-anchor="middle" font-size="12">reset giữa lúc khóa → khóa lại đủ bậc</text>
+    <text x="685" y="514" text-anchor="middle" font-size="11" fill="#555555">(sai, muc, khoa lưu NVS — chỉ ghi khi đổi)</text>
+
+    <!-- THUONG -> QUAN TRI -->
+    <path d="M230,230 L230,130 L556,130" fill="none" stroke="#6A3FA0" stroke-width="2" marker-end="url(#mTim)"/>
+    <text x="400" y="121" text-anchor="middle" font-size="12.5" font-weight="700" fill="#4A2A78">quẹt thẻ master</text>
+    <!-- QUAN TRI -> THUONG -->
+    <path d="M560,175 L270,175 L270,226" fill="none" stroke="#555555" stroke-width="2" marker-end="url(#mXam)"/>
+    <text x="420" y="167" text-anchor="middle" font-size="12">hết 10 s, hoặc thêm / xóa thẻ xong</text>
+
+    <!-- THUONG -> KHOA TAM -->
+    <path d="M230,350 L230,470 L556,470" fill="none" stroke="#C62828" stroke-width="2" marker-end="url(#mDo)"/>
+    <text x="400" y="462" text-anchor="middle" font-size="12.5" font-weight="700" fill="#8E1B1B">sai 5 lần liên tiếp</text>
+    <text x="400" y="488" text-anchor="middle" font-size="11.5" fill="#8E1B1B">muc_khoa + 1, canhbao khoa_tam</text>
+    <!-- KHOA TAM -> THUONG -->
+    <path d="M560,425 L270,425 L270,354" fill="none" stroke="#2E7D32" stroke-width="2" marker-end="url(#mLuc)"/>
+    <text x="420" y="399" text-anchor="middle" font-size="12" fill="#2E7D32">hết giờ khóa (bậc giữ tới lần mở đúng)</text>
+    <text x="420" y="416" text-anchor="middle" font-size="12" fill="#2E7D32">hoặc lệnh ký huy_khoa_tam (bậc về 0)</text>
+
+    <!-- Exit luon mo -->
+    <rect x="30" y="392" width="185" height="96" rx="8" fill="#E8F5E9" stroke="#2E7D32" stroke-width="1.6"/>
+    <text x="122" y="416" text-anchor="middle" font-size="13.5" font-weight="700" fill="#1B5E20">Nút Exit (bên trong)</text>
+    <text x="122" y="437" text-anchor="middle" font-size="12">mở ở MỌI chế độ,</text>
+    <text x="122" y="454" text-anchor="middle" font-size="12">không qua mạng; khóa tạm</text>
+    <text x="122" y="471" text-anchor="middle" font-size="12">không nhốt người trong nhà</text>
+
+    <!-- Che do 2 lop -->
+    <rect x="850" y="90" width="225" height="300" rx="8" fill="#FFF8E6" stroke="#B07A00" stroke-width="1.6"/>
+    <text x="962" y="114" text-anchor="middle" font-size="14" font-weight="700" fill="#7A5300">Chế độ 2 lớp (hai_lop)</text>
+    <text x="962" y="132" text-anchor="middle" font-size="11.5" fill="#555555">bật / tắt bằng lệnh ký che_do_2_lop</text>
+    <rect x="868" y="146" width="189" height="34" rx="5" fill="#FFFFFF" stroke="#B07A00"/>
+    <text x="962" y="168" text-anchor="middle" font-size="12">quẹt thẻ hợp lệ (lớp 1)</text>
+    <line x1="962" y1="180" x2="962" y2="198" stroke="#7A5300" stroke-width="1.8" marker-end="url(#mXam)"/>
+    <rect x="868" y="200" width="189" height="34" rx="5" fill="#FFFFFF" stroke="#B07A00"/>
+    <text x="962" y="222" text-anchor="middle" font-size="12">chờ lớp 2 tối đa 10 s</text>
+    <line x1="962" y1="234" x2="962" y2="252" stroke="#7A5300" stroke-width="1.8" marker-end="url(#mXam)"/>
+    <rect x="868" y="254" width="189" height="34" rx="5" fill="#E8F5E9" stroke="#2E7D32"/>
+    <text x="962" y="276" text-anchor="middle" font-size="12">vân tay hợp lệ → MỞ</text>
+    <text x="962" y="306" text-anchor="middle" font-size="11.5">quá 10 s → tính 1 lần sai</text>
+    <text x="962" y="324" text-anchor="middle" font-size="11.5">chỉ vân tay → "quẹt thẻ trước"</text>
+    <text x="962" y="346" text-anchor="middle" font-size="11.5" font-weight="700" fill="#8E1B1B">mất cảm biến → đóng an toàn:</text>
+    <text x="962" y="363" text-anchor="middle" font-size="11.5" fill="#8E1B1B">2 lớp vẫn bật, thẻ không mở,</text>
+    <text x="962" y="380" text-anchor="middle" font-size="11.5" fill="#8E1B1B">không tính sai; Exit / lệnh ký vẫn mở</text>
+
+    <!-- Nonce -->
+    <rect x="30" y="545" width="1045" height="72" rx="8" fill="#F6F8FA" stroke="#8C959F" stroke-width="1.2"/>
+    <text x="48" y="570" font-size="13.5" font-weight="700">Nonce của giao thức v2 (song song với chế độ cửa) — đổi ở đúng ba lúc, mỗi lần kèm một trangthai mới:</text>
+    <text x="48" y="593" font-size="12.5">(1) vừa nối MQTT, ngay khi có CONNACK, trước mọi lệnh · (2) nonce đủ 60 s tuổi (đồng hồ đếm từ lần đổi cuối, không từ lần gửi trangthai)</text>
+    <text x="48" y="611" font-size="12.5">· (3) ngay sau mỗi lệnh hợp lệ (chữ ký đúng + nonce đúng). Lệnh mang nonce cũ → nonce_cu. Tuổi tối đa của một lệnh đã ký: 90 s.</text>
+  </g>
+</svg>

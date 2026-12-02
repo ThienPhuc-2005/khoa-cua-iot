@@ -1,0 +1,140 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="860" height="941" viewBox="0 0 860 941" role="img">
+<title>Lưu đồ firmware bản nộp: loop() và tacVuMang</title>
+<defs>
+<marker id="m2B5C9E" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto"><path d="M0,0 L10,5 L0,10 z" fill="#2B5C9E"/></marker>
+<marker id="m2E7D46" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto"><path d="M0,0 L10,5 L0,10 z" fill="#2E7D46"/></marker>
+<marker id="mA65A0E" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto"><path d="M0,0 L10,5 L0,10 z" fill="#A65A0E"/></marker>
+<marker id="mC62828" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto"><path d="M0,0 L10,5 L0,10 z" fill="#C62828"/></marker>
+<marker id="m5B6573" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto"><path d="M0,0 L10,5 L0,10 z" fill="#5B6573"/></marker>
+</defs>
+<g font-family="Segoe UI, Arial, Helvetica, sans-serif">
+<rect x="0" y="0" width="860" height="941" fill="#FFFFFF"/>
+<text x="430.0" y="30.0" font-size="20.0" text-anchor="middle" font-weight="700" fill="#1F2328">Lưu đồ firmware bản nộp: hai luồng nối nhau bằng hai hàng đợi</text>
+<text x="430.0" y="54.0" font-size="14.5" text-anchor="middle" fill="#555555">loop() không bao giờ chờ mạng · chỉ tacVuMang đụng WiFi / TLS / MQTT · chỉ loop() đụng nonce, thẻ, chốt</text>
+<text x="190.0" y="86.0" font-size="17.0" text-anchor="middle" font-weight="700" fill="#2B5C9E">loop() — luồng cửa</text>
+<text x="672.0" y="86.0" font-size="17.0" text-anchor="middle" font-weight="700" fill="#2E7D46">tacVuMang — luồng mạng</text>
+<rect x="60.0" y="98.0" width="260.0" height="32" rx="16" fill="#F1F3F6" stroke="#2B5C9E" stroke-width="1.5"/>
+<text x="190.0" y="119.0" font-size="15.5" text-anchor="middle" font-weight="700" fill="#1F2328">BẮT ĐẦU (cấp điện / reset)</text>
+<line x1="190.0" y1="130.0" x2="190.0" y2="142.0" stroke="#2B5C9E" stroke-width="1.6" marker-end="url(#m2B5C9E)"/>
+<rect x="25.0" y="142.0" width="330.0" height="94.0" rx="6" fill="#EEF4FC" stroke="#2B5C9E" stroke-width="1.5"/>
+<text x="190.0" y="164.5" font-size="15.5" text-anchor="middle" fill="#1F2328">setup(): đọc NVS (thẻ, bậc khóa, 2 lớp)</text>
+<text x="190.0" y="185.0" font-size="15.5" text-anchor="middle" fill="#1F2328">khởi động RC522, AS608, TFT, ngắt Exit</text>
+<text x="190.0" y="205.5" font-size="15.5" text-anchor="middle" fill="#1F2328">tạo hangGui, hangLenh; chạy tacVuMang</text>
+<text x="190.0" y="226.0" font-size="15.5" text-anchor="middle" fill="#1F2328">bật watchdog loop() 10 s</text>
+<line x1="190.0" y1="236.0" x2="190.0" y2="250.0" stroke="#2B5C9E" stroke-width="1.6" marker-end="url(#m2B5C9E)"/>
+<rect x="40.0" y="250.0" width="300.0" height="32.5" rx="6" fill="#EEF4FC" stroke="#2B5C9E" stroke-width="1.5"/>
+<text x="190.0" y="272.5" font-size="15.5" text-anchor="middle" fill="#1F2328">choAnWatchdog(): đầu mỗi vòng</text>
+<line x1="190.0" y1="282.5" x2="190.0" y2="294.5" stroke="#2B5C9E" stroke-width="1.6" marker-end="url(#m2B5C9E)"/>
+<path d="M190.0,294.5 L308.0,317.5 L190.0,340.5 L72.0,317.5 Z" fill="#FFFDF5" stroke="#2B5C9E" stroke-width="1.5"/>
+<text x="190.0" y="322.5" font-size="15.0" text-anchor="middle" fill="#1F2328">Có tin trong hangLenh?</text>
+<line x1="190.0" y1="340.5" x2="190.0" y2="352.5" stroke="#2B5C9E" stroke-width="1.6" marker-end="url(#m2B5C9E)"/>
+<text x="198.0" y="351.5" font-size="13.5" text-anchor="start" fill="#2B5C9E">có</text>
+<rect x="40.0" y="352.5" width="300.0" height="73.5" rx="6" fill="#FFFFFF" stroke="#2B5C9E" stroke-width="1.5"/>
+<text x="190.0" y="375.0" font-size="15.5" text-anchor="middle" fill="#1F2328">"vừa nối": đổi nonce, gửi trangthai</text>
+<text x="190.0" y="395.5" font-size="15.5" text-anchor="middle" fill="#1F2328">lệnh: kiểm 10 bước → hợp lệ thì đổi</text>
+<text x="190.0" y="416.0" font-size="15.5" text-anchor="middle" fill="#1F2328">nonce rồi làm; luôn xếp phanhoi</text>
+<path d="M72.0,317.5 L30.0,317.5 L30.0,434.0 L186.0,434.0" fill="none" stroke="#5B6573" stroke-width="1.6" marker-end="url(#m5B6573)"/>
+<text x="34.0" y="312.5" font-size="13.5" text-anchor="start" fill="#5B6573">không</text>
+<line x1="190.0" y1="426.0" x2="190.0" y2="434.0" stroke="#2B5C9E" stroke-width="1.6" marker-end="url(#m2B5C9E)"/>
+<path d="M190.0,440.0 L308.0,463.0 L190.0,486.0 L72.0,463.0 Z" fill="#FFFDF5" stroke="#2B5C9E" stroke-width="1.5"/>
+<text x="190.0" y="468.0" font-size="15.0" text-anchor="middle" fill="#1F2328">Cờ ngắt nút Exit?</text>
+<line x1="190.0" y1="486.0" x2="190.0" y2="498.0" stroke="#2B5C9E" stroke-width="1.6" marker-end="url(#m2B5C9E)"/>
+<text x="198.0" y="497.0" font-size="13.5" text-anchor="start" fill="#2B5C9E">có</text>
+<rect x="40.0" y="498.0" width="300.0" height="32.5" rx="6" fill="#FFFFFF" stroke="#2B5C9E" stroke-width="1.5"/>
+<text x="190.0" y="520.5" font-size="15.5" text-anchor="middle" fill="#1F2328">mở chốt 4 s; xếp nhatky</text>
+<path d="M72.0,463.0 L30.0,463.0 L30.0,538.5 L186.0,538.5" fill="none" stroke="#5B6573" stroke-width="1.6" marker-end="url(#m5B6573)"/>
+<text x="34.0" y="458.0" font-size="13.5" text-anchor="start" fill="#5B6573">không</text>
+<line x1="190.0" y1="530.5" x2="190.0" y2="538.5" stroke="#2B5C9E" stroke-width="1.6" marker-end="url(#m2B5C9E)"/>
+<path d="M190.0,544.5 L308.0,567.5 L190.0,590.5 L72.0,567.5 Z" fill="#FFFDF5" stroke="#2B5C9E" stroke-width="1.5"/>
+<text x="190.0" y="572.5" font-size="15.0" text-anchor="middle" fill="#1F2328">Có thẻ? (hỏi mỗi 50 ms)</text>
+<line x1="190.0" y1="590.5" x2="190.0" y2="602.5" stroke="#2B5C9E" stroke-width="1.6" marker-end="url(#m2B5C9E)"/>
+<text x="198.0" y="601.5" font-size="13.5" text-anchor="start" fill="#2B5C9E">có</text>
+<rect x="40.0" y="602.5" width="300.0" height="53.0" rx="6" fill="#FFFFFF" stroke="#2B5C9E" stroke-width="1.5"/>
+<text x="190.0" y="625.0" font-size="15.5" text-anchor="middle" fill="#1F2328">so danh sách: mở hoặc từ chối, đếm sai,</text>
+<text x="190.0" y="645.5" font-size="15.5" text-anchor="middle" fill="#1F2328">khóa tạm tăng dần; xếp nhatky</text>
+<path d="M72.0,567.5 L30.0,567.5 L30.0,663.5 L186.0,663.5" fill="none" stroke="#5B6573" stroke-width="1.6" marker-end="url(#m5B6573)"/>
+<text x="34.0" y="562.5" font-size="13.5" text-anchor="start" fill="#5B6573">không</text>
+<line x1="190.0" y1="655.5" x2="190.0" y2="663.5" stroke="#2B5C9E" stroke-width="1.6" marker-end="url(#m2B5C9E)"/>
+<path d="M190.0,669.5 L308.0,692.5 L190.0,715.5 L72.0,692.5 Z" fill="#FFFDF5" stroke="#2B5C9E" stroke-width="1.5"/>
+<text x="190.0" y="697.5" font-size="15.0" text-anchor="middle" fill="#1F2328">Có vân tay? (mỗi 100 ms)</text>
+<line x1="190.0" y1="715.5" x2="190.0" y2="727.5" stroke="#2B5C9E" stroke-width="1.6" marker-end="url(#m2B5C9E)"/>
+<text x="198.0" y="726.5" font-size="13.5" text-anchor="start" fill="#2B5C9E">có</text>
+<rect x="40.0" y="727.5" width="300.0" height="32.5" rx="6" fill="#FFFFFF" stroke="#2B5C9E" stroke-width="1.5"/>
+<text x="190.0" y="750.0" font-size="15.5" text-anchor="middle" fill="#1F2328">như thẻ; 2 lớp: thẻ rồi vân tay trong 10 s</text>
+<path d="M72.0,692.5 L30.0,692.5 L30.0,768.0 L186.0,768.0" fill="none" stroke="#5B6573" stroke-width="1.6" marker-end="url(#m5B6573)"/>
+<text x="34.0" y="687.5" font-size="13.5" text-anchor="start" fill="#5B6573">không</text>
+<line x1="190.0" y1="760.0" x2="190.0" y2="768.0" stroke="#2B5C9E" stroke-width="1.6" marker-end="url(#m2B5C9E)"/>
+<path d="M190.0,774.0 L308.0,797.0 L190.0,820.0 L72.0,797.0 Z" fill="#FFFDF5" stroke="#2B5C9E" stroke-width="1.5"/>
+<text x="190.0" y="802.0" font-size="15.0" text-anchor="middle" fill="#1F2328">Nonce đủ 60 s tuổi?</text>
+<line x1="190.0" y1="820.0" x2="190.0" y2="832.0" stroke="#2B5C9E" stroke-width="1.6" marker-end="url(#m2B5C9E)"/>
+<text x="198.0" y="831.0" font-size="13.5" text-anchor="start" fill="#2B5C9E">có</text>
+<rect x="40.0" y="832.0" width="300.0" height="32.5" rx="6" fill="#FFFFFF" stroke="#2B5C9E" stroke-width="1.5"/>
+<text x="190.0" y="854.5" font-size="15.5" text-anchor="middle" fill="#1F2328">đổi nonce; xếp trangthai (chỉ giữ 1 bản)</text>
+<path d="M72.0,797.0 L30.0,797.0 L30.0,872.5 L186.0,872.5" fill="none" stroke="#5B6573" stroke-width="1.6" marker-end="url(#m5B6573)"/>
+<text x="34.0" y="792.0" font-size="13.5" text-anchor="start" fill="#5B6573">không</text>
+<line x1="190.0" y1="864.5" x2="190.0" y2="872.5" stroke="#2B5C9E" stroke-width="1.6" marker-end="url(#m2B5C9E)"/>
+<rect x="40.0" y="878.5" width="300.0" height="32.5" rx="6" fill="#EEF4FC" stroke="#2B5C9E" stroke-width="1.5"/>
+<text x="190.0" y="901.0" font-size="15.5" text-anchor="middle" fill="#1F2328">hết 4 s thì khóa chốt; vẽ TFT; nghỉ 5 ms</text>
+<path d="M190.0,911.0 L190.0,927.0 L16.0,927.0 L16.0,265.0 L40.0,265.0" fill="none" stroke="#2B5C9E" stroke-width="1.6" marker-end="url(#m2B5C9E)"/>
+<rect x="542.0" y="98.0" width="260.0" height="32" rx="16" fill="#F1F3F6" stroke="#2E7D46" stroke-width="1.5"/>
+<text x="672.0" y="119.0" font-size="15.5" text-anchor="middle" font-weight="700" fill="#1F2328">chạy từ setup()</text>
+<line x1="672.0" y1="130.0" x2="672.0" y2="142.0" stroke="#2E7D46" stroke-width="1.6" marker-end="url(#m2E7D46)"/>
+<rect x="522.0" y="142.0" width="300.0" height="53.0" rx="6" fill="#EEF7F0" stroke="#2E7D46" stroke-width="1.5"/>
+<text x="672.0" y="164.5" font-size="15.5" text-anchor="middle" fill="#1F2328">WiFi mất thì nối lại (chờ, không</text>
+<text x="672.0" y="185.0" font-size="15.5" text-anchor="middle" fill="#1F2328">chặn loop()); modem sleep bật</text>
+<line x1="672.0" y1="195.0" x2="672.0" y2="207.0" stroke="#2E7D46" stroke-width="1.6" marker-end="url(#m2E7D46)"/>
+<path d="M672.0,207.0 L790.0,230.0 L672.0,253.0 L554.0,230.0 Z" fill="#FFFDF5" stroke="#2E7D46" stroke-width="1.5"/>
+<text x="672.0" y="235.0" font-size="15.0" text-anchor="middle" fill="#1F2328">MQTT đã nối?</text>
+<text x="794.0" y="225.0" font-size="13.5" text-anchor="start" fill="#5B6573">có</text>
+<line x1="672.0" y1="253.0" x2="672.0" y2="265.0" stroke="#2E7D46" stroke-width="1.6" marker-end="url(#m2E7D46)"/>
+<text x="680.0" y="264.0" font-size="13.5" text-anchor="start" fill="#2E7D46">không</text>
+<rect x="522.0" y="265.0" width="300.0" height="94.0" rx="6" fill="#FFFFFF" stroke="#2E7D46" stroke-width="1.5"/>
+<text x="672.0" y="287.5" font-size="15.5" text-anchor="middle" fill="#1F2328">nối TLS 8883, kiểm CA + SAN;</text>
+<text x="672.0" y="308.0" font-size="15.5" text-anchor="middle" fill="#1F2328">CONNECT: phiên sạch, keepalive 30 s,</text>
+<text x="672.0" y="328.5" font-size="15.5" text-anchor="middle" fill="#1F2328">di chúc "offline"; hỏng: chờ 2 → 60 s;</text>
+<text x="672.0" y="349.0" font-size="15.5" text-anchor="middle" fill="#1F2328">được: "vừa nối" vào hangLenh</text>
+<line x1="672.0" y1="359.0" x2="672.0" y2="373.0" stroke="#2E7D46" stroke-width="1.6" marker-end="url(#m2E7D46)"/>
+<rect x="522.0" y="373.0" width="300.0" height="53.0" rx="6" fill="#FFFFFF" stroke="#2E7D46" stroke-width="1.5"/>
+<text x="672.0" y="395.5" font-size="15.5" text-anchor="middle" fill="#1F2328">mqtt.loop(): lệnh tới → hangLenh;</text>
+<text x="672.0" y="416.0" font-size="15.5" text-anchor="middle" fill="#1F2328">gửi PINGREQ giữ kết nối</text>
+<path d="M790.0,230.0 L848.0,230.0 L848.0,395.0 L824.0,395.0" fill="none" stroke="#5B6573" stroke-width="1.6" marker-end="url(#m5B6573)"/>
+<line x1="672.0" y1="426.0" x2="672.0" y2="438.0" stroke="#2E7D46" stroke-width="1.6" marker-end="url(#m2E7D46)"/>
+<path d="M672.0,438.0 L790.0,461.0 L672.0,484.0 L554.0,461.0 Z" fill="#FFFDF5" stroke="#2E7D46" stroke-width="1.5"/>
+<text x="672.0" y="466.0" font-size="15.0" text-anchor="middle" fill="#1F2328">hangGui có tin?</text>
+<line x1="672.0" y1="484.0" x2="672.0" y2="496.0" stroke="#2E7D46" stroke-width="1.6" marker-end="url(#m2E7D46)"/>
+<text x="680.0" y="495.0" font-size="13.5" text-anchor="start" fill="#2E7D46">có</text>
+<rect x="522.0" y="496.0" width="300.0" height="73.5" rx="6" fill="#FFFFFF" stroke="#2E7D46" stroke-width="1.5"/>
+<text x="672.0" y="518.5" font-size="15.5" text-anchor="middle" fill="#1F2328">xem đầu hàng (peek); trangthai</text>
+<text x="672.0" y="539.0" font-size="15.5" text-anchor="middle" fill="#1F2328">mang nonce cũ thì bỏ; publish QoS 0;</text>
+<text x="672.0" y="559.5" font-size="15.5" text-anchor="middle" fill="#1F2328">báo được mới lấy khỏi hàng</text>
+<path d="M672.0,569.5 L672.0,583.5 L848.0,583.5 L848.0,461.0 L794.0,461.0" fill="none" stroke="#2E7D46" stroke-width="1.6" marker-end="url(#m2E7D46)"/>
+<path d="M554.0,461.0 L512.0,461.0 L512.0,162.0 L522.0,162.0" fill="none" stroke="#5B6573" stroke-width="1.6" marker-end="url(#m5B6573)"/>
+<text x="554.0" y="454.0" font-size="13.5" text-anchor="end" fill="#5B6573">không</text>
+<rect x="514.0" y="603.5" width="316.0" height="90.0" rx="6" fill="#FDECEC" stroke="#C62828" stroke-width="1.5"/>
+<text x="672.0" y="625.0" font-size="14.5" text-anchor="middle" fill="#1F2328">Khoảng mù HT18: mạng đứt mà firmware chưa</text>
+<text x="672.0" y="644.5" font-size="14.5" text-anchor="middle" fill="#1F2328">phát hiện (tới ≈ 2 × keepalive, đo 32–61 s)</text>
+<text x="672.0" y="664.0" font-size="14.5" text-anchor="middle" fill="#1F2328">thì publish vẫn báo được → tin bị lấy khỏi</text>
+<text x="672.0" y="683.5" font-size="14.5" text-anchor="middle" fill="#1F2328">hàng và mất; server thấy nhờ stt nhảy cóc</text>
+<rect x="379.0" y="290.5" width="104" height="66" rx="5" fill="#FFF8EE" stroke="#A65A0E" stroke-width="1.6"/>
+<rect x="385.0" y="330.5" width="12" height="18" fill="#FFFFFF" stroke="#A65A0E" stroke-width="1"/>
+<rect x="400.5" y="330.5" width="12" height="18" fill="#FFFFFF" stroke="#A65A0E" stroke-width="1"/>
+<rect x="416.0" y="330.5" width="12" height="18" fill="#FFFFFF" stroke="#A65A0E" stroke-width="1"/>
+<rect x="431.5" y="330.5" width="12" height="18" fill="#FFFFFF" stroke="#A65A0E" stroke-width="1"/>
+<rect x="447.0" y="330.5" width="12" height="18" fill="#FFFFFF" stroke="#A65A0E" stroke-width="1"/>
+<rect x="462.5" y="330.5" width="12" height="18" fill="#FFFFFF" stroke="#A65A0E" stroke-width="1"/>
+<text x="431.0" y="308.5" font-size="15.0" text-anchor="middle" font-weight="700" fill="#A65A0E">hangLenh</text>
+<text x="431.0" y="325.5" font-size="13.5" text-anchor="middle" fill="#A65A0E">6 tin, đi vào</text>
+<rect x="379.0" y="502.0" width="104" height="66" rx="5" fill="#FFF8EE" stroke="#A65A0E" stroke-width="1.6"/>
+<rect x="385.0" y="542.0" width="12" height="18" fill="#FFFFFF" stroke="#A65A0E" stroke-width="1"/>
+<rect x="400.5" y="542.0" width="12" height="18" fill="#FFFFFF" stroke="#A65A0E" stroke-width="1"/>
+<rect x="416.0" y="542.0" width="12" height="18" fill="#FFFFFF" stroke="#A65A0E" stroke-width="1"/>
+<rect x="431.5" y="542.0" width="12" height="18" fill="#FFFFFF" stroke="#A65A0E" stroke-width="1"/>
+<rect x="447.0" y="542.0" width="12" height="18" fill="#FFFFFF" stroke="#A65A0E" stroke-width="1"/>
+<rect x="462.5" y="542.0" width="12" height="18" fill="#FFFFFF" stroke="#A65A0E" stroke-width="1"/>
+<text x="431.0" y="520.0" font-size="15.0" text-anchor="middle" font-weight="700" fill="#A65A0E">hangGui</text>
+<text x="431.0" y="537.0" font-size="13.5" text-anchor="middle" fill="#A65A0E">30 tin, đi ra</text>
+<path d="M522.0,395.0 L496.0,395.0 L496.0,323.5 L483.0,323.5" fill="none" stroke="#A65A0E" stroke-width="1.6" marker-end="url(#mA65A0E)"/>
+<line x1="379.0" y1="323.5" x2="310.0" y2="317.5" stroke="#A65A0E" stroke-width="1.6" marker-end="url(#mA65A0E)"/>
+<line x1="340.0" y1="535.0" x2="379.0" y2="535.0" stroke="#A65A0E" stroke-width="1.6" marker-end="url(#mA65A0E)"/>
+<line x1="483.0" y1="535.0" x2="522.0" y2="535.0" stroke="#A65A0E" stroke-width="1.6" marker-end="url(#mA65A0E)"/>
+</g></svg>

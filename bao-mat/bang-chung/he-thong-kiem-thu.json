@@ -1,0 +1,667 @@
+{
+  "mo_ta": "Kiem thu dau-cuoi he thong (kiem-thu/thu-he-thong.mjs). Moi ca chay that qua server dashboard :5320.",
+  "cap_nhat": "2026-10-12T16:00:27.498Z",
+  "so_dat": 44,
+  "so_hong": 0,
+  "ca": [
+    {
+      "ma": "HT01",
+      "cua": "cua-chinh",
+      "ten": "Quet the khong co trong danh sach -> tu choi, cong sai",
+      "dat": true,
+      "thuc_te": "tu_choi/the ma=DE:AD:BE:EF \"The khong co trong danh sach\" sai=1 (boot 1 stt 2)",
+      "bang_chung": null,
+      "luc": "2026-10-12T08:42:54.346Z",
+      "giay": 0.3
+    },
+    {
+      "ma": "HT01",
+      "cua": "cua-gia",
+      "ten": "Quet the khong co trong danh sach -> tu choi, cong sai",
+      "dat": true,
+      "thuc_te": "tu_choi/the ma=12:34:56:78 \"The khong co trong danh sach\" sai=1 (boot 1 stt 2)",
+      "bang_chung": null,
+      "luc": "2026-10-12T08:41:29.177Z",
+      "giay": 0
+    },
+    {
+      "ma": "HT02",
+      "cua": "cua-chinh",
+      "ten": "The master -> che do quan tri -> quet the moi -> them the",
+      "dat": true,
+      "thuc_te": "quan_tri/the ma=A1:B2:C3:D4 \"Vao che do quan tri\" sai=1 (boot 1 stt 3) -> them_the/the ma=DE:AD:BE:EF \"Them the bang the master\" sai=1 (boot 1 stt 4); so_the 0 -> 1",
+      "bang_chung": null,
+      "luc": "2026-10-12T08:42:56.509Z",
+      "giay": 2.5
+    },
+    {
+      "ma": "HT02",
+      "cua": "cua-gia",
+      "ten": "The master -> che do quan tri -> quet the moi -> them the",
+      "dat": true,
+      "thuc_te": "quan_tri/the ma=A1:B2:C3:D4 \"Vao che do quan tri\" sai=1 (boot 1 stt 3) -> them_the/the ma=C0:FF:EE:01 \"Them the bang the master\" sai=1 (boot 1 stt 4); so_the 2 -> 3",
+      "bang_chung": null,
+      "luc": "2026-10-12T08:41:29.729Z",
+      "giay": 0.6
+    },
+    {
+      "ma": "HT03",
+      "cua": "cua-chinh",
+      "ten": "Quet the dung -> mo 4 s roi tu khoa",
+      "dat": true,
+      "thuc_te": "mo/the ma=DE:AD:BE:EF \"The hop le\" sai=0 (boot 1 stt 5); trangthai cua=khoa sau 4.2 s",
+      "bang_chung": null,
+      "luc": "2026-10-12T08:43:01.477Z",
+      "giay": 4.4
+    },
+    {
+      "ma": "HT03",
+      "cua": "cua-gia",
+      "ten": "Quet the dung -> mo 4 s roi tu khoa",
+      "dat": true,
+      "thuc_te": "mo/the ma=C0:FF:EE:01 \"The hop le\" sai=0 (boot 1 stt 5); trangthai cua=khoa sau 4.0 s",
+      "bang_chung": null,
+      "luc": "2026-10-12T08:41:31.447Z",
+      "giay": 4
+    },
+    {
+      "ma": "HT04",
+      "cua": "cua-chinh",
+      "ten": "Van tay dung (ID 1) -> mo",
+      "dat": true,
+      "thuc_te": "mo/van_tay ma=1 \"Van tay hop le\" sai=0 (boot 1 stt 6)",
+      "bang_chung": null,
+      "luc": "2026-10-12T08:43:07.774Z",
+      "giay": 0.3
+    },
+    {
+      "ma": "HT04",
+      "cua": "cua-gia",
+      "ten": "Van tay dung (ID 1) -> mo",
+      "dat": true,
+      "thuc_te": "mo/van_tay ma=1 \"Van tay hop le\" sai=0 (boot 1 stt 6)",
+      "bang_chung": null,
+      "luc": "2026-10-12T08:41:36.009Z",
+      "giay": 0.1
+    },
+    {
+      "ma": "HT05",
+      "cua": "cua-chinh",
+      "ten": "Van tay la -> tu choi, cong sai",
+      "dat": true,
+      "thuc_te": "tu_choi/van_tay ma=0 \"Van tay khong co trong kho\" sai=1 (boot 1 stt 7)",
+      "bang_chung": null,
+      "luc": "2026-10-12T08:43:09.941Z",
+      "giay": 0.3
+    },
+    {
+      "ma": "HT05",
+      "cua": "cua-gia",
+      "ten": "Van tay la -> tu choi, cong sai",
+      "dat": true,
+      "thuc_te": "tu_choi/van_tay ma=0 \"Van tay khong co trong kho\" sai=1 (boot 1 stt 7)",
+      "bang_chung": null,
+      "luc": "2026-10-12T08:41:36.589Z",
+      "giay": 0.1
+    },
+    {
+      "ma": "HT06",
+      "cua": "cua-chinh",
+      "ten": "Nut Exit ben trong -> mo",
+      "dat": true,
+      "thuc_te": "mo/nut \"Nut Exit ben trong\" sai=1 (boot 1 stt 8)",
+      "bang_chung": null,
+      "luc": "2026-10-12T08:43:12.109Z",
+      "giay": 0.3
+    },
+    {
+      "ma": "HT06",
+      "cua": "cua-gia",
+      "ten": "Nut Exit ben trong -> mo",
+      "dat": true,
+      "thuc_te": "mo/nut \"Nut Exit ben trong\" sai=1 (boot 1 stt 8)",
+      "bang_chung": null,
+      "luc": "2026-10-12T08:41:37.148Z",
+      "giay": 0
+    },
+    {
+      "ma": "HT07",
+      "cua": "cua-chinh",
+      "ten": "Sai 5 lan lien tiep -> khoa tam 30 s (muc 1) + canh bao; het 30 s tu mo khoa",
+      "dat": true,
+      "thuc_te": "khoa_tam/van_tay ma=0 \"Sai 5 lan lien tiep, khoa 30 giay (muc 1)\" sai=5 (boot 1 stt 15); canhbao=true; cua=khoa che_do=khoa_tam sai=5 so_the=1 muc_khoa=1 con_lai=30 hai_lop=false boot=1; het_khoa_tam sau 31.6 s (het_khoa_tam/he_thong \"Het khoa tam 30 giay (muc 1)\" sai=0 (boot 1 stt 18))",
+      "bang_chung": null,
+      "luc": "2026-10-12T08:43:18.603Z",
+      "giay": 40.5
+    },
+    {
+      "ma": "HT07",
+      "cua": "cua-gia",
+      "ten": "Sai 5 lan lien tiep -> khoa tam 30 s (muc 1) + canh bao; het 30 s tu mo khoa",
+      "dat": true,
+      "thuc_te": "khoa_tam/van_tay ma=0 \"Sai 5 lan lien tiep, khoa 30 giay (muc 1)\" sai=5 (boot 1 stt 15); canhbao=true; cua=khoa che_do=khoa_tam sai=5 so_the=3 muc_khoa=1 con_lai=30 hai_lop=false boot=1; het_khoa_tam sau 30.0 s (het_khoa_tam/he_thong \"Het thoi gian khoa tam\" sai=0 (boot 1 stt 18))",
+      "bang_chung": null,
+      "luc": "2026-10-12T08:41:41.697Z",
+      "giay": 32.1
+    },
+    {
+      "dat": true,
+      "thuc_te": "the dung: tu_choi/the ma=DE:AD:BE:EF \"Dang khoa tam\" sai=5 (boot 1 stt 16); Exit: mo/nut \"Nut Exit ben trong\" sai=5 (boot 1 stt 17); van khoa_tam=true",
+      "luc": "2026-10-12T08:43:31.831Z",
+      "giay": 0,
+      "bang_chung": null,
+      "ma": "HT08",
+      "cua": "cua-chinh",
+      "ten": "Dang khoa tam: the dung bi tu choi, nut Exit van mo"
+    },
+    {
+      "dat": true,
+      "thuc_te": "the dung: tu_choi/the ma=C0:FF:EE:01 \"Dang khoa tam\" sai=5 (boot 1 stt 16); Exit: mo/nut \"Nut Exit ben trong\" sai=5 (boot 1 stt 17); van khoa_tam=true",
+      "luc": "2026-10-12T08:41:44.835Z",
+      "giay": 0,
+      "bang_chung": null,
+      "ma": "HT08",
+      "cua": "cua-gia",
+      "ten": "Dang khoa tam: the dung bi tu choi, nut Exit van mo"
+    },
+    {
+      "ma": "HT09",
+      "cua": "cua-chinh",
+      "ten": "Khong ai huy, sai 5 lan nua -> khoa 60 s (muc 2, tang dan)",
+      "dat": true,
+      "thuc_te": "khoa_tam/van_tay ma=0 \"Sai 5 lan lien tiep, khoa 60 giay (muc 2)\" sai=5 (boot 1 stt 24); cua=khoa che_do=khoa_tam sai=5 so_the=1 muc_khoa=2 con_lai=60 hai_lop=false boot=1",
+      "bang_chung": null,
+      "luc": "2026-10-12T08:44:00.990Z",
+      "giay": 10.8
+    },
+    {
+      "ma": "HT09",
+      "cua": "cua-gia",
+      "ten": "Khong ai huy, sai 5 lan nua -> khoa 60 s (muc 2, tang dan)",
+      "dat": true,
+      "thuc_te": "khoa_tam/van_tay ma=0 \"Sai 5 lan lien tiep, khoa 60 giay (muc 2)\" sai=5 (boot 1 stt 24); cua=khoa che_do=khoa_tam sai=5 so_the=3 muc_khoa=2 con_lai=60 hai_lop=false boot=1",
+      "bang_chung": null,
+      "luc": "2026-10-12T08:42:14.272Z",
+      "giay": 2.6
+    },
+    {
+      "ma": "HT10",
+      "cua": "cua-chinh",
+      "ten": "Reset (khoi dong lai) trong luc khoa tam -> khoi dong xong VAN khoa",
+      "dat": true,
+      "thuc_te": "boot 1 -> 2: khoa_tam/he_thong \"Khoi dong lai luc khoa tam: khoa lai 60 giay (muc 2)\" sai=5 (boot 2 stt 2); noi lai sau 13.438 s; cua=khoa che_do=khoa_tam sai=5 so_the=1 muc_khoa=2 con_lai=53 hai_lop=false boot=2",
+      "bang_chung": null,
+      "luc": "2026-10-12T08:44:11.806Z",
+      "giay": 13.4
+    },
+    {
+      "ma": "HT10",
+      "cua": "cua-gia",
+      "ten": "Reset (khoi dong lai) trong luc khoa tam -> khoi dong xong VAN khoa",
+      "dat": true,
+      "thuc_te": "boot 1 -> 2: khoa_tam/he_thong \"Khoi dong lai luc khoa tam: khoa lai 60 giay (muc 2)\" sai=5 (boot 2 stt 2); noi lai sau 0.063 s; cua=khoa che_do=khoa_tam sai=5 so_the=3 muc_khoa=2 con_lai=60 hai_lop=false boot=2",
+      "bang_chung": null,
+      "luc": "2026-10-12T08:42:16.828Z",
+      "giay": 0.1
+    },
+    {
+      "ma": "HT11",
+      "cua": "cua-chinh",
+      "ten": "Huy khoa tam tu web (lenh ky) -> het khoa, bac khoa ve 0",
+      "dat": true,
+      "thuc_te": "huy_khoa_tam -> xong/da_huy_khoa_tam (server 190 ms, client 196 ms); het_khoa_tam/tu_xa ma=bbd69100dffc3890 \"Huy khoa tam tu xa (lenh ky)\" sai=0 (boot 2 stt 3); cua=khoa che_do=thuong sai=0 so_the=1 muc_khoa=0 con_lai=0 hai_lop=false boot=2",
+      "bang_chung": null,
+      "luc": "2026-10-12T08:44:25.246Z",
+      "giay": 0.2
+    },
+    {
+      "ma": "HT11",
+      "cua": "cua-gia",
+      "ten": "Huy khoa tam tu web (lenh ky) -> het khoa, bac khoa ve 0",
+      "dat": true,
+      "thuc_te": "huy_khoa_tam -> xong/da_huy_khoa_tam (server 90 ms, client 96 ms); het_khoa_tam/tu_xa ma=8cb55056f6b282c7 \"Huy khoa tam tu xa\" sai=0 (boot 2 stt 3); cua=khoa che_do=thuong sai=0 so_the=3 muc_khoa=0 con_lai=0 hai_lop=false boot=2",
+      "bang_chung": null,
+      "luc": "2026-10-12T08:42:16.891Z",
+      "giay": 0.1
+    },
+    {
+      "ma": "HT12",
+      "cua": "cua-chinh",
+      "ten": "Che do 2 lop: the + van tay trong 10 s -> mo; chi the -> qua 10 s tu choi; van tay khong the -> tu choi",
+      "dat": true,
+      "thuc_te": "bat: da_doi_che_do; the mot minh mo=false; the+van tay: mo/van_tay ma=1 \"Hai lop: the DE:AD:BE:EF + van tay\" sai=0 (boot 2 stt 4); chi the: tu_choi/the ma=DE:AD:BE:EF \"Hai lop: qua 10 s khong dat van tay\" sai=1 (boot 2 stt 5) sau 10.7 s; van tay khong the: tu_choi/van_tay ma=1 \"Hai lop: quet the truoc\" sai=1 (boot 2 stt 6); tat: da_doi_che_do hai_lop=false",
+      "bang_chung": null,
+      "luc": "2026-10-12T08:44:27.374Z",
+      "giay": 24
+    },
+    {
+      "ma": "HT12",
+      "cua": "cua-gia",
+      "ten": "Che do 2 lop: the + van tay trong 10 s -> mo; chi the -> qua 10 s tu choi; van tay khong the -> tu choi",
+      "dat": true,
+      "thuc_te": "bat: da_doi_che_do; the mot minh mo=false; the+van tay: mo/van_tay ma=1 \"Hai lop: the C0:FF:EE:01 + van tay 1\" sai=0 (boot 2 stt 4); chi the: tu_choi/the ma=C0:FF:EE:01 \"Hai lop: qua 10 s khong dat van tay\" sai=1 (boot 2 stt 5) sau 10.0 s; van tay khong the: tu_choi/van_tay ma=1 \"Hai lop: can quet the truoc\" sai=1 (boot 2 stt 6); tat: da_doi_che_do hai_lop=false",
+      "bang_chung": null,
+      "luc": "2026-10-12T08:42:17.496Z",
+      "giay": 14.2
+    },
+    {
+      "ma": "HT13",
+      "cua": "cua-chinh",
+      "ten": "Mo tu web (lenh mo ky HMAC) -> cua mo, phanhoi da_mo ky dung",
+      "dat": true,
+      "thuc_te": "mo -> xong/da_mo (server 201 ms, client 206 ms); mo/tu_xa ma=6279fdf617f7b6e2 \"Mo tu xa (lenh ky)\" sai=0 (boot 2 stt 8); phanhoi id=6279fdf617f7b6e2 kiem=hop_le ok=1",
+      "bang_chung": null,
+      "luc": "2026-10-12T08:44:57.458Z",
+      "giay": 0.5
+    },
+    {
+      "ma": "HT13",
+      "cua": "cua-gia",
+      "ten": "Mo tu web (lenh mo ky HMAC) -> cua mo, phanhoi da_mo ky dung",
+      "dat": true,
+      "thuc_te": "mo -> xong/da_mo (server 58 ms, client 63 ms); mo/tu_xa ma=c60a9af869a3605e \"Mo tu xa\" sai=0 (boot 2 stt 8); phanhoi id=c60a9af869a3605e kiem=hop_le ok=1",
+      "bang_chung": null,
+      "luc": "2026-10-12T08:42:36.177Z",
+      "giay": 0.4
+    },
+    {
+      "ma": "HT14",
+      "cua": "cua-chinh",
+      "ten": "Xoa the tu xa -> the bi tu choi; them lai tu xa -> the mo duoc",
+      "dat": true,
+      "thuc_te": "xoa: da_xoa_the so_the 1->0; quet: tu_choi/the ma=DE:AD:BE:EF \"The khong co trong danh sach\" sai=1 (boot 2 stt 10); them: da_them_the so_the->1; quet: mo/the ma=DE:AD:BE:EF \"The hop le\" sai=0 (boot 2 stt 12)",
+      "bang_chung": null,
+      "luc": "2026-10-12T08:45:03.672Z",
+      "giay": 3.9
+    },
+    {
+      "ma": "HT14",
+      "cua": "cua-gia",
+      "ten": "Xoa the tu xa -> the bi tu choi; them lai tu xa -> the mo duoc",
+      "dat": true,
+      "thuc_te": "xoa: da_xoa_the so_the 3->2; quet: tu_choi/the ma=C0:FF:EE:01 \"The khong co trong danh sach\" sai=1 (boot 2 stt 10); them: da_them_the so_the->3; quet: mo/the ma=C0:FF:EE:01 \"The hop le\" sai=0 (boot 2 stt 12)",
+      "bang_chung": null,
+      "luc": "2026-10-12T08:42:40.764Z",
+      "giay": 1.9
+    },
+    {
+      "ma": "HT15",
+      "cua": "cua-chinh",
+      "ten": "Nhip (heartbeat) 60 s: trangthai moi mang nonce moi, khong can lenh",
+      "dat": true,
+      "thuc_te": "hai trangthai lien tiep doi nonce cach 63.1 s (971c76c85dc7baaf -> 43210144747a2143), uptime 110 -> 170",
+      "bang_chung": null,
+      "luc": "2026-10-12T08:45:21.285Z",
+      "giay": 111.7
+    },
+    {
+      "ma": "HT15",
+      "cua": "cua-gia",
+      "ten": "Nhip (heartbeat) 60 s: trangthai moi mang nonce moi, khong can lenh",
+      "dat": true,
+      "thuc_te": "hai trangthai lien tiep doi nonce cach 60.0 s (95930a99da170e67 -> 60b6b4ab1f2bc7ae), uptime 205 -> 265",
+      "bang_chung": null,
+      "luc": "2026-10-12T08:45:21.285Z",
+      "giay": 80.8
+    },
+    {
+      "ma": "HT16",
+      "cua": "cua-gia",
+      "ten": "Tat thiet bi gia dot ngot (kill, khong DISCONNECT) -> broker phat di chuc offline",
+      "dat": true,
+      "thuc_te": "ketnoi=offline (di chuc) toi web sau 0.01 s; /api/he-thong ketNoi=offline; bat lai -> online sau 0.6 s",
+      "bang_chung": null,
+      "luc": "2026-10-12T08:47:12.973Z",
+      "giay": 1.1
+    },
+    {
+      "ma": "HT17",
+      "cua": "cua-gia",
+      "ten": "Mat mang 60 s -> offline; thao tac tai cho van chay; co mang -> online, gui bu dung gio goc, khong mat tin",
+      "dat": true,
+      "thuc_te": "offline toi web sau 0.04 s; trong luc mat mang: dangNoi=false, hang cho 4 tin; online lai sau 60.1 s; 3 su kien den sau khi online, t goc trong luc mat mang=true (stt 2 t=15:47:16, stt 3 t=15:47:16, stt 4 t=15:47:17, online luc 15:48:14); stt boot 3 tu lan chay nay: 3 tin 2..4, thieu [], trung []",
+      "bang_chung": null,
+      "luc": "2026-10-12T08:47:14.071Z",
+      "giay": 61.6
+    },
+    {
+      "ma": "HT18",
+      "cua": "cua-chinh",
+      "ten": "Velxio mat mang NGAN (ngat mang docker), bam ngay sau khi ngat -> offline; noi lai -> online, firmware gui lai tin cua khoang mu, khong mat, khong trung (3 lan)",
+      "dat": true,
+      "thuc_te": "3/3 lan dat, tong mat 0 tin. lan 1: ngat 22:55:06, Exit + van tay 3-8 s sau (mo tai cho true/true); firmware in \"-> nhatky\" cho 2 tin truoc khi tu biet mat ket noi; web offline sau 46.8 s; noi lai 22:55:57 -> online sau 20.9 s; firmware gui lai 3 tin (Mat ket noi MQTT: 3 tin nhatky/canhbao gui trong 75 s cuoi co the chua toi -> gui lai khi noi lai); nhan 2/2 su kien luc mat mang (gui_lai true/true), dung gio goc true; Exit sau khi co mang stt 39, moc truoc mat mang stt 36 -> MAT 0 tin; moi stt 37..39 toi SSE dung 1 lan va ban gui lai cua moc bi bo: true; SQLite moi stt 36..39 dung 1 dong: true || lan 2: ngat 22:56:30, Exit + van tay 3-8 s sau (mo tai cho true/true); firmware in \"-> nhatky\" cho 2 tin truoc khi tu biet mat ket noi; web offline sau 47.1 s; noi lai 22:57:22 -> online sau 15.3 s; firmware gui lai 7 tin (Mat ket noi MQTT: 7 tin nhatky/canhbao gui trong 75 s cuoi co the chua toi -> gui lai khi noi lai); nhan 2/2 su kien luc mat mang (gui_lai true/true), dung gio goc true; Exit sau khi co mang stt 43, moc truoc mat mang stt 40 -> MAT 0 tin; moi stt 41..43 toi SSE dung 1 lan va ban gui lai cua moc bi bo: true; SQLite moi stt 40..43 dung 1 dong: true || lan 3: ngat 22:57:48, Exit + van tay 3-8 s sau (mo tai cho true/true); firmware in \"-> nhatky\" cho 2 tin truoc khi tu biet mat ket noi; web offline sau 46.3 s; noi lai 22:58:40 -> online sau 16.1 s; firmware gui lai 11 tin (Mat ket noi MQTT: 11 tin nhatky/canhbao gui trong 75 s cuoi co the chua toi -> gui lai khi noi lai); nhan 2/2 su kien luc mat mang (gui_lai true/true), dung gio goc true; Exit sau khi co mang stt 47, moc truoc mat mang stt 44 -> MAT 0 tin; moi stt 45..47 toi SSE dung 1 lan va ban gui lai cua moc bi bo: true; SQLite moi stt 44..47 dung 1 dong: true",
+      "bang_chung": [
+        [
+          "[MO]   Nut Exit ben trong",
+          "[MQTT] -> nhatky {\"boot\":1,\"stt\":37,\"t\":1791820483,\"su_kien\":\"mo\",\"cach\":\"nut\",\"lydo\":\"Nut Exit ben trong\",\"sai\":0}",
+          "[MO]   Van tay hop le",
+          "[MQTT] -> nhatky {\"boot\":1,\"stt\":38,\"t\":1791820487,\"su_kien\":\"mo\",\"cach\":\"van_tay\",\"ma\":\"1\",\"lydo\":\"Van tay hop le\",\"sai\":0}",
+          "[MQTT] Mat ket noi MQTT: 3 tin nhatky/canhbao gui trong 75 s cuoi co the chua toi -> gui lai khi noi lai",
+          "[MQTT] Dang noi TLS 10.89.0.10:8883 (tai khoan cua-chinh, client id khoacua-cua-chinh-3b5260985f6dfe5d) ...",
+          "[MQTT] Da noi TLSv1.2 TLS-ECDHE-ECDSA-WITH-AES-128-GCM-SHA256: bat tay TLS 27913 ms, CONNECT 34 ms, TLS chiem 26384 byte heap",
+          "[MQTT] Nghe lenh o khoacua/nhom3-a7f2/cua-chinh/lenh (QoS 1)",
+          "[MQTT] -> nhatky (gui lai) {\"boot\":1,\"stt\":36,\"t\":1791820478,\"su_kien\":\"mo\",\"cach\":\"nut\",\"lydo\":\"Nut Exit ben trong\",\"sai\":0,\"gui_lai\":true}",
+          "[MQTT] -> nhatky (gui lai) {\"boot\":1,\"stt\":37,\"t\":1791820483,\"su_kien\":\"mo\",\"cach\":\"nut\",\"lydo\":\"Nut Exit ben trong\",\"sai\":0,\"gui_lai\":true}",
+          "[MQTT] -> nhatky (gui lai) {\"boot\":1,\"stt\":38,\"t\":1791820487,\"su_kien\":\"mo\",\"cach\":\"van_tay\",\"ma\":\"1\",\"lydo\":\"Van tay hop le\",\"sai\":0,\"gui_lai\":true}",
+          "[MO]   Nut Exit ben trong",
+          "[MQTT] -> nhatky {\"boot\":1,\"stt\":39,\"t\":1791820550,\"su_kien\":\"mo\",\"cach\":\"nut\",\"lydo\":\"Nut Exit ben trong\",\"sai\":0}"
+        ],
+        [
+          "[MO]   Nut Exit ben trong",
+          "[MQTT] -> nhatky {\"boot\":1,\"stt\":41,\"t\":1791820561,\"su_kien\":\"mo\",\"cach\":\"nut\",\"lydo\":\"Nut Exit ben trong\",\"sai\":0}",
+          "[MO]   Van tay hop le",
+          "[MQTT] -> nhatky {\"boot\":1,\"stt\":42,\"t\":1791820566,\"su_kien\":\"mo\",\"cach\":\"van_tay\",\"ma\":\"1\",\"lydo\":\"Van tay hop le\",\"sai\":0}",
+          "[MQTT] Mat ket noi MQTT: 7 tin nhatky/canhbao gui trong 75 s cuoi co the chua toi -> gui lai khi noi lai",
+          "[MQTT] Dang noi TLS 10.89.0.10:8883 (tai khoan cua-chinh, client id khoacua-cua-chinh-3b5260985f6dfe5d) ...",
+          "[MQTT] Da noi TLSv1.2 TLS-ECDHE-ECDSA-WITH-AES-128-GCM-SHA256: bat tay TLS 18974 ms, CONNECT 16 ms, TLS chiem 24424 byte heap",
+          "[MQTT] Nghe lenh o khoacua/nhom3-a7f2/cua-chinh/lenh (QoS 1)",
+          "[MQTT] -> nhatky (gui lai) {\"boot\":1,\"stt\":36,\"t\":1791820478,\"su_kien\":\"mo\",\"cach\":\"nut\",\"lydo\":\"Nut Exit ben trong\",\"sai\":0,\"gui_lai\":true}",
+          "[MQTT] -> nhatky (gui lai) {\"boot\":1,\"stt\":37,\"t\":1791820483,\"su_kien\":\"mo\",\"cach\":\"nut\",\"lydo\":\"Nut Exit ben trong\",\"sai\":0,\"gui_lai\":true}",
+          "[MQTT] -> nhatky (gui lai) {\"boot\":1,\"stt\":38,\"t\":1791820487,\"su_kien\":\"mo\",\"cach\":\"van_tay\",\"ma\":\"1\",\"lydo\":\"Van tay hop le\",\"sai\":0,\"gui_lai\":true}",
+          "[MQTT] -> nhatky (gui lai) {\"boot\":1,\"stt\":39,\"t\":1791820550,\"su_kien\":\"mo\",\"cach\":\"nut\",\"lydo\":\"Nut Exit ben trong\",\"sai\":0,\"gui_lai\":true}",
+          "[MQTT] -> nhatky (gui lai) {\"boot\":1,\"stt\":40,\"t\":1791820556,\"su_kien\":\"mo\",\"cach\":\"nut\",\"lydo\":\"Nut Exit ben trong\",\"sai\":0,\"gui_lai\":true}",
+          "[MQTT] -> nhatky (gui lai) {\"boot\":1,\"stt\":41,\"t\":1791820561,\"su_kien\":\"mo\",\"cach\":\"nut\",\"lydo\":\"Nut Exit ben trong\",\"sai\":0,\"gui_lai\":true}",
+          "[MQTT] -> nhatky (gui lai) {\"boot\":1,\"stt\":42,\"t\":1791820566,\"su_kien\":\"mo\",\"cach\":\"van_tay\",\"ma\":\"1\",\"lydo\":\"Van tay hop le\",\"sai\":0,\"gui_lai\":true}",
+          "[MO]   Nut Exit ben trong",
+          "[MQTT] -> nhatky {\"boot\":1,\"stt\":43,\"t\":1791820624,\"su_kien\":\"mo\",\"cach\":\"nut\",\"lydo\":\"Nut Exit ben trong\",\"sai\":0}"
+        ],
+        [
+          "[MO]   Nut Exit ben trong",
+          "[MQTT] -> nhatky {\"boot\":1,\"stt\":45,\"t\":1791820635,\"su_kien\":\"mo\",\"cach\":\"nut\",\"lydo\":\"Nut Exit ben trong\",\"sai\":0}",
+          "[MO]   Van tay hop le",
+          "[MQTT] -> nhatky {\"boot\":1,\"stt\":46,\"t\":1791820640,\"su_kien\":\"mo\",\"cach\":\"van_tay\",\"ma\":\"1\",\"lydo\":\"Van tay hop le\",\"sai\":0}",
+          "[MQTT] Mat ket noi MQTT: 11 tin nhatky/canhbao gui trong 75 s cuoi co the chua toi -> gui lai khi noi lai",
+          "[MQTT] Dang noi TLS 10.89.0.10:8883 (tai khoan cua-chinh, client id khoacua-cua-chinh-3b5260985f6dfe5d) ...",
+          "[MQTT] Da noi TLSv1.2 TLS-ECDHE-ECDSA-WITH-AES-128-GCM-SHA256: bat tay TLS 19722 ms, CONNECT 19 ms, TLS chiem 26012 byte heap",
+          "[MQTT] Nghe lenh o khoacua/nhom3-a7f2/cua-chinh/lenh (QoS 1)",
+          "[MQTT] -> nhatky (gui lai) {\"boot\":1,\"stt\":36,\"t\":1791820478,\"su_kien\":\"mo\",\"cach\":\"nut\",\"lydo\":\"Nut Exit ben trong\",\"sai\":0,\"gui_lai\":true}",
+          "[MQTT] -> nhatky (gui lai) {\"boot\":1,\"stt\":37,\"t\":1791820483,\"su_kien\":\"mo\",\"cach\":\"nut\",\"lydo\":\"Nut Exit ben trong\",\"sai\":0,\"gui_lai\":true}",
+          "[MQTT] -> nhatky (gui lai) {\"boot\":1,\"stt\":38,\"t\":1791820487,\"su_kien\":\"mo\",\"cach\":\"van_tay\",\"ma\":\"1\",\"lydo\":\"Van tay hop le\",\"sai\":0,\"gui_lai\":true}",
+          "[MQTT] -> nhatky (gui lai) {\"boot\":1,\"stt\":39,\"t\":1791820550,\"su_kien\":\"mo\",\"cach\":\"nut\",\"lydo\":\"Nut Exit ben trong\",\"sai\":0,\"gui_lai\":true}",
+          "[MQTT] -> nhatky (gui lai) {\"boot\":1,\"stt\":40,\"t\":1791820556,\"su_kien\":\"mo\",\"cach\":\"nut\",\"lydo\":\"Nut Exit ben trong\",\"sai\":0,\"gui_lai\":true}",
+          "[MQTT] -> nhatky (gui lai) {\"boot\":1,\"stt\":41,\"t\":1791820561,\"su_kien\":\"mo\",\"cach\":\"nut\",\"lydo\":\"Nut Exit ben trong\",\"sai\":0,\"gui_lai\":true}",
+          "[MQTT] -> nhatky (gui lai) {\"boot\":1,\"stt\":42,\"t\":1791820566,\"su_kien\":\"mo\",\"cach\":\"van_tay\",\"ma\":\"1\",\"lydo\":\"Van tay hop le\",\"sai\":0,\"gui_lai\":true}",
+          "[MQTT] -> nhatky (gui lai) {\"boot\":1,\"stt\":43,\"t\":1791820624,\"su_kien\":\"mo\",\"cach\":\"nut\",\"lydo\":\"Nut Exit ben trong\",\"sai\":0,\"gui_lai\":true}",
+          "[MQTT] -> nhatky (gui lai) {\"boot\":1,\"stt\":44,\"t\":1791820630,\"su_kien\":\"mo\",\"cach\":\"nut\",\"lydo\":\"Nut Exit ben trong\",\"sai\":0,\"gui_lai\":true}",
+          "[MQTT] -> nhatky (gui lai) {\"boot\":1,\"stt\":45,\"t\":1791820635,\"su_kien\":\"mo\",\"cach\":\"nut\",\"lydo\":\"Nut Exit ben trong\",\"sai\":0,\"gui_lai\":true}",
+          "[MQTT] -> nhatky (gui lai) {\"boot\":1,\"stt\":46,\"t\":1791820640,\"su_kien\":\"mo\",\"cach\":\"van_tay\",\"ma\":\"1\",\"lydo\":\"Van tay hop le\",\"sai\":0,\"gui_lai\":true}",
+          "[MO]   Nut Exit ben trong",
+          "[MQTT] -> nhatky {\"boot\":1,\"stt\":47,\"t\":1791820698,\"su_kien\":\"mo\",\"cach\":\"nut\",\"lydo\":\"Nut Exit ben trong\",\"sai\":0}"
+        ]
+      ],
+      "luc": "2026-10-12T15:55:03.768Z",
+      "giay": 241.9
+    },
+    {
+      "ma": "HT18b",
+      "cua": "cua-chinh",
+      "ten": "Velxio mat mang dai: cho firmware tu phat hien mat ket noi roi moi bam -> xep hang -> noi lai gui bu, khong mat tin",
+      "dat": true,
+      "thuc_te": "ngat mang luc 16:03:46; web bao offline sau 46.2 s; firmware tu biet mat ket noi (bat dau noi lai) sau 35.6 s; bam Exit + van tay sau ca hai (mo tai cho: true/true); noi mang lai luc 16:04:53 (mat mang tong 67 s) -> online sau 6.3 s; 2 su kien gui bu sau khi online, t goc (dong ho thiet bi) 16:03:34, 16:03:39 nam giua moc 16:02:44 va luc noi lai 16:03:59: true; stt 31,32 noi tiep stt 30 truoc mat mang: true",
+      "bang_chung": [
+        "[MQTT] Dang noi TLS 10.89.0.10:8883 (tai khoan cua-chinh, client id khoacua-cua-chinh-31b0df94738691ff) ...",
+        "[MO]   Nut Exit ben trong",
+        "[MO]   Van tay hop le",
+        "[MQTT] TLS that bai sau 18090 ms: mbedtls -0x0001 ERROR - Generic error",
+        "[MQTT] Thu lai sau 2211 ms",
+        "[MQTT] Dang noi TLS 10.89.0.10:8883 (tai khoan cua-chinh, client id khoacua-cua-chinh-31b0df94738691ff) ...",
+        "[MQTT] Da noi TLSv1.2 TLS-ECDHE-ECDSA-WITH-AES-128-GCM-SHA256: bat tay TLS 15472 ms, CONNECT 11 ms, TLS chiem 26588 byte heap",
+        "[MQTT] Nghe lenh o khoacua/nhom3-a7f2/cua-chinh/lenh (QoS 1)",
+        "[MQTT] Bo trangthai mang nonce cu (tin so 99), ban moi theo sau",
+        "[MQTT] -> nhatky {\"boot\":2,\"stt\":31,\"t\":1791795814,\"su_kien\":\"mo\",\"cach\":\"nut\",\"lydo\":\"Nut Exit ben trong\",\"sai\":0}",
+        "[MQTT] -> nhatky {\"boot\":2,\"stt\":32,\"t\":1791795819,\"su_kien\":\"mo\",\"cach\":\"van_tay\",\"ma\":\"1\",\"lydo\":\"Van tay hop le\",\"sai\":0}"
+      ],
+      "luc": "2026-10-12T09:03:40.595Z",
+      "giay": 79.7
+    },
+    {
+      "ma": "HT19",
+      "cua": "-",
+      "ten": "Thong ke + nhan xet phan tich (SQL that tren SQLite)",
+      "dat": true,
+      "thuc_te": "hom nay (2026-10-12) ca nha: 145 su kien, 81 lan mo (the/van tay 21), 39 tu choi, 7 khoa tam, ty le tu choi 0.65; theo cach [{\"cach\":\"web\",\"soLuot\":43},{\"cach\":\"exit\",\"soLuot\":17},{\"cach\":\"van_tay\",\"soLuot\":12},{\"cach\":\"the\",\"soLuot\":7},{\"cach\":\"hai_lop\",\"soLuot\":2}]; cua-chinh: 49 mo / 22 tu choi; nhan xet: [thong_tin] Giờ cao điểm | [canh_bao] Nhiều lần khóa tạm trong một ngày | [canh_bao] Tỷ lệ từ chối | [chu_y] Thời gian online — cua-chinh | [canh_bao] Thời gian online — cua-gia",
+      "bang_chung": {
+        "sql": {
+          "tong": "\nWITH su AS (\n  SELECT *, COALESCE(t, nhan_luc / 1000) AS ts\n  FROM tin\n  WHERE nha = :nha AND kenh = 'nhatky' AND (:cua IS NULL OR cua = :cua)\n    AND (mo_phong = 0 OR :mo_phong = 1)\n    AND COALESCE(t, nhan_luc / 1000) >= :tu AND COALESCE(t, nhan_luc / 1000) < :den\n)\nSELECT COUNT(*) AS su_kien,\n  COALESCE(SUM(su_kien = 'mo'), 0) AS mo,\n  COALESCE(SUM(su_kien = 'mo' AND cach IN ('the', 'van_tay')), 0) AS mo_bang_the_van_tay,\n  COALESCE(SUM(su_kien = 'tu_choi'), 0) AS tu_choi,\n  COALESCE(SUM(su_kien = 'khoa_tam'), 0) AS khoa_tam,\n  COALESCE(SUM(mo_phong), 0) AS mo_phong\nFROM su",
+          "theoGio": "\nWITH su AS (\n  SELECT *, COALESCE(t, nhan_luc / 1000) AS ts\n  FROM tin\n  WHERE nha = :nha AND kenh = 'nhatky' AND (:cua IS NULL OR cua = :cua)\n    AND (mo_phong = 0 OR :mo_phong = 1)\n    AND COALESCE(t, nhan_luc / 1000) >= :tu AND COALESCE(t, nhan_luc / 1000) < :den\n)\nSELECT CAST(strftime('%H', ts, 'unixepoch', '+7 hours') AS INTEGER) AS gio, COUNT(*) AS so_luot\nFROM su WHERE su_kien = 'mo'\nGROUP BY gio ORDER BY gio",
+          "theoNgay": "\nWITH su AS (\n  SELECT *, COALESCE(t, nhan_luc / 1000) AS ts\n  FROM tin\n  WHERE nha = :nha AND kenh = 'nhatky' AND (:cua IS NULL OR cua = :cua)\n    AND (mo_phong = 0 OR :mo_phong = 1)\n    AND COALESCE(t, nhan_luc / 1000) >= :tu AND COALESCE(t, nhan_luc / 1000) < :den\n)\nSELECT date(ts, 'unixepoch', '+7 hours') AS ngay,\n  SUM(su_kien = 'mo') AS mo, SUM(su_kien = 'tu_choi') AS tu_choi, SUM(su_kien = 'khoa_tam') AS khoa_tam\nFROM su\nGROUP BY ngay ORDER BY ngay",
+          "theoCach": "\nWITH su AS (\n  SELECT *, COALESCE(t, nhan_luc / 1000) AS ts\n  FROM tin\n  WHERE nha = :nha AND kenh = 'nhatky' AND (:cua IS NULL OR cua = :cua)\n    AND (mo_phong = 0 OR :mo_phong = 1)\n    AND COALESCE(t, nhan_luc / 1000) >= :tu AND COALESCE(t, nhan_luc / 1000) < :den\n)\nSELECT CASE\n    WHEN cach = 'van_tay' AND json_extract(noi_dung, '$.lydo') LIKE 'Hai lop%' THEN 'hai_lop'\n    WHEN cach = 'nut' THEN 'exit'\n    WHEN cach = 'tu_xa' THEN 'web'\n    ELSE COALESCE(cach, 'khac')\n  END AS cach_mo, COUNT(*) AS so_luot\nFROM su WHERE su_kien = 'mo'\nGROUP BY cach_mo ORDER BY so_luot DESC",
+          "topThe": "\nWITH su AS (\n  SELECT *, COALESCE(t, nhan_luc / 1000) AS ts\n  FROM tin\n  WHERE nha = :nha AND kenh = 'nhatky' AND (:cua IS NULL OR cua = :cua)\n    AND (mo_phong = 0 OR :mo_phong = 1)\n    AND COALESCE(t, nhan_luc / 1000) >= :tu AND COALESCE(t, nhan_luc / 1000) < :den\n)\nSELECT su.cach AS loai, su.ma AS ma, COUNT(*) AS so_luot, MAX(su.ts) AS lan_cuoi, tn.ten AS ten\nFROM su LEFT JOIN the_nguoi tn ON tn.nha = :nha AND tn.loai = su.cach AND tn.ma = su.ma\nWHERE su.su_kien = 'mo' AND su.cach IN ('the', 'van_tay') AND su.ma IS NOT NULL\nGROUP BY su.cach, su.ma ORDER BY so_luot DESC LIMIT 10",
+          "theLa": "\nWITH su AS (\n  SELECT *, COALESCE(t, nhan_luc / 1000) AS ts\n  FROM tin\n  WHERE nha = :nha AND kenh = 'nhatky' AND (:cua IS NULL OR cua = :cua)\n    AND (mo_phong = 0 OR :mo_phong = 1)\n    AND COALESCE(t, nhan_luc / 1000) >= :tu AND COALESCE(t, nhan_luc / 1000) < :den\n)\nSELECT ma, COUNT(*) AS so_lan, MIN(ts) AS dau, MAX(ts) AS cuoi\nFROM su\nWHERE su_kien = 'tu_choi' AND cach = 'the' AND ma IS NOT NULL\n  AND ma NOT IN (SELECT ma FROM su WHERE su_kien = 'mo' AND cach = 'the' AND ma IS NOT NULL)\n  AND ma NOT IN (SELECT ma FROM the_nguoi WHERE nha = :nha AND loai = 'the')\nGROUP BY ma ORDER BY so_lan DESC LIMIT 10",
+          "ngoaiGio": "\nWITH su AS (\n  SELECT *, COALESCE(t, nhan_luc / 1000) AS ts\n  FROM tin\n  WHERE nha = :nha AND kenh = 'nhatky' AND (:cua IS NULL OR cua = :cua)\n    AND (mo_phong = 0 OR :mo_phong = 1)\n    AND COALESCE(t, nhan_luc / 1000) >= :tu AND COALESCE(t, nhan_luc / 1000) < :den\n)\nSELECT ts, cua, cach, ma\nFROM su WHERE su_kien = 'mo' AND (CAST(strftime('%H', ts, 'unixepoch', '+7 hours') AS INTEGER) >= 23 OR CAST(strftime('%H', ts, 'unixepoch', '+7 hours') AS INTEGER) < 5)\nORDER BY ts DESC",
+          "online": "\nWITH kn AS (\n  SELECT cua, trang_thai, luc, LEAD(luc) OVER (PARTITION BY cua ORDER BY luc, id) AS ke\n  FROM ket_noi\n  WHERE nha = :nha AND (:cua IS NULL OR cua = :cua) AND luc < :cuoi_ms\n    AND (mo_phong = 0 OR :mo_phong = 1)\n)\nSELECT cua,\n  SUM(CASE WHEN trang_thai = 'online'\n      THEN MAX(0, MIN(COALESCE(ke, :cuoi_ms), :cuoi_ms) - MAX(luc, :tu_ms)) ELSE 0 END) AS online_ms,\n  SUM(MAX(0, MIN(COALESCE(ke, :cuoi_ms), :cuoi_ms) - MAX(luc, :tu_ms))) AS quan_sat_ms\nFROM kn\nGROUP BY cua ORDER BY cua"
+        },
+        "nhanXet": [
+          {
+            "muc": "thong_tin",
+            "tieuDe": "Giờ cao điểm",
+            "chiTiet": "16 h–17 h: 51 lượt mở (63% tổng số lần mở)."
+          },
+          {
+            "muc": "canh_bao",
+            "tieuDe": "Nhiều lần khóa tạm trong một ngày",
+            "chiTiet": "Ngày 12/10 có 7 lần khóa tạm (sai 5 lần liên tiếp) — dấu hiệu có người dò thẻ / vân tay. Cả khoảng: 7 lần, trung bình 7 lần/ngày."
+          },
+          {
+            "muc": "canh_bao",
+            "tieuDe": "Tỷ lệ từ chối",
+            "chiTiet": "65% số lần quẹt thẻ / đặt vân tay bị từ chối (rất cao, > 40%)."
+          },
+          {
+            "muc": "chu_y",
+            "tieuDe": "Thời gian online — cua-chinh",
+            "chiTiet": "88% thời gian quan sát — kiểm tra WiFi / nguồn của cửa."
+          },
+          {
+            "muc": "canh_bao",
+            "tieuDe": "Thời gian online — cua-gia",
+            "chiTiet": "76,1% thời gian quan sát — kiểm tra WiFi / nguồn của cửa."
+          }
+        ],
+        "online": [
+          {
+            "cua": "cua-chinh",
+            "tyLe": 0.8803618796414258,
+            "onlineGiay": 2120,
+            "quanSatGiay": 2408
+          },
+          {
+            "cua": "cua-gia",
+            "tyLe": 0.7609833070342995,
+            "onlineGiay": 1833,
+            "quanSatGiay": 2408
+          }
+        ]
+      },
+      "luc": "2026-10-12T09:13:02.953Z",
+      "giay": 0
+    },
+    {
+      "ma": "HT20",
+      "cua": "-",
+      "ten": "Xuat CSV nhat ky (/api/lich-su.csv)",
+      "dat": true,
+      "thuc_te": "HTTP 200 text/csv; charset=utf-8; attachment; filename=\"nhat-ky-nhom3-a7f2.csv\"; BOM=true; 890 dong du lieu (165 dong hom nay); cot: nhan_luc,cua,kenh,boot,stt,t,su_kien,cach,ma,lydo,sai; co dong \"Mo tu xa\" cua-chinh=true",
+      "bang_chung": [
+        "nhan_luc,cua,kenh,boot,stt,t,su_kien,cach,ma,lydo,sai",
+        "2026-10-12T09:11:22.379Z,cua-chinh,nhatky,2,64,2026-10-12T09:10:03.000Z,het_khoa_tam,tu_xa,2f26d9a2bb483092,Huy khoa tam tu xa (lenh ky),0",
+        "2026-10-12T09:11:23.370Z,cua-chinh,nhatky,2,65,2026-10-12T09:10:03.000Z,mo,tu_xa,1cbe19c4837fa041,Mo tu xa (lenh ky),0",
+        "2026-10-12T09:12:30.572Z,cua-chinh,nhatky,2,66,2026-10-12T09:10:56.000Z,mo,the,DE:AD:BE:EF,The hop le,0"
+      ],
+      "luc": "2026-10-12T09:13:02.961Z",
+      "giay": 0
+    },
+    {
+      "ma": "HT21",
+      "cua": "-",
+      "ten": "Dang nhap sai 5 lan -> khoa 5 phut (ca mat khau dung cung bi tu choi); phien dang mo van dung",
+      "dat": true,
+      "thuc_te": "5 lan sai -> [401/sai, 401/sai, 401/sai, 401/sai, 429/bi_khoa]; lan 6 mat khau DUNG -> 429 bi_khoa (con 300 s, Retry-After 300); phien quan tri dang mo GET /api/trang-thai -> 200",
+      "bang_chung": null,
+      "luc": "2026-10-12T09:20:51.625Z",
+      "giay": 0.4
+    },
+    {
+      "ma": "HT22",
+      "cua": "-",
+      "ten": "Tai khoan xem: doc duoc, KHONG gui lenh / doi gi duoc",
+      "dat": true,
+      "thuc_te": "GET /api/trang-thai 200 (vaiTro=xem); POST /api/lenh mo -> 403 chi_xem \"Tài khoản xem chỉ được đọc\"; POST /api/thiet-bi-gia -> 403; POST /api/cau-hinh -> 403",
+      "bang_chung": null,
+      "luc": "2026-10-12T09:13:02.974Z",
+      "giay": 0.1
+    },
+    {
+      "ma": "HT23",
+      "cua": "-",
+      "ten": "Tab Tai lieu: danh sach + noi dung README do an",
+      "dat": true,
+      "thuc_te": "12 tai lieu (lap-mach, wokwi, bai-1, bai-2, bai-3, bai-4, bai-5, bai-6, firmware, mqtt, broker, bao-mat); /api/tai-lieu/lap-mach -> 200, 13598 ky tu; thu doc bi-mat qua id -> 404",
+      "bang_chung": null,
+      "luc": "2026-10-12T09:13:03.074Z",
+      "giay": 0
+    },
+    {
+      "ma": "HT24",
+      "cua": "-",
+      "ten": "Nhung Velxio vao tab Mo phong (CSP frame-ancestors), dashboard khong cho trang khac nhung",
+      "dat": true,
+      "thuc_te": "Velxio /editor/: HTTP 200, CSP \"frame-ancestors 'self' http://localhost:5320 http://127.0.0.1:5320\", X-Frame-Options=null; /api/he-thong velxioNhung.duoc=true (frame-ancestors cho phép http://localhost:5320), velxio.song=true 6 ms; dashboard / : X-Frame-Options=DENY, CSP \"frame-ancestors 'none'\"",
+      "bang_chung": null,
+      "luc": "2026-10-12T09:13:03.078Z",
+      "giay": 0
+    },
+    {
+      "ma": "HT25",
+      "cua": "cua-chinh",
+      "ten": "Giao dien: nut Mo can bam 2 lan (lan 2 cach >= 0,4 s, trong 3 s) -> lenh ky, phanhoi da_mo",
+      "dat": true,
+      "thuc_te": "Trinh duyet tich hop (lam tay): bam 1 lan -> nut doi thanh 'Bam lan nua de mo', /api/lenh khong them lenh nao (54); cho 4 s -> nut tro ve 'Mo cua', van 54. Hai cu bam sat nhau (nhap dup, detail=2) -> bo qua, khong gui (dung thiet ke). Bam, dung 1 s, bam -> lenh 0eb2503eb6293937: xong/da_mo sau 154 ms, phanhoi kiem=hop_le ok=1, the cua hien 'Dang mo'. Nut 'Huy khoa tam' (1 lan bam) -> xong/da_huy_khoa_tam 312 ms, bac khoa 0.",
+      "bang_chung": null,
+      "luc": "2026-10-12T09:15:30.000Z",
+      "giay": 0
+    },
+    {
+      "ma": "HT26",
+      "cua": "-",
+      "ten": "Lop gac /api: chua dang nhap, Origin la, thieu header rieng",
+      "dat": true,
+      "thuc_te": "khong cookie -> 401; Origin http://evil.example -> 403; thieu X-Khoa-Cua -> 403; Content-Type text/plain -> 403; Sec-Fetch-Site same-site (trang o cong localhost khac) -> 403",
+      "bang_chung": null,
+      "luc": "2026-10-12T09:13:03.093Z",
+      "giay": 0
+    },
+    {
+      "ma": "HT27",
+      "cua": "cua-chinh",
+      "ten": "Giao dien: dem nguoc khoa tam + tuoi heartbeat dung voi firmware tren Velxio",
+      "dat": true,
+      "thuc_te": "Chay lai 12/10 21:16 sau vong sua 1 (giao dien tinh tuoi trangthai SONG theo luc server nhan, chi tin giu lai moi theo t). Firmware nop-2.2 tren Velxio da chay 9 phut, dong ho ESP32 ao cham 30.2 s so voi gio may luc khoa. 5 lan van tay la -> trangthai khoa_tam con_lai=30 muc_khoa=1. The cua tren giao dien that (Chromium headless): 2.5 s sau khi nhan -> 'con 29 s', 15 s -> 'con 16 s', 27 s -> 'con 4 s' (dung dong ho may, lech <= 1 s do giao dien nhich moi 1 s); heartbeat 2 s / 15 s / 27 s truoc, khong bao 'thiet bi treo?'. Firmware tu het khoa (dong ho millis cua no, cham ~5 %) sau 31.9 s gio may; giao dien ve 0 o 30 s. Truoc khi sua, cung do lech nay the cua hien 'con 0 s' ngay va heartbeat > 30 s (anh velxio-dong-ho-lech-dem-nguoc-0s.png). Con lai (khong thuoc HT27): gio cua SU KIEN trong nhat ky la gio thiet bi (t), tren Velxio tre theo dong ho ao.",
+      "bang_chung": [
+        "bao-mat/bang-chung/anh-kiem-thu/velxio-dong-ho-lech-dem-nguoc-dung.png",
+        "bao-mat/bang-chung/anh-kiem-thu/velxio-dong-ho-lech-dem-nguoc-0s.png"
+      ],
+      "luc": "2026-10-12T14:16:04.180000Z",
+      "giay": 0
+    },
+    {
+      "ma": "HT28",
+      "cua": "cua-chinh",
+      "ten": "Phat hien mat tin: trong khoang mu bam Exit 20 lan (> 16 o vong dem gui lai) -> cac tin cu nhat mat that; server thay stt nhay coc, cac tin con lai toi bang ban gui lai",
+      "dat": true,
+      "thuc_te": "ngat 22:59:12; bam Exit 20 lan trong 25.6 s (moc truoc mat mang stt 48); firmware tu biet mat ket noi: \"Mat ket noi MQTT: 16 tin nhatky/canhbao gui trong 75 s cuoi co the chua toi -> gui lai khi noi lai\"; noi lai -> online sau 15.1 s; 20 su kien trong khoang mu (stt 49..68), server nhan 16 ban gui lai (stt 53..68); server thieu stt [49,50,51,52] = 4 tin cu nhat [49,50,51,52]: true; Exit sau khi co mang stt 69. Giao dien: \"Thieu tin nhat ky stt 49–52\"",
+      "bang_chung": {
+        "thieu": [
+          49,
+          50,
+          51,
+          52
+        ],
+        "gui_lai": [
+          53,
+          54,
+          55,
+          56,
+          57,
+          58,
+          59,
+          60,
+          61,
+          62,
+          63,
+          64,
+          65,
+          66,
+          67,
+          68
+        ],
+        "serial": [
+          "[MO]   Nut Exit ben trong",
+          "[MQTT] -> nhatky {\"boot\":1,\"stt\":49,\"t\":1791820713,\"su_kien\":\"mo\",\"cach\":\"nut\",\"lydo\":\"Nut Exit ben trong\",\"sai\":0}",
+          "[MO]   Nut Exit ben trong",
+          "[MQTT] -> nhatky {\"boot\":1,\"stt\":50,\"t\":1791820714,\"su_kien\":\"mo\",\"cach\":\"nut\",\"lydo\":\"Nut Exit ben trong\",\"sai\":0}",
+          "[MO]   Nut Exit ben trong",
+          "[MQTT] -> nhatky {\"boot\":1,\"stt\":51,\"t\":1791820715,\"su_kien\":\"mo\",\"cach\":\"nut\",\"lydo\":\"Nut Exit ben trong\",\"sai\":0}",
+          "[MO]   Nut Exit ben trong",
+          "[MQTT] -> nhatky {\"boot\":1,\"stt\":52,\"t\":1791820716,\"su_kien\":\"mo\",\"cach\":\"nut\",\"lydo\":\"Nut Exit ben trong\",\"sai\":0}",
+          "[MO]   Nut Exit ben trong",
+          "[MQTT] -> nhatky {\"boot\":1,\"stt\":53,\"t\":1791820717,\"su_kien\":\"mo\",\"cach\":\"nut\",\"lydo\":\"Nut Exit ben trong\",\"sai\":0}",
+          "[MO]   Nut Exit ben trong",
+          "[MQTT] -> nhatky {\"boot\":1,\"stt\":54,\"t\":1791820718,\"su_kien\":\"mo\",\"cach\":\"nut\",\"lydo\":\"Nut Exit ben trong\",\"sai\":0}",
+          "[MO]   Nut Exit ben trong",
+          "[MQTT] -> nhatky {\"boot\":1,\"stt\":55,\"t\":1791820719,\"su_kien\":\"mo\",\"cach\":\"nut\",\"lydo\":\"Nut Exit ben trong\",\"sai\":0}",
+          "[MO]   Nut Exit ben trong",
+          "[MQTT] -> nhatky {\"boot\":1,\"stt\":56,\"t\":1791820721,\"su_kien\":\"mo\",\"cach\":\"nut\",\"lydo\":\"Nut Exit ben trong\",\"sai\":0}",
+          "[MO]   Nut Exit ben trong",
+          "[MQTT] -> nhatky {\"boot\":1,\"stt\":57,\"t\":1791820722,\"su_kien\":\"mo\",\"cach\":\"nut\",\"lydo\":\"Nut Exit ben trong\",\"sai\":0}",
+          "[MO]   Nut Exit ben trong",
+          "[MQTT] -> nhatky {\"boot\":1,\"stt\":58,\"t\":1791820723,\"su_kien\":\"mo\",\"cach\":\"nut\",\"lydo\":\"Nut Exit ben trong\",\"sai\":0}",
+          "[MO]   Nut Exit ben trong",
+          "[MQTT] -> nhatky {\"boot\":1,\"stt\":59,\"t\":1791820724,\"su_kien\":\"mo\",\"cach\":\"nut\",\"lydo\":\"Nut Exit ben trong\",\"sai\":0}",
+          "[MO]   Nut Exit ben trong",
+          "[MQTT] -> nhatky {\"boot\":1,\"stt\":60,\"t\":1791820725,\"su_kien\":\"mo\",\"cach\":\"nut\",\"lydo\":\"Nut Exit ben trong\",\"sai\":0}",
+          "[MO]   Nut Exit ben trong",
+          "[MQTT] -> nhatky {\"boot\":1,\"stt\":61,\"t\":1791820726,\"su_kien\":\"mo\",\"cach\":\"nut\",\"lydo\":\"Nut Exit ben trong\",\"sai\":0}",
+          "[MO]   Nut Exit ben trong",
+          "[MQTT] -> nhatky {\"boot\":1,\"stt\":62,\"t\":1791820727,\"su_kien\":\"mo\",\"cach\":\"nut\",\"lydo\":\"Nut Exit ben trong\",\"sai\":0}",
+          "[MO]   Nut Exit ben trong",
+          "[MQTT] -> nhatky {\"boot\":1,\"stt\":63,\"t\":1791820728,\"su_kien\":\"mo\",\"cach\":\"nut\",\"lydo\":\"Nut Exit ben trong\",\"sai\":0}",
+          "[MO]   Nut Exit ben trong",
+          "[MQTT] -> nhatky {\"boot\":1,\"stt\":64,\"t\":1791820729,\"su_kien\":\"mo\",\"cach\":\"nut\",\"lydo\":\"Nut Exit ben trong\",\"sai\":0}",
+          "[MO]   Nut Exit ben trong",
+          "[MQTT] -> nhatky {\"boot\":1,\"stt\":65,\"t\":1791820730,\"su_kien\":\"mo\",\"cach\":\"nut\",\"lydo\":\"Nut Exit ben trong\",\"sai\":0}",
+          "[MO]   Nut Exit ben trong",
+          "[MQTT] -> nhatky {\"boot\":1,\"stt\":66,\"t\":1791820731,\"su_kien\":\"mo\",\"cach\":\"nut\",\"lydo\":\"Nut Exit ben trong\",\"sai\":0}",
+          "[MO]   Nut Exit ben trong",
+          "W (677896) peri[MQTT] -> nhatky {\"boot\":1,\"stt\":67,\"t\":1791820732,\"su_kien\":\"mo\",\"cach\":\"nut\",\"lydo\":\"Nut Exit ben trong\",\"sai\":0}",
+          "[MO]   Nut Exit ben trong",
+          "[MQTT] -> nhatky {\"boot\":1,\"stt\":68,\"t\":1791820734,\"su_kien\":\"mo\",\"cach\":\"nut\",\"lydo\":\"Nut Exit ben trong\",\"sai\":0}",
+          "[MQTT] Mat ket noi MQTT: 16 tin nhatky/canhbao gui trong 75 s cuoi co the chua toi -> gui lai khi noi lai",
+          "[MQTT] Dang noi TLS 10.89.0.10:8883 (tai khoan cua-chinh, client id khoacua-cua-chinh-3b5260985f6dfe5d) ...",
+          "[MQTT] Da noi TLSv1.2 TLS-ECDHE-ECDSA-WITH-AES-128-GCM-SHA256: bat tay TLS 16908 ms, CONNECT 30 ms, TLS chiem 26008 byte heap",
+          "[MQTT] Nghe lenh o khoacua/nhom3-a7f2/cua-chinh/lenh (QoS 1)",
+          "[MQTT] -> nhatky (gui lai) {\"boot\":1,\"stt\":53,\"t\":1791820717,\"su_kien\":\"mo\",\"cach\":\"nut\",\"lydo\":\"Nut Exit ben trong\",\"sai\":0,\"gui_lai\":true}",
+          "[MQTT] -> nhatky (gui lai) {\"boot\":1,\"stt\":54,\"t\":1791820718,\"su_kien\":\"mo\",\"cach\":\"nut\",\"lydo\":\"Nut Exit ben trong\",\"sai\":0,\"gui_lai\":true}",
+          "[MQTT] -> nhatky (gui lai) {\"boot\":1,\"stt\":55,\"t\":1791820719,\"su_kien\":\"mo\",\"cach\":\"nut\",\"lydo\":\"Nut Exit ben trong\",\"sai\":0,\"gui_lai\":true}",
+          "[MQTT] -> nhatky (gui lai) {\"boot\":1,\"stt\":56,\"t\":1791820721,\"su_kien\":\"mo\",\"cach\":\"nut\",\"lydo\":\"Nut Exit ben trong\",\"sai\":0,\"gui_lai\":true}",
+          "[MQTT] -> nhatky (gui lai) {\"boot\":1,\"stt\":57,\"t\":1791820722,\"su_kien\":\"mo\",\"cach\":\"nut\",\"lydo\":\"Nut Exit ben trong\",\"sai\":0,\"gui_lai\":true}",
+          "[MQTT] -> nhatky (gui lai) {\"boot\":1,\"stt\":58,\"t\":1791820723,\"su_kien\":\"mo\",\"cach\":\"nut\",\"lydo\":\"Nut Exit ben trong\",\"sai\":0,\"gui_lai\":true}",
+          "[MQTT] -> nhatky (gui lai) {\"boot\":1,\"stt\":59,\"t\":1791820724,\"su_kien\":\"mo\",\"cach\":\"nut\",\"lydo\":\"Nut Exit ben trong\",\"sai\":0,\"gui_lai\":true}",
+          "[MQTT] -> nhatky (gui lai) {\"boot\":1,\"stt\":60,\"t\":1791820725,\"su_kien\":\"mo\",\"cach\":\"nut\",\"lydo\":\"Nut Exit ben trong\",\"sai\":0,\"gui_lai\":true}",
+          "[MQTT] -> nhatky (gui lai) {\"boot\":1,\"stt\":61,\"t\":1791820726,\"su_kien\":\"mo\",\"cach\":\"nut\",\"lydo\":\"Nut Exit ben trong\",\"sai\":0,\"gui_lai\":true}",
+          "[MQTT] -> nhatky (gui lai) {\"boot\":1,\"stt\":62,\"t\":1791820727,\"su_kien\":\"mo\",\"cach\":\"nut\",\"lydo\":\"Nut Exit ben trong\",\"sai\":0,\"gui_lai\":true}",
+          "[MQTT] -> nhatky (gui lai) {\"boot\":1,\"stt\":63,\"t\":1791820728,\"su_kien\":\"mo\",\"cach\":\"nut\",\"lydo\":\"Nut Exit ben trong\",\"sai\":0,\"gui_lai\":true}",
+          "[MQTT] -> nhatky (gui lai) {\"boot\":1,\"stt\":64,\"t\":1791820729,\"su_kien\":\"mo\",\"cach\":\"nut\",\"lydo\":\"Nut Exit ben trong\",\"sai\":0,\"gui_lai\":true}",
+          "[MQTT] -> nhatky (gui lai) {\"boot\":1,\"stt\":65,\"t\":1791820730,\"su_kien\":\"mo\",\"cach\":\"nut\",\"lydo\":\"Nut Exit ben trong\",\"sai\":0,\"gui_lai\":true}",
+          "[MQTT] -> nhatky (gui lai) {\"boot\":1,\"stt\":66,\"t\":1791820731,\"su_kien\":\"mo\",\"cach\":\"nut\",\"lydo\":\"Nut Exit ben trong\",\"sai\":0,\"gui_lai\":true}",
+          "[MQTT] -> nhatky (gui lai) {\"boot\":1,\"stt\":67,\"t\":1791820732,\"su_kien\":\"mo\",\"cach\":\"nut\",\"lydo\":\"Nut Exit ben trong\",\"sai\":0,\"gui_lai\":true}",
+          "[MQTT] -> nhatky (gui lai) {\"boot\":1,\"stt\":68,\"t\":1791820734,\"su_kien\":\"mo\",\"cach\":\"nut\",\"lydo\":\"Nut Exit ben trong\",\"sai\":0,\"gui_lai\":true}",
+          "[MO]   Nut Exit ben trong",
+          "W (72[4390) periph_cMQTT] -> nhatky {\"boot\":1,\"stt\":69,\"t\":1791820779,\"su_kien\":\"mo\",\"cach\":\"nut\",\"lydo\":\"Nut Exit ben trong\",\"sai\":0}"
+        ]
+      },
+      "luc": "2026-10-12T15:59:10.644Z",
+      "giay": 76.8
+    }
+  ]
+}

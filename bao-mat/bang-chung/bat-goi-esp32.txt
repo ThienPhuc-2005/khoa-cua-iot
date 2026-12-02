@@ -1,0 +1,138 @@
+BẰNG CHỨNG — BẮT GÓI LƯU LƯỢNG THẬT CỦA FIRMWARE BẢN NỘP (kiểu tấn công 6 "Sniff data on private network")
+Sinh bằng: kiem-thu/bat-goi-esp32.mjs (bắt bằng kiem-thu/bat-goi.py trong network namespace của broker THẬT
+khoacua-broker, giải bằng kiem-thu/giai-pcap.py). Chạy 23:02:52 12/10/2026 (+07).
+Tệp pcap đi kèm: bat-goi-esp32.pcap (Ethernet, chỉ cổng 8883) — mở bằng Wireshark được. File này KHÔNG chứa mật khẩu.
+
+Khác bat-goi-truoc-sau.txt (luồng dựng sẵn bằng mosquitto_pub trên broker thử, chữ ký toàn số 0): ở đây là firmware
+nop-2.3 chạy trên Velxio (ESP32 ảo trong container velxio) và server dashboard thật. Lệnh mở do server ký thật
+(HMAC + nonce), đi qua broker. Nhìn từ namespace của broker, CẢ HAI phía đều mang địa chỉ nguồn 10.89.0.1 (cổng của
+mạng docker khoacua: server đi vào qua docker-proxy; lưu lượng của QEMU trong container velxio cũng hiện ra ở địa
+chỉ này trong lần bắt 12/10). Phân biệt bằng hành vi: luồng của ESP32 là luồng gửi nhật ký lên rồi nhận lệnh xuống
+(trước khi ngắt: cổng 47778; broker đóng nó lúc ~58 s vì quá 1,5 x keepalive) và luồng BẮT TAY LẠI TLS 1.2
+ECDHE-ECDSA-AES128-GCM sau khi nối mạng (cổng 35016 — server Node dùng TLS 1.3, mbedTLS của Velxio chỉ có TLS 1.2);
+luồng của server (cổng 38778) chỉ nhận bản chuyển tiếp + gửi lệnh / nhận phản hồi.
+Việc làm trong lúc bắt (giờ máy):
+  [23:02:53 +   0.9s] bat dau bat goi trong namespace cua khoacua-broker: ma 0 6d5ea4e283e68686a709
+  [23:02:56 +   3.9s] A (ket noi TLS dang co): quet the DAT THE 2, dat van tay NGON 1, mo tu web
+  [23:02:57 +   4.2s]   the -> tu_choi "The khong co trong danh sach" stt 70
+  [23:02:59 +   6.9s]   van tay -> mo stt 71
+  [23:03:05 +  12.3s]   lenh mo tu web: xong/da_mo id 14bf3de3e9582ea5
+  [23:03:05 +  12.3s] B: ngat mang docker cua Velxio (firmware se phai noi lai, bat tay TLS moi)
+  [23:03:54 +  61.4s]   web bao offline: true
+  [23:03:59 +  66.6s]   noi mang lai
+  [23:04:15 +  82.9s]   firmware online lai: true
+  [23:04:20 +  88.0s] C (sau khi noi lai): quet the DAT THE 2, dat van tay NGON 1, mo tu web
+  [23:04:21 +  88.3s]   the -> tu_choi "The khong co trong danh sach" stt 73
+  [23:04:23 +  91.0s]   van tay -> mo stt 74
+  [23:04:29 +  96.4s]   lenh mo tu web: xong/da_mo id 005b6ab84f4c3397
+Kết quả lệnh mở: A xong/da_mo, C xong/da_mo.
+Giới hạn: bắt trong mạng docker trên laptop (giữa container Velxio và broker), KHÔNG phải sóng Wi-Fi của ESP32 thật;
+Velxio chỉ có TLS 1.2. Chưa có ảnh chụp màn hình Wireshark (máy đang dùng, không mở cửa sổ): mở pcap bằng Wireshark
+sẽ thấy đúng các cột như bảng dưới.
+================================================================================================================
+Tệp: bat-goi-esp32.pcap — 154 gói, 26787 byte, linktype 1
+Thời gian bắt: 93.0 s, từ 2026-10-12T23:02:56
+
+LUỒNG TCP (client -> broker:8883)
+  10.89.0.1:47778 -> 10.89.0.10:8883  35 gói, 2634 byte dữ liệu TCP; (bắt tay trước lúc bắt) -
+  10.89.0.1:38778 -> 10.89.0.10:8883  72 gói, 6100 byte dữ liệu TCP; (bắt tay trước lúc bắt) -
+  10.89.0.1:35016 -> 10.89.0.10:8883  47 gói, 5385 byte dữ liệu TCP; TLS 1.2 TLS_ECDHE_ECDSA_WITH_AES_128_GCM_SHA256
+
+No.   Time     Source               Destination          Len  Info
+1        0.000 10.89.0.1:47778      10.89.0.10:8883      267  TLS: Application Data (196 byte mã hóa)
+2        0.008 10.89.0.10:8883      10.89.0.1:38778      260  TLS: Application Data (189 byte mã hóa)
+5        0.217 10.89.0.1:47778      10.89.0.10:8883      384  TLS: Application Data (313 byte mã hóa)
+7        0.218 10.89.0.10:8883      10.89.0.1:38778      377  TLS: Application Data (306 byte mã hóa)
+9        1.397 10.89.0.1:47778      10.89.0.10:8883      97   TLS: Application Data (26 byte mã hóa)
+11       1.398 10.89.0.10:8883      10.89.0.1:47778      97   TLS: Application Data (26 byte mã hóa)
+13       2.476 10.89.0.1:47778      10.89.0.10:8883      242  TLS: Application Data (171 byte mã hóa)
+14       2.476 10.89.0.10:8883      10.89.0.1:38778      235  TLS: Application Data (164 byte mã hóa)
+17       2.662 10.89.0.1:47778      10.89.0.10:8883      382  TLS: Application Data (311 byte mã hóa)
+19       2.663 10.89.0.10:8883      10.89.0.1:38778      375  TLS: Application Data (304 byte mã hóa)
+21       6.584 10.89.0.1:47778      10.89.0.10:8883      384  TLS: Application Data (313 byte mã hóa)
+23       6.587 10.89.0.10:8883      10.89.0.1:38778      377  TLS: Application Data (306 byte mã hóa)
+25       7.296 10.89.0.1:38778      10.89.0.10:8883      264  TLS: Application Data (193 byte mã hóa)
+26       7.296 10.89.0.10:8883      10.89.0.1:47778      271  TLS: Application Data (200 byte mã hóa)
+28       7.297 10.89.0.10:8883      10.89.0.1:38778      264  TLS: Application Data (193 byte mã hóa)
+30       7.298 10.89.0.10:8883      10.89.0.1:38778      92   TLS: Application Data (21 byte mã hóa)
+32       7.298 10.89.0.1:38778      10.89.0.10:8883      92   TLS: Application Data (21 byte mã hóa)
+34       7.365 10.89.0.1:47778      10.89.0.10:8883      99   TLS: Application Data (28 byte mã hóa)
+36       7.428 10.89.0.1:47778      10.89.0.10:8883      259  TLS: Application Data (188 byte mã hóa)
+38       7.429 10.89.0.10:8883      10.89.0.1:38778      252  TLS: Application Data (181 byte mã hóa)
+40       7.614 10.89.0.1:47778      10.89.0.10:8883      304  TLS: Application Data (233 byte mã hóa)
+42       7.615 10.89.0.10:8883      10.89.0.1:38778      297  TLS: Application Data (226 byte mã hóa)
+44       7.655 10.89.0.1:47778      10.89.0.10:8883      382  TLS: Application Data (311 byte mã hóa)
+46       7.657 10.89.0.10:8883      10.89.0.1:38778      375  TLS: Application Data (304 byte mã hóa)
+50      37.553 10.89.0.1:38778      10.89.0.10:8883      90   TLS: Application Data (19 byte mã hóa)
+52      37.555 10.89.0.10:8883      10.89.0.1:38778      90   TLS: Application Data (19 byte mã hóa)
+56      57.996 10.89.0.10:8883      10.89.0.1:38778      136  TLS: Application Data (65 byte mã hóa)
+58      57.997 10.89.0.10:8883      10.89.0.1:47778      97   TLS: Alert
+59      57.998 10.89.0.10:8883      10.89.0.1:47778      66   TCP [FIN, ACK]
+60      58.000 10.89.0.1:38778      10.89.0.10:8883      92   TLS: Application Data (21 byte mã hóa)
+61      58.011 10.89.0.10:8883      10.89.0.1:47778      66   TCP [FIN, ACK]
+63      58.227 10.89.0.10:8883      10.89.0.1:47778      97   TLS: Alert
+64      58.651 10.89.0.10:8883      10.89.0.1:47778      97   TLS: Alert
+65      59.515 10.89.0.10:8883      10.89.0.1:47778      97   TLS: Alert
+66      61.211 10.89.0.10:8883      10.89.0.1:47778      97   TLS: Alert
+67      63.196 10.89.0.1:35016      10.89.0.10:8883      74   TCP [SYN]
+68      63.197 10.89.0.10:8883      10.89.0.1:35016      74   TCP [SYN, ACK]
+70      63.301 10.89.0.1:35016      10.89.0.10:8883      309  TLS: Client Hello (TLS 1.2, đề nghị 59 bộ mã)
+72      63.302 10.89.0.10:8883      10.89.0.1:35016      1247 TLS: Server Hello (TLS 1.2, TLS_ECDHE_ECDSA_WITH_AES_128_GCM_SHA256), Certificate (CN khoacua-broker; SAN IP 10.89.0.10, 127.0.0.1; 973 byte, đọc được vì TLS 1.2 gửi chứng chỉ dạng rõ), Server Key Exchange, Server Hello Done
+74      64.795 10.89.0.10:8883      10.89.0.1:47778      97   TLS: Alert
+76      67.955 10.89.0.1:38778      10.89.0.10:8883      90   TLS: Application Data (19 byte mã hóa)
+78      67.956 10.89.0.10:8883      10.89.0.1:38778      90   TLS: Application Data (19 byte mã hóa)
+80      70.171 10.89.0.1:47778      10.89.0.10:8883      138  TLS: 
+81      70.172 10.89.0.10:8883      10.89.0.1:47778      54   TCP [RST]
+82      78.059 10.89.0.1:35016      10.89.0.10:8883      108  TLS: Client Key Exchange
+83      78.087 10.89.0.1:35016      10.89.0.10:8883      72   TLS: Change Cipher Spec
+85      78.095 10.89.0.1:35016      10.89.0.10:8883      111  TLS: Encrypted Handshake Message
+86      78.096 10.89.0.10:8883      10.89.0.1:35016      308  TLS: New Session Ticket, Change Cipher Spec, Encrypted Handshake Message
+88      78.140 10.89.0.1:35016      10.89.0.10:8883      235  TLS: Application Data (164 byte mã hóa)
+89      78.141 10.89.0.10:8883      10.89.0.1:35016      99   TLS: Application Data (28 byte mã hóa)
+91      78.165 10.89.0.1:35016      10.89.0.10:8883      140  TLS: Application Data (69 byte mã hóa)
+92      78.166 10.89.0.10:8883      10.89.0.1:38778      133  TLS: Application Data (62 byte mã hóa)
+94      78.169 10.89.0.1:35016      10.89.0.10:8883      135  TLS: Application Data (64 byte mã hóa)
+96      78.170 10.89.0.10:8883      10.89.0.1:35016      100  TLS: Application Data (29 byte mã hóa)
+98      78.223 10.89.0.1:35016      10.89.0.10:8883      282  TLS: Application Data (211 byte mã hóa)
+99      78.223 10.89.0.10:8883      10.89.0.1:38778      275  TLS: Application Data (204 byte mã hóa)
+101     78.233 10.89.0.1:35016      10.89.0.10:8883      257  TLS: Application Data (186 byte mã hóa)
+103     78.233 10.89.0.10:8883      10.89.0.1:38778      250  TLS: Application Data (179 byte mã hóa)
+105     78.263 10.89.0.1:35016      10.89.0.10:8883      274  TLS: Application Data (203 byte mã hóa)
+106     78.265 10.89.0.10:8883      10.89.0.1:38778      267  TLS: Application Data (196 byte mã hóa)
+108     78.291 10.89.0.1:35016      10.89.0.10:8883      384  TLS: Application Data (313 byte mã hóa)
+110     78.292 10.89.0.10:8883      10.89.0.1:38778      377  TLS: Application Data (306 byte mã hóa)
+112     85.368 10.89.0.1:35016      10.89.0.10:8883      267  TLS: Application Data (196 byte mã hóa)
+113     85.369 10.89.0.10:8883      10.89.0.1:38778      260  TLS: Application Data (189 byte mã hóa)
+116     85.571 10.89.0.1:35016      10.89.0.10:8883      384  TLS: Application Data (313 byte mã hóa)
+118     85.571 10.89.0.10:8883      10.89.0.1:38778      377  TLS: Application Data (306 byte mã hóa)
+120     87.906 10.89.0.1:35016      10.89.0.10:8883      242  TLS: Application Data (171 byte mã hóa)
+122     87.907 10.89.0.10:8883      10.89.0.1:38778      235  TLS: Application Data (164 byte mã hóa)
+124     88.075 10.89.0.1:35016      10.89.0.10:8883      382  TLS: Application Data (311 byte mã hóa)
+126     88.076 10.89.0.10:8883      10.89.0.1:38778      375  TLS: Application Data (304 byte mã hóa)
+128     91.978 10.89.0.1:35016      10.89.0.10:8883      384  TLS: Application Data (313 byte mã hóa)
+130     91.979 10.89.0.10:8883      10.89.0.1:38778      377  TLS: Application Data (306 byte mã hóa)
+132     92.672 10.89.0.1:38778      10.89.0.10:8883      264  TLS: Application Data (193 byte mã hóa)
+133     92.673 10.89.0.10:8883      10.89.0.1:35016      271  TLS: Application Data (200 byte mã hóa)
+135     92.673 10.89.0.10:8883      10.89.0.1:38778      264  TLS: Application Data (193 byte mã hóa)
+137     92.674 10.89.0.10:8883      10.89.0.1:38778      92   TLS: Application Data (21 byte mã hóa)
+139     92.675 10.89.0.1:38778      10.89.0.10:8883      92   TLS: Application Data (21 byte mã hóa)
+141     92.735 10.89.0.1:35016      10.89.0.10:8883      99   TLS: Application Data (28 byte mã hóa)
+143     92.852 10.89.0.1:35016      10.89.0.10:8883      259  TLS: Application Data (188 byte mã hóa)
+145     92.853 10.89.0.10:8883      10.89.0.1:38778      252  TLS: Application Data (181 byte mã hóa)
+147     92.994 10.89.0.1:35016      10.89.0.10:8883      304  TLS: Application Data (233 byte mã hóa)
+149     92.995 10.89.0.10:8883      10.89.0.1:38778      297  TLS: Application Data (226 byte mã hóa)
+151     93.032 10.89.0.1:35016      10.89.0.10:8883      382  TLS: Application Data (311 byte mã hóa)
+153     93.033 10.89.0.10:8883      10.89.0.1:38778      375  TLS: Application Data (304 byte mã hóa)
+
+CÓ ĐỌC ĐƯỢC NỘI DUNG KHÔNG (tìm chuỗi rõ trong toàn bộ byte của pcap):
+  'khoacua/'       không thấy
+  'nhatky'         không thấy
+  'trangthai'      không thấy
+  'phanhoi'        không thấy
+  '"lenh"'         không thấy
+  'su_kien'        không thấy
+  'nonce'          không thấy
+  'cua-chinh'      không thấy
+  'MQTT'           không thấy
+  'MQIsdp'         không thấy
+  mật khẩu MQTT của từng tài khoản (chỉ in có/không): cua-chinh: không thấy, cua-sau: không thấy, cua-gia: không thấy, may-chu: không thấy

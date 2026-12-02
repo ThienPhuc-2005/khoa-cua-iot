@@ -1,0 +1,15 @@
+{
+  "name": "khoa-cua-slide-bao-ve",
+  "private": true,
+  "version": "1.0.0",
+  "description": "Sinh Slide-bao-ve.pptx tu bao-cao/ (pptxgenjs) va doi hinh SVG sang PNG (Chromium headless)",
+  "scripts": {
+    "png": "node svg-sang-png.mjs",
+    "slide": "node tao-slide.cjs",
+    "tat-ca": "node svg-sang-png.mjs && node tao-slide.cjs"
+  },
+  "dependencies": {
+    "playwright-core": "1.63.0",
+    "pptxgenjs": "3.12.0"
+  }
+}

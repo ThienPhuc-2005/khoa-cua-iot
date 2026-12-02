@@ -1,0 +1,395 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1120" height="720" viewBox="0 0 1120 720" role="img">
+<title>Sơ đồ nguyên lý của thiết bị khóa cửa</title>
+<g font-family="Segoe UI, Arial, Helvetica, sans-serif">
+<rect x="0" y="0" width="1120" height="720" fill="#FFFFFF"/>
+<text x="560.0" y="27.0" font-size="18.0" text-anchor="middle" font-weight="700" fill="#1F2328">Sơ đồ nguyên lý của thiết bị khóa cửa (ESP32 DevKit V1 30 chân)</text>
+<text x="560.0" y="47.0" font-size="12.5" text-anchor="middle" fill="#5B6573">Bản vẽ sơ bộ bằng script, theo sơ đồ chân và cây nguồn của Chương 3 — chưa nhập KiCad, chưa chạy ERC, chưa kiểm trên mạch thật</text>
+<rect x="14.0" y="62.0" width="300.0" height="286.0" rx="6" fill="#FFFFFF" stroke="#5B6573" stroke-width="1.2" stroke-dasharray="8 6"/>
+<text x="24.0" y="80.0" font-size="13.0" text-anchor="start" font-weight="700" fill="#5B6573">NGUỒN (khối trong)</text>
+<rect x="40.0" y="116.0" width="50.0" height="60.0" rx="3" fill="#F6F8FA" stroke="#1F2328" stroke-width="1.6"/>
+<text x="65.0" y="108.0" font-size="12.5" text-anchor="middle" font-weight="700" fill="#1F2328">J1 jack DC</text>
+<text x="65.0" y="192.0" font-size="11.5" text-anchor="middle" fill="#5B6573">adapter 12 V 2 A</text>
+<text x="47.0" y="134.0" font-size="11.0" text-anchor="start" fill="#5B6573">1</text>
+<text x="47.0" y="166.0" font-size="11.0" text-anchor="start" fill="#5B6573">2</text>
+<line x1="90.0" y1="130.0" x2="124.0" y2="130.0" stroke="#B42318" stroke-width="1.6"/>
+<line x1="90.0" y1="162.0" x2="106.0" y2="162.0" stroke="#1F2328" stroke-width="1.6"/>
+<line x1="106.0" y1="162.0" x2="106.0" y2="172.0" stroke="#1F2328" stroke-width="1.6"/>
+<line x1="95.0" y1="172.0" x2="117.0" y2="172.0" stroke="#1F2328" stroke-width="1.8"/>
+<line x1="99.0" y1="176.0" x2="113.0" y2="176.0" stroke="#1F2328" stroke-width="1.8"/>
+<line x1="103.0" y1="180.0" x2="109.0" y2="180.0" stroke="#1F2328" stroke-width="1.8"/>
+<circle cx="124.0" cy="130.0" r="3.4" fill="#B42318"/>
+<line x1="124.0" y1="130.0" x2="124.0" y2="118.0" stroke="#B42318" stroke-width="1.6"/>
+<line x1="114.0" y1="118.0" x2="134.0" y2="118.0" stroke="#B42318" stroke-width="2.2"/>
+<text x="124.0" y="113.0" font-size="12.5" text-anchor="middle" font-weight="700" fill="#B42318">+12V</text>
+<rect x="160.0" y="100.0" width="92.0" height="118.0" rx="4" fill="#F6F8FA" stroke="#1F2328" stroke-width="1.8"/>
+<text x="206.0" y="117.0" font-size="13.5" text-anchor="middle" font-weight="700" fill="#1F2328">U2  LM2596</text>
+<text x="206.0" y="133.0" font-size="11.5" text-anchor="middle" fill="#5B6573">hạ áp xung 3 A</text>
+<line x1="140.0" y1="152.0" x2="160.0" y2="152.0" stroke="#1F2328" stroke-width="1.6"/>
+<text x="166.0" y="156.5" font-size="12.0" text-anchor="start" fill="#1F2328">IN+</text>
+<line x1="140.0" y1="184.0" x2="160.0" y2="184.0" stroke="#1F2328" stroke-width="1.6"/>
+<text x="166.0" y="188.5" font-size="12.0" text-anchor="start" fill="#1F2328">IN−</text>
+<line x1="252.0" y1="152.0" x2="272.0" y2="152.0" stroke="#1F2328" stroke-width="1.6"/>
+<text x="246.0" y="156.5" font-size="12.0" text-anchor="end" fill="#1F2328">OUT+</text>
+<line x1="252.0" y1="184.0" x2="272.0" y2="184.0" stroke="#1F2328" stroke-width="1.6"/>
+<text x="246.0" y="188.5" font-size="12.0" text-anchor="end" fill="#1F2328">OUT−</text>
+<line x1="124.0" y1="130.0" x2="124.0" y2="152.0" stroke="#B42318" stroke-width="1.6"/>
+<line x1="124.0" y1="152.0" x2="140.0" y2="152.0" stroke="#B42318" stroke-width="1.6"/>
+<line x1="140.0" y1="184.0" x2="132.0" y2="184.0" stroke="#1F2328" stroke-width="1.6"/>
+<line x1="132.0" y1="184.0" x2="132.0" y2="194.0" stroke="#1F2328" stroke-width="1.6"/>
+<line x1="121.0" y1="194.0" x2="143.0" y2="194.0" stroke="#1F2328" stroke-width="1.8"/>
+<line x1="125.0" y1="198.0" x2="139.0" y2="198.0" stroke="#1F2328" stroke-width="1.8"/>
+<line x1="129.0" y1="202.0" x2="135.0" y2="202.0" stroke="#1F2328" stroke-width="1.8"/>
+<line x1="272.0" y1="152.0" x2="300.0" y2="152.0" stroke="#B54708" stroke-width="1.6"/>
+<circle cx="280.0" cy="152.0" r="3.4" fill="#B54708"/>
+<line x1="300.0" y1="152.0" x2="300.0" y2="140.0" stroke="#B54708" stroke-width="1.6"/>
+<line x1="290.0" y1="140.0" x2="310.0" y2="140.0" stroke="#B54708" stroke-width="2.2"/>
+<text x="300.0" y="135.0" font-size="12.5" text-anchor="middle" font-weight="700" fill="#B54708">+5V</text>
+<line x1="272.0" y1="184.0" x2="280.0" y2="184.0" stroke="#1F2328" stroke-width="1.6"/>
+<line x1="280.0" y1="152.0" x2="280.0" y2="238.0" stroke="#B54708" stroke-width="1.6"/>
+<line x1="268.0" y1="238.0" x2="292.0" y2="238.0" stroke="#1F2328" stroke-width="2.4"/>
+<path d="M268.0,250.0 Q280.0,243.0 292.0,250.0" fill="none" stroke="#1F2328" stroke-width="2.4"/>
+<text x="296.0" y="236.0" font-size="13.0" text-anchor="middle" font-weight="700" fill="#1F2328">+</text>
+<line x1="280.0" y1="247.0" x2="280.0" y2="264.0" stroke="#1F2328" stroke-width="1.6"/>
+<circle cx="280.0" cy="184.0" r="3.4" fill="#1F2328"/>
+<line x1="280.0" y1="264.0" x2="280.0" y2="274.0" stroke="#1F2328" stroke-width="1.6"/>
+<line x1="269.0" y1="274.0" x2="291.0" y2="274.0" stroke="#1F2328" stroke-width="1.8"/>
+<line x1="273.0" y1="278.0" x2="287.0" y2="278.0" stroke="#1F2328" stroke-width="1.8"/>
+<line x1="277.0" y1="282.0" x2="283.0" y2="282.0" stroke="#1F2328" stroke-width="1.8"/>
+<text x="262.0" y="244.0" font-size="11.5" text-anchor="end" font-weight="700" fill="#1F2328">C1 470–1000 µF</text>
+<text x="262.0" y="259.0" font-size="11.0" text-anchor="end" fill="#5B6573">≥ 16 V, sát OUT+</text>
+<text x="24.0" y="226.0" font-size="11.5" text-anchor="start" fill="#B54708">U2: chỉnh biến trở</text>
+<text x="24.0" y="240.0" font-size="11.5" text-anchor="start" fill="#B54708">ra 5,0 V trước khi</text>
+<text x="24.0" y="254.0" font-size="11.5" text-anchor="start" fill="#B54708">nối ESP32</text>
+<text x="24.0" y="300.0" font-size="11.5" text-anchor="start" fill="#5B6573">GND nối hình sao về OUT− của U2.</text>
+<text x="24.0" y="315.0" font-size="11.5" text-anchor="start" fill="#5B6573">Dây 12 V của chốt đi riêng, ngắn, dày.</text>
+<text x="24.0" y="330.0" font-size="11.5" text-anchor="start" fill="#5B6573">VIN lúc chốt hút phải ≥ khoảng 4,7 V.</text>
+<rect x="14.0" y="360.0" width="300.0" height="346.0" rx="6" fill="#FFFFFF" stroke="#5B6573" stroke-width="1.2" stroke-dasharray="8 6"/>
+<text x="24.0" y="378.0" font-size="13.0" text-anchor="start" font-weight="700" fill="#5B6573">CHẤP HÀNH (khối trong + chốt ở mép cửa)</text>
+<rect x="112.0" y="394.0" width="100.0" height="140.0" rx="4" fill="#F6F8FA" stroke="#1F2328" stroke-width="1.8"/>
+<text x="162.0" y="411.0" font-size="13.5" text-anchor="middle" font-weight="700" fill="#1F2328">K1  relay opto</text>
+<text x="162.0" y="427.0" font-size="11.5" text-anchor="middle" fill="#5B6573">1 kênh, jumper H</text>
+<line x1="88.0" y1="448.0" x2="112.0" y2="448.0" stroke="#1F2328" stroke-width="1.6"/>
+<text x="118.0" y="452.5" font-size="12.0" text-anchor="start" fill="#1F2328">VCC</text>
+<line x1="88.0" y1="476.0" x2="112.0" y2="476.0" stroke="#1F2328" stroke-width="1.6"/>
+<text x="118.0" y="480.5" font-size="12.0" text-anchor="start" fill="#1F2328">IN</text>
+<line x1="88.0" y1="504.0" x2="112.0" y2="504.0" stroke="#1F2328" stroke-width="1.6"/>
+<text x="118.0" y="508.5" font-size="12.0" text-anchor="start" fill="#1F2328">GND</text>
+<line x1="212.0" y1="448.0" x2="236.0" y2="448.0" stroke="#1F2328" stroke-width="1.6"/>
+<text x="206.0" y="452.5" font-size="12.0" text-anchor="end" fill="#1F2328">COM</text>
+<line x1="212.0" y1="476.0" x2="236.0" y2="476.0" stroke="#1F2328" stroke-width="1.6"/>
+<text x="206.0" y="480.5" font-size="12.0" text-anchor="end" fill="#1F2328">NC</text>
+<line x1="212.0" y1="504.0" x2="236.0" y2="504.0" stroke="#1F2328" stroke-width="1.6"/>
+<text x="206.0" y="508.5" font-size="12.0" text-anchor="end" fill="#1F2328">NO</text>
+<line x1="88.0" y1="448.0" x2="88.0" y2="436.0" stroke="#B54708" stroke-width="1.6"/>
+<line x1="78.0" y1="436.0" x2="98.0" y2="436.0" stroke="#B54708" stroke-width="2.2"/>
+<text x="88.0" y="431.0" font-size="12.5" text-anchor="middle" font-weight="700" fill="#B54708">+5V</text>
+<polygon points="88.0,476.0 81.0,467.5 11.2,467.5 11.2,484.5 81.0,484.5" fill="#FFFFFF" stroke="#1D4F91" stroke-width="1.3"/>
+<text x="46.1" y="480.6" font-size="12.5" text-anchor="middle" font-weight="700" fill="#1D4F91">RELAY_IN</text>
+<line x1="88.0" y1="504.0" x2="88.0" y2="514.0" stroke="#1F2328" stroke-width="1.6"/>
+<line x1="77.0" y1="514.0" x2="99.0" y2="514.0" stroke="#1F2328" stroke-width="1.8"/>
+<line x1="81.0" y1="518.0" x2="95.0" y2="518.0" stroke="#1F2328" stroke-width="1.8"/>
+<line x1="85.0" y1="522.0" x2="91.0" y2="522.0" stroke="#1F2328" stroke-width="1.8"/>
+<line x1="231.0" y1="471.0" x2="241.0" y2="481.0" stroke="#B42318" stroke-width="1.6"/>
+<line x1="231.0" y1="481.0" x2="241.0" y2="471.0" stroke="#B42318" stroke-width="1.6"/>
+<line x1="236.0" y1="448.0" x2="268.0" y2="448.0" stroke="#B42318" stroke-width="1.6"/>
+<line x1="268.0" y1="448.0" x2="268.0" y2="436.0" stroke="#B42318" stroke-width="1.6"/>
+<line x1="258.0" y1="436.0" x2="278.0" y2="436.0" stroke="#B42318" stroke-width="2.2"/>
+<text x="268.0" y="431.0" font-size="12.5" text-anchor="middle" font-weight="700" fill="#B42318">+12V</text>
+<line x1="236.0" y1="504.0" x2="248.0" y2="504.0" stroke="#B42318" stroke-width="1.6"/>
+<line x1="248.0" y1="504.0" x2="248.0" y2="556.0" stroke="#B42318" stroke-width="1.6"/>
+<circle cx="248.0" cy="556.0" r="3.4" fill="#B42318"/>
+<line x1="248.0" y1="556.0" x2="292.0" y2="556.0" stroke="#B42318" stroke-width="1.6"/>
+<text x="242.0" y="550.0" font-size="11.5" text-anchor="end" font-weight="700" fill="#B42318">LOCK+</text>
+<line x1="248.0" y1="556.0" x2="248.0" y2="574.0" stroke="#B42318" stroke-width="1.6"/>
+<path d="M248.0,574.0 A7,7 0 0 1 248.0,588.0" fill="none" stroke="#1F2328" stroke-width="1.8"/>
+<path d="M248.0,588.0 A7,7 0 0 1 248.0,602.0" fill="none" stroke="#1F2328" stroke-width="1.8"/>
+<path d="M248.0,602.0 A7,7 0 0 1 248.0,616.0" fill="none" stroke="#1F2328" stroke-width="1.8"/>
+<path d="M248.0,616.0 A7,7 0 0 1 248.0,630.0" fill="none" stroke="#1F2328" stroke-width="1.8"/>
+<line x1="248.0" y1="630.0" x2="248.0" y2="664.0" stroke="#1F2328" stroke-width="1.6"/>
+<text x="234.0" y="590.0" font-size="12.0" text-anchor="end" font-weight="700" fill="#1F2328">L1 chốt G51</text>
+<text x="234.0" y="605.0" font-size="11.0" text-anchor="end" fill="#5B6573">12 V 0,6 A</text>
+<text x="234.0" y="619.0" font-size="11.0" text-anchor="end" fill="#5B6573">cấp điện là mở</text>
+<line x1="292.0" y1="556.0" x2="292.0" y2="594.0" stroke="#B42318" stroke-width="1.6"/>
+<polygon points="282.0,616.0 302.0,616.0 292.0,596.0" fill="#FFFFFF" stroke="#1F2328" stroke-width="1.8"/>
+<line x1="281.0" y1="595.0" x2="303.0" y2="595.0" stroke="#1F2328" stroke-width="2.4"/>
+<line x1="292.0" y1="616.0" x2="292.0" y2="664.0" stroke="#1F2328" stroke-width="1.6"/>
+<text x="305.0" y="604.0" font-size="12.0" text-anchor="start" font-weight="700" fill="#1F2328">D1</text>
+<text x="305.0" y="618.0" font-size="11.0" text-anchor="start" fill="#5B6573">1N5406</text>
+<line x1="248.0" y1="664.0" x2="292.0" y2="664.0" stroke="#1F2328" stroke-width="1.6"/>
+<circle cx="270.0" cy="664.0" r="3.4" fill="#1F2328"/>
+<line x1="270.0" y1="664.0" x2="270.0" y2="674.0" stroke="#1F2328" stroke-width="1.6"/>
+<line x1="259.0" y1="674.0" x2="281.0" y2="674.0" stroke="#1F2328" stroke-width="1.8"/>
+<line x1="263.0" y1="678.0" x2="277.0" y2="678.0" stroke="#1F2328" stroke-width="1.8"/>
+<line x1="267.0" y1="682.0" x2="273.0" y2="682.0" stroke="#1F2328" stroke-width="1.8"/>
+<text x="24.0" y="698.0" font-size="11.0" text-anchor="start" fill="#5B6573">D1 ngược chiều: dập điện áp cảm ứng khi relay nhả.</text>
+<polygon points="58.0,600.0 51.0,591.5 11.6,591.5 11.6,608.5 51.0,608.5" fill="#FFFFFF" stroke="#1D4F91" stroke-width="1.3"/>
+<text x="31.3" y="604.6" font-size="12.5" text-anchor="middle" font-weight="700" fill="#1D4F91">EXIT</text>
+<line x1="58.0" y1="600.0" x2="66.0" y2="600.0" stroke="#1F2328" stroke-width="1.6"/>
+<circle cx="70" cy="600" r="3.6" fill="#FFFFFF" stroke="#1F2328" stroke-width="1.6"/>
+<circle cx="110" cy="600" r="3.6" fill="#FFFFFF" stroke="#1F2328" stroke-width="1.6"/>
+<line x1="66.0" y1="587.0" x2="114.0" y2="587.0" stroke="#1F2328" stroke-width="2.0"/>
+<line x1="90.0" y1="587.0" x2="90.0" y2="576.0" stroke="#1F2328" stroke-width="2.0"/>
+<line x1="82.0" y1="576.0" x2="98.0" y2="576.0" stroke="#1F2328" stroke-width="2.0"/>
+<line x1="114.0" y1="600.0" x2="126.0" y2="600.0" stroke="#1F2328" stroke-width="1.6"/>
+<line x1="126.0" y1="600.0" x2="126.0" y2="610.0" stroke="#1F2328" stroke-width="1.6"/>
+<line x1="115.0" y1="610.0" x2="137.0" y2="610.0" stroke="#1F2328" stroke-width="1.8"/>
+<line x1="119.0" y1="614.0" x2="133.0" y2="614.0" stroke="#1F2328" stroke-width="1.8"/>
+<line x1="123.0" y1="618.0" x2="129.0" y2="618.0" stroke="#1F2328" stroke-width="1.8"/>
+<text x="30.0" y="642.0" font-size="11.5" text-anchor="start" font-weight="700" fill="#1F2328">SW1 nút Exit (mặt trong</text>
+<text x="30.0" y="656.0" font-size="11.5" text-anchor="start" font-weight="700" fill="#1F2328">cửa), nhấn = nối GND</text>
+<rect x="412.0" y="112.0" width="142.0" height="382.0" rx="4" fill="#F6F8FA" stroke="#1F2328" stroke-width="1.8"/>
+<text x="483.0" y="129.0" font-size="13.5" text-anchor="middle" font-weight="700" fill="#1F2328">U1  ESP32 DevKit V1</text>
+<text x="483.0" y="145.0" font-size="11.5" text-anchor="middle" fill="#5B6573">30 chân · 3V3 từ AMS1117</text>
+<line x1="382.0" y1="168.0" x2="412.0" y2="168.0" stroke="#1F2328" stroke-width="1.6"/>
+<text x="418.0" y="172.5" font-size="12.0" text-anchor="start" fill="#1F2328">VIN</text>
+<line x1="382.0" y1="195.0" x2="412.0" y2="195.0" stroke="#1F2328" stroke-width="1.6"/>
+<text x="418.0" y="199.5" font-size="12.0" text-anchor="start" fill="#1F2328">GND</text>
+<line x1="382.0" y1="222.0" x2="412.0" y2="222.0" stroke="#1F2328" stroke-width="1.6"/>
+<text x="418.0" y="226.5" font-size="12.0" text-anchor="start" fill="#1F2328">D25</text>
+<line x1="382.0" y1="249.0" x2="412.0" y2="249.0" stroke="#1F2328" stroke-width="1.6"/>
+<text x="418.0" y="253.5" font-size="12.0" text-anchor="start" fill="#1F2328">D26</text>
+<line x1="382.0" y1="276.0" x2="412.0" y2="276.0" stroke="#1F2328" stroke-width="1.6"/>
+<text x="418.0" y="280.5" font-size="12.0" text-anchor="start" fill="#1F2328">D27</text>
+<line x1="382.0" y1="303.0" x2="412.0" y2="303.0" stroke="#1F2328" stroke-width="1.6"/>
+<text x="418.0" y="307.5" font-size="12.0" text-anchor="start" fill="#1F2328">D32</text>
+<line x1="554.0" y1="168.0" x2="584.0" y2="168.0" stroke="#1F2328" stroke-width="1.6"/>
+<text x="548.0" y="172.5" font-size="12.0" text-anchor="end" fill="#1F2328">3V3</text>
+<line x1="554.0" y1="195.0" x2="584.0" y2="195.0" stroke="#1F2328" stroke-width="1.6"/>
+<text x="548.0" y="199.5" font-size="12.0" text-anchor="end" fill="#1F2328">GND</text>
+<line x1="554.0" y1="222.0" x2="584.0" y2="222.0" stroke="#1F2328" stroke-width="1.6"/>
+<text x="548.0" y="226.5" font-size="12.0" text-anchor="end" fill="#1F2328">D5</text>
+<line x1="554.0" y1="249.0" x2="584.0" y2="249.0" stroke="#1F2328" stroke-width="1.6"/>
+<text x="548.0" y="253.5" font-size="12.0" text-anchor="end" fill="#1F2328">D18</text>
+<line x1="554.0" y1="276.0" x2="584.0" y2="276.0" stroke="#1F2328" stroke-width="1.6"/>
+<text x="548.0" y="280.5" font-size="12.0" text-anchor="end" fill="#1F2328">D19</text>
+<line x1="554.0" y1="303.0" x2="584.0" y2="303.0" stroke="#1F2328" stroke-width="1.6"/>
+<text x="548.0" y="307.5" font-size="12.0" text-anchor="end" fill="#1F2328">D23</text>
+<line x1="554.0" y1="330.0" x2="584.0" y2="330.0" stroke="#1F2328" stroke-width="1.6"/>
+<text x="548.0" y="334.5" font-size="12.0" text-anchor="end" fill="#1F2328">D15</text>
+<line x1="554.0" y1="357.0" x2="584.0" y2="357.0" stroke="#1F2328" stroke-width="1.6"/>
+<text x="548.0" y="361.5" font-size="12.0" text-anchor="end" fill="#1F2328">D2</text>
+<line x1="554.0" y1="384.0" x2="584.0" y2="384.0" stroke="#1F2328" stroke-width="1.6"/>
+<text x="548.0" y="388.5" font-size="12.0" text-anchor="end" fill="#1F2328">D4</text>
+<line x1="554.0" y1="411.0" x2="584.0" y2="411.0" stroke="#1F2328" stroke-width="1.6"/>
+<text x="548.0" y="415.5" font-size="12.0" text-anchor="end" fill="#1F2328">D21</text>
+<line x1="554.0" y1="438.0" x2="584.0" y2="438.0" stroke="#1F2328" stroke-width="1.6"/>
+<text x="548.0" y="442.5" font-size="12.0" text-anchor="end" fill="#1F2328">RX2 D16</text>
+<line x1="554.0" y1="465.0" x2="584.0" y2="465.0" stroke="#1F2328" stroke-width="1.6"/>
+<text x="548.0" y="469.5" font-size="12.0" text-anchor="end" fill="#1F2328">TX2 D17</text>
+<line x1="382.0" y1="168.0" x2="382.0" y2="156.0" stroke="#B54708" stroke-width="1.6"/>
+<line x1="372.0" y1="156.0" x2="392.0" y2="156.0" stroke="#B54708" stroke-width="2.2"/>
+<text x="382.0" y="151.0" font-size="12.5" text-anchor="middle" font-weight="700" fill="#B54708">+5V</text>
+<polygon points="382.0,195.0 375.0,186.5 343.2,186.5 343.2,203.5 375.0,203.5" fill="#FFFFFF" stroke="#1F2328" stroke-width="1.3"/>
+<text x="359.1" y="199.6" font-size="12.5" text-anchor="middle" font-weight="700" fill="#1F2328">GND</text>
+<polygon points="382.0,222.0 375.0,213.5 343.2,213.5 343.2,230.5 375.0,230.5" fill="#FFFFFF" stroke="#1D4F91" stroke-width="1.3"/>
+<text x="359.1" y="226.6" font-size="12.5" text-anchor="middle" font-weight="700" fill="#1D4F91">BUZ</text>
+<polygon points="382.0,249.0 375.0,240.5 305.2,240.5 305.2,257.5 375.0,257.5" fill="#FFFFFF" stroke="#1D4F91" stroke-width="1.3"/>
+<text x="340.1" y="253.6" font-size="12.5" text-anchor="middle" font-weight="700" fill="#1D4F91">RELAY_IN</text>
+<polygon points="382.0,276.0 375.0,267.5 320.4,267.5 320.4,284.5 375.0,284.5" fill="#FFFFFF" stroke="#1D4F91" stroke-width="1.3"/>
+<text x="347.7" y="280.6" font-size="12.5" text-anchor="middle" font-weight="700" fill="#1D4F91">RC_RST</text>
+<polygon points="382.0,303.0 375.0,294.5 335.6,294.5 335.6,311.5 375.0,311.5" fill="#FFFFFF" stroke="#1D4F91" stroke-width="1.3"/>
+<text x="355.3" y="307.6" font-size="12.5" text-anchor="middle" font-weight="700" fill="#1D4F91">EXIT</text>
+<line x1="584.0" y1="168.0" x2="584.0" y2="156.0" stroke="#1E7B34" stroke-width="1.6"/>
+<line x1="574.0" y1="156.0" x2="594.0" y2="156.0" stroke="#1E7B34" stroke-width="2.2"/>
+<text x="584.0" y="151.0" font-size="12.5" text-anchor="middle" font-weight="700" fill="#1E7B34">+3V3</text>
+<polygon points="584.0,195.0 591.0,186.5 622.8,186.5 622.8,203.5 591.0,203.5" fill="#FFFFFF" stroke="#1F2328" stroke-width="1.3"/>
+<text x="606.9" y="199.6" font-size="12.5" text-anchor="middle" font-weight="700" fill="#1F2328">GND</text>
+<polygon points="584.0,222.0 591.0,213.5 638.0,213.5 638.0,230.5 591.0,230.5" fill="#FFFFFF" stroke="#1D4F91" stroke-width="1.3"/>
+<text x="614.5" y="226.6" font-size="12.5" text-anchor="middle" font-weight="700" fill="#1D4F91">RC_SS</text>
+<polygon points="584.0,249.0 591.0,240.5 622.8,240.5 622.8,257.5 591.0,257.5" fill="#FFFFFF" stroke="#1D4F91" stroke-width="1.3"/>
+<text x="606.9" y="253.6" font-size="12.5" text-anchor="middle" font-weight="700" fill="#1D4F91">SCK</text>
+<polygon points="584.0,276.0 591.0,267.5 630.4,267.5 630.4,284.5 591.0,284.5" fill="#FFFFFF" stroke="#1D4F91" stroke-width="1.3"/>
+<text x="610.7" y="280.6" font-size="12.5" text-anchor="middle" font-weight="700" fill="#1D4F91">MISO</text>
+<polygon points="584.0,303.0 591.0,294.5 630.4,294.5 630.4,311.5 591.0,311.5" fill="#FFFFFF" stroke="#1D4F91" stroke-width="1.3"/>
+<text x="610.7" y="307.6" font-size="12.5" text-anchor="middle" font-weight="700" fill="#1D4F91">MOSI</text>
+<polygon points="584.0,330.0 591.0,321.5 645.6,321.5 645.6,338.5 591.0,338.5" fill="#FFFFFF" stroke="#1D4F91" stroke-width="1.3"/>
+<text x="618.3" y="334.6" font-size="12.5" text-anchor="middle" font-weight="700" fill="#1D4F91">TFT_CS</text>
+<polygon points="584.0,357.0 591.0,348.5 645.6,348.5 645.6,365.5 591.0,365.5" fill="#FFFFFF" stroke="#1D4F91" stroke-width="1.3"/>
+<text x="618.3" y="361.6" font-size="12.5" text-anchor="middle" font-weight="700" fill="#1D4F91">TFT_DC</text>
+<polygon points="584.0,384.0 591.0,375.5 653.2,375.5 653.2,392.5 591.0,392.5" fill="#FFFFFF" stroke="#1D4F91" stroke-width="1.3"/>
+<text x="622.1" y="388.6" font-size="12.5" text-anchor="middle" font-weight="700" fill="#1D4F91">TFT_RST</text>
+<polygon points="584.0,411.0 591.0,402.5 653.2,402.5 653.2,419.5 591.0,419.5" fill="#FFFFFF" stroke="#1D4F91" stroke-width="1.3"/>
+<text x="622.1" y="415.6" font-size="12.5" text-anchor="middle" font-weight="700" fill="#1D4F91">TFT_LED</text>
+<polygon points="584.0,438.0 591.0,429.5 638.0,429.5 638.0,446.5 591.0,446.5" fill="#FFFFFF" stroke="#1D4F91" stroke-width="1.3"/>
+<text x="614.5" y="442.6" font-size="12.5" text-anchor="middle" font-weight="700" fill="#1D4F91">FP_TX</text>
+<polygon points="584.0,465.0 591.0,456.5 638.0,456.5 638.0,473.5 591.0,473.5" fill="#FFFFFF" stroke="#1D4F91" stroke-width="1.3"/>
+<text x="614.5" y="469.6" font-size="12.5" text-anchor="middle" font-weight="700" fill="#1D4F91">FP_RX</text>
+<text x="483.0" y="511.0" font-size="11.0" text-anchor="middle" fill="#5B6573">D2, D15: chân strapping (đọc lúc khởi động);</text>
+<text x="483.0" y="525.0" font-size="11.0" text-anchor="middle" fill="#5B6573">không dùng D12; D34–D39 chỉ vào</text>
+<rect x="690.0" y="62.0" width="420.0" height="452.0" rx="6" fill="#FFFFFF" stroke="#1D4F91" stroke-width="1.3" stroke-dasharray="8 6"/>
+<text x="700.0" y="80.0" font-size="13.0" text-anchor="start" font-weight="700" fill="#1D4F91">KHỐI NGOÀI (mặt ngoài cửa) — nối với khối trong qua J2, J3</text>
+<rect x="814.0" y="92.0" width="102.0" height="202.0" rx="4" fill="#F6F8FA" stroke="#1F2328" stroke-width="1.8"/>
+<text x="865.0" y="109.0" font-size="13.5" text-anchor="middle" font-weight="700" fill="#1F2328">U3  RC522</text>
+<text x="865.0" y="125.0" font-size="11.5" text-anchor="middle" fill="#5B6573">RFID, SPI</text>
+<line x1="784.0" y1="140.0" x2="814.0" y2="140.0" stroke="#1F2328" stroke-width="1.6"/>
+<text x="820.0" y="144.5" font-size="12.0" text-anchor="start" fill="#1F2328">SDA</text>
+<line x1="784.0" y1="159.0" x2="814.0" y2="159.0" stroke="#1F2328" stroke-width="1.6"/>
+<text x="820.0" y="163.5" font-size="12.0" text-anchor="start" fill="#1F2328">SCK</text>
+<line x1="784.0" y1="178.0" x2="814.0" y2="178.0" stroke="#1F2328" stroke-width="1.6"/>
+<text x="820.0" y="182.5" font-size="12.0" text-anchor="start" fill="#1F2328">MOSI</text>
+<line x1="784.0" y1="197.0" x2="814.0" y2="197.0" stroke="#1F2328" stroke-width="1.6"/>
+<text x="820.0" y="201.5" font-size="12.0" text-anchor="start" fill="#1F2328">MISO</text>
+<line x1="784.0" y1="216.0" x2="814.0" y2="216.0" stroke="#1F2328" stroke-width="1.6"/>
+<text x="820.0" y="220.5" font-size="12.0" text-anchor="start" fill="#1F2328">IRQ</text>
+<line x1="784.0" y1="235.0" x2="814.0" y2="235.0" stroke="#1F2328" stroke-width="1.6"/>
+<text x="820.0" y="239.5" font-size="12.0" text-anchor="start" fill="#1F2328">GND</text>
+<line x1="784.0" y1="254.0" x2="814.0" y2="254.0" stroke="#1F2328" stroke-width="1.6"/>
+<text x="820.0" y="258.5" font-size="12.0" text-anchor="start" fill="#1F2328">RST</text>
+<line x1="784.0" y1="273.0" x2="814.0" y2="273.0" stroke="#1F2328" stroke-width="1.6"/>
+<text x="820.0" y="277.5" font-size="12.0" text-anchor="start" fill="#1F2328">3.3V</text>
+<polygon points="784.0,140.0 777.0,131.5 730.0,131.5 730.0,148.5 777.0,148.5" fill="#FFFFFF" stroke="#1D4F91" stroke-width="1.3"/>
+<text x="753.5" y="144.6" font-size="12.5" text-anchor="middle" font-weight="700" fill="#1D4F91">RC_SS</text>
+<polygon points="784.0,159.0 777.0,150.5 745.2,150.5 745.2,167.5 777.0,167.5" fill="#FFFFFF" stroke="#1D4F91" stroke-width="1.3"/>
+<text x="761.1" y="163.6" font-size="12.5" text-anchor="middle" font-weight="700" fill="#1D4F91">SCK</text>
+<polygon points="784.0,178.0 777.0,169.5 737.6,169.5 737.6,186.5 777.0,186.5" fill="#FFFFFF" stroke="#1D4F91" stroke-width="1.3"/>
+<text x="757.3" y="182.6" font-size="12.5" text-anchor="middle" font-weight="700" fill="#1D4F91">MOSI</text>
+<polygon points="784.0,197.0 777.0,188.5 737.6,188.5 737.6,205.5 777.0,205.5" fill="#FFFFFF" stroke="#1D4F91" stroke-width="1.3"/>
+<text x="757.3" y="201.6" font-size="12.5" text-anchor="middle" font-weight="700" fill="#1D4F91">MISO</text>
+<line x1="779.0" y1="211.0" x2="789.0" y2="221.0" stroke="#B42318" stroke-width="1.6"/>
+<line x1="779.0" y1="221.0" x2="789.0" y2="211.0" stroke="#B42318" stroke-width="1.6"/>
+<polygon points="784.0,235.0 777.0,226.5 745.2,226.5 745.2,243.5 777.0,243.5" fill="#FFFFFF" stroke="#1F2328" stroke-width="1.3"/>
+<text x="761.1" y="239.6" font-size="12.5" text-anchor="middle" font-weight="700" fill="#1F2328">GND</text>
+<polygon points="784.0,254.0 777.0,245.5 722.4,245.5 722.4,262.5 777.0,262.5" fill="#FFFFFF" stroke="#1D4F91" stroke-width="1.3"/>
+<text x="749.7" y="258.6" font-size="12.5" text-anchor="middle" font-weight="700" fill="#1D4F91">RC_RST</text>
+<polygon points="784.0,273.0 777.0,264.5 737.6,264.5 737.6,281.5 777.0,281.5" fill="#FFFFFF" stroke="#1E7B34" stroke-width="1.3"/>
+<text x="757.3" y="277.6" font-size="12.5" text-anchor="middle" font-weight="700" fill="#1E7B34">+3V3</text>
+<rect x="814.0" y="304.0" width="102.0" height="202.0" rx="4" fill="#F6F8FA" stroke="#1F2328" stroke-width="1.8"/>
+<text x="865.0" y="321.0" font-size="13.5" text-anchor="middle" font-weight="700" fill="#1F2328">U4  TFT 1,8"</text>
+<text x="865.0" y="337.0" font-size="11.5" text-anchor="middle" fill="#5B6573">ST7735</text>
+<line x1="784.0" y1="352.0" x2="814.0" y2="352.0" stroke="#1F2328" stroke-width="1.6"/>
+<text x="820.0" y="356.5" font-size="12.0" text-anchor="start" fill="#1F2328">VCC</text>
+<line x1="784.0" y1="371.0" x2="814.0" y2="371.0" stroke="#1F2328" stroke-width="1.6"/>
+<text x="820.0" y="375.5" font-size="12.0" text-anchor="start" fill="#1F2328">GND</text>
+<line x1="784.0" y1="390.0" x2="814.0" y2="390.0" stroke="#1F2328" stroke-width="1.6"/>
+<text x="820.0" y="394.5" font-size="12.0" text-anchor="start" fill="#1F2328">CS</text>
+<line x1="784.0" y1="409.0" x2="814.0" y2="409.0" stroke="#1F2328" stroke-width="1.6"/>
+<text x="820.0" y="413.5" font-size="12.0" text-anchor="start" fill="#1F2328">RESET</text>
+<line x1="784.0" y1="428.0" x2="814.0" y2="428.0" stroke="#1F2328" stroke-width="1.6"/>
+<text x="820.0" y="432.5" font-size="12.0" text-anchor="start" fill="#1F2328">A0</text>
+<line x1="784.0" y1="447.0" x2="814.0" y2="447.0" stroke="#1F2328" stroke-width="1.6"/>
+<text x="820.0" y="451.5" font-size="12.0" text-anchor="start" fill="#1F2328">SDA</text>
+<line x1="784.0" y1="466.0" x2="814.0" y2="466.0" stroke="#1F2328" stroke-width="1.6"/>
+<text x="820.0" y="470.5" font-size="12.0" text-anchor="start" fill="#1F2328">SCK</text>
+<line x1="784.0" y1="485.0" x2="814.0" y2="485.0" stroke="#1F2328" stroke-width="1.6"/>
+<text x="820.0" y="489.5" font-size="12.0" text-anchor="start" fill="#1F2328">LED</text>
+<polygon points="784.0,352.0 777.0,343.5 737.6,343.5 737.6,360.5 777.0,360.5" fill="#FFFFFF" stroke="#1E7B34" stroke-width="1.3"/>
+<text x="757.3" y="356.6" font-size="12.5" text-anchor="middle" font-weight="700" fill="#1E7B34">+3V3</text>
+<polygon points="784.0,371.0 777.0,362.5 745.2,362.5 745.2,379.5 777.0,379.5" fill="#FFFFFF" stroke="#1F2328" stroke-width="1.3"/>
+<text x="761.1" y="375.6" font-size="12.5" text-anchor="middle" font-weight="700" fill="#1F2328">GND</text>
+<polygon points="784.0,390.0 777.0,381.5 722.4,381.5 722.4,398.5 777.0,398.5" fill="#FFFFFF" stroke="#1D4F91" stroke-width="1.3"/>
+<text x="749.7" y="394.6" font-size="12.5" text-anchor="middle" font-weight="700" fill="#1D4F91">TFT_CS</text>
+<polygon points="784.0,409.0 777.0,400.5 714.8,400.5 714.8,417.5 777.0,417.5" fill="#FFFFFF" stroke="#1D4F91" stroke-width="1.3"/>
+<text x="745.9" y="413.6" font-size="12.5" text-anchor="middle" font-weight="700" fill="#1D4F91">TFT_RST</text>
+<polygon points="784.0,428.0 777.0,419.5 722.4,419.5 722.4,436.5 777.0,436.5" fill="#FFFFFF" stroke="#1D4F91" stroke-width="1.3"/>
+<text x="749.7" y="432.6" font-size="12.5" text-anchor="middle" font-weight="700" fill="#1D4F91">TFT_DC</text>
+<polygon points="784.0,447.0 777.0,438.5 737.6,438.5 737.6,455.5 777.0,455.5" fill="#FFFFFF" stroke="#1D4F91" stroke-width="1.3"/>
+<text x="757.3" y="451.6" font-size="12.5" text-anchor="middle" font-weight="700" fill="#1D4F91">MOSI</text>
+<polygon points="784.0,466.0 777.0,457.5 745.2,457.5 745.2,474.5 777.0,474.5" fill="#FFFFFF" stroke="#1D4F91" stroke-width="1.3"/>
+<text x="761.1" y="470.6" font-size="12.5" text-anchor="middle" font-weight="700" fill="#1D4F91">SCK</text>
+<polygon points="784.0,485.0 777.0,476.5 714.8,476.5 714.8,493.5 777.0,493.5" fill="#FFFFFF" stroke="#1D4F91" stroke-width="1.3"/>
+<text x="745.9" y="489.6" font-size="12.5" text-anchor="middle" font-weight="700" fill="#1D4F91">TFT_LED</text>
+<rect x="1004.0" y="92.0" width="94.0" height="130.0" rx="4" fill="#F6F8FA" stroke="#1F2328" stroke-width="1.8"/>
+<text x="1051.0" y="109.0" font-size="13.5" text-anchor="middle" font-weight="700" fill="#1F2328">U5  AS608</text>
+<text x="1051.0" y="125.0" font-size="11.5" text-anchor="middle" fill="#5B6573">vân tay, UART</text>
+<line x1="974.0" y1="140.0" x2="1004.0" y2="140.0" stroke="#1F2328" stroke-width="1.6"/>
+<text x="1010.0" y="144.5" font-size="12.0" text-anchor="start" fill="#1F2328">V+</text>
+<line x1="974.0" y1="160.0" x2="1004.0" y2="160.0" stroke="#1F2328" stroke-width="1.6"/>
+<text x="1010.0" y="164.5" font-size="12.0" text-anchor="start" fill="#1F2328">TX</text>
+<line x1="974.0" y1="180.0" x2="1004.0" y2="180.0" stroke="#1F2328" stroke-width="1.6"/>
+<text x="1010.0" y="184.5" font-size="12.0" text-anchor="start" fill="#1F2328">RX</text>
+<line x1="974.0" y1="200.0" x2="1004.0" y2="200.0" stroke="#1F2328" stroke-width="1.6"/>
+<text x="1010.0" y="204.5" font-size="12.0" text-anchor="start" fill="#1F2328">GND</text>
+<polygon points="974.0,140.0 967.0,131.5 927.6,131.5 927.6,148.5 967.0,148.5" fill="#FFFFFF" stroke="#1E7B34" stroke-width="1.3"/>
+<text x="947.3" y="144.6" font-size="12.5" text-anchor="middle" font-weight="700" fill="#1E7B34">+3V3</text>
+<polygon points="974.0,160.0 967.0,151.5 920.0,151.5 920.0,168.5 967.0,168.5" fill="#FFFFFF" stroke="#1D4F91" stroke-width="1.3"/>
+<text x="943.5" y="164.6" font-size="12.5" text-anchor="middle" font-weight="700" fill="#1D4F91">FP_TX</text>
+<polygon points="974.0,180.0 967.0,171.5 920.0,171.5 920.0,188.5 967.0,188.5" fill="#FFFFFF" stroke="#1D4F91" stroke-width="1.3"/>
+<text x="943.5" y="184.6" font-size="12.5" text-anchor="middle" font-weight="700" fill="#1D4F91">FP_RX</text>
+<polygon points="974.0,200.0 967.0,191.5 935.2,191.5 935.2,208.5 967.0,208.5" fill="#FFFFFF" stroke="#1F2328" stroke-width="1.3"/>
+<text x="951.1" y="204.6" font-size="12.5" text-anchor="middle" font-weight="700" fill="#1F2328">GND</text>
+<rect x="1004.0" y="244.0" width="94.0" height="110.0" rx="4" fill="#F6F8FA" stroke="#1F2328" stroke-width="1.8"/>
+<text x="1051.0" y="261.0" font-size="13.5" text-anchor="middle" font-weight="700" fill="#1F2328">BZ1  còi</text>
+<text x="1051.0" y="277.0" font-size="11.5" text-anchor="middle" fill="#5B6573">module 3 chân</text>
+<line x1="974.0" y1="292.0" x2="1004.0" y2="292.0" stroke="#1F2328" stroke-width="1.6"/>
+<text x="1010.0" y="296.5" font-size="12.0" text-anchor="start" fill="#1F2328">I/O</text>
+<line x1="974.0" y1="312.0" x2="1004.0" y2="312.0" stroke="#1F2328" stroke-width="1.6"/>
+<text x="1010.0" y="316.5" font-size="12.0" text-anchor="start" fill="#1F2328">VCC</text>
+<line x1="974.0" y1="332.0" x2="1004.0" y2="332.0" stroke="#1F2328" stroke-width="1.6"/>
+<text x="1010.0" y="336.5" font-size="12.0" text-anchor="start" fill="#1F2328">GND</text>
+<polygon points="974.0,292.0 967.0,283.5 935.2,283.5 935.2,300.5 967.0,300.5" fill="#FFFFFF" stroke="#1D4F91" stroke-width="1.3"/>
+<text x="951.1" y="296.6" font-size="12.5" text-anchor="middle" font-weight="700" fill="#1D4F91">BUZ</text>
+<polygon points="974.0,312.0 967.0,303.5 927.6,303.5 927.6,320.5 967.0,320.5" fill="#FFFFFF" stroke="#1E7B34" stroke-width="1.3"/>
+<text x="947.3" y="316.6" font-size="12.5" text-anchor="middle" font-weight="700" fill="#1E7B34">+3V3</text>
+<polygon points="974.0,332.0 967.0,323.5 935.2,323.5 935.2,340.5 967.0,340.5" fill="#FFFFFF" stroke="#1F2328" stroke-width="1.3"/>
+<text x="951.1" y="336.6" font-size="12.5" text-anchor="middle" font-weight="700" fill="#1F2328">GND</text>
+<text x="944.0" y="370.0" font-size="11.5" text-anchor="start" fill="#5B6573">Chỉ cấp 3,3 V cho cả bốn</text>
+<text x="944.0" y="385.5" font-size="11.5" text-anchor="start" fill="#5B6573">module khối ngoài.</text>
+<text x="944.0" y="401.0" font-size="11.5" text-anchor="start" fill="#5B6573">AS608 57600 baud:</text>
+<text x="944.0" y="416.5" font-size="11.5" text-anchor="start" fill="#5B6573">Serial2.begin(…, 16, 17).</text>
+<text x="944.0" y="432.0" font-size="11.5" text-anchor="start" fill="#5B6573">IRQ của RC522 để trống (X).</text>
+<text x="944.0" y="447.5" font-size="11.5" text-anchor="start" fill="#5B6573">LED của TFT: đo dòng rồi</text>
+<text x="944.0" y="463.0" font-size="11.5" text-anchor="start" fill="#5B6573">mới nối thẳng D21.</text>
+<text x="944.0" y="478.5" font-size="11.5" text-anchor="start" fill="#5B6573">SCK, MOSI, MISO rẽ nhánh</text>
+<text x="944.0" y="494.0" font-size="11.5" text-anchor="start" fill="#5B6573">ngay trong khối ngoài.</text>
+<rect x="352.0" y="540.0" width="150.0" height="166.0" rx="4" fill="#F6F8FA" stroke="#1F2328" stroke-width="1.6"/>
+<text x="427.0" y="556.0" font-size="12.5" text-anchor="middle" font-weight="700" fill="#1F2328">J2 — cáp 8 lõi số 1</text>
+<text x="366.0" y="575.0" font-size="11.5" text-anchor="middle" fill="#5B6573">1</text>
+<circle cx="382.0" cy="571.0" r="3.2" fill="#FFFFFF" stroke="#1F2328" stroke-width="1.3"/>
+<text x="394.0" y="575.0" font-size="12.0" text-anchor="start" font-weight="700" fill="#1D4F91">BUZ</text>
+<text x="366.0" y="592.0" font-size="11.5" text-anchor="middle" fill="#5B6573">2</text>
+<circle cx="382.0" cy="588.0" r="3.2" fill="#FFFFFF" stroke="#1F2328" stroke-width="1.3"/>
+<text x="394.0" y="592.0" font-size="12.0" text-anchor="start" font-weight="700" fill="#1D4F91">RC_RST</text>
+<text x="366.0" y="609.0" font-size="11.5" text-anchor="middle" fill="#5B6573">3</text>
+<circle cx="382.0" cy="605.0" r="3.2" fill="#FFFFFF" stroke="#1F2328" stroke-width="1.3"/>
+<text x="394.0" y="609.0" font-size="12.0" text-anchor="start" font-weight="700" fill="#1E7B34">+3V3</text>
+<text x="366.0" y="626.0" font-size="11.5" text-anchor="middle" fill="#5B6573">4</text>
+<circle cx="382.0" cy="622.0" r="3.2" fill="#FFFFFF" stroke="#1F2328" stroke-width="1.3"/>
+<text x="394.0" y="626.0" font-size="12.0" text-anchor="start" font-weight="700" fill="#1D4F91">RC_SS</text>
+<text x="366.0" y="643.0" font-size="11.5" text-anchor="middle" fill="#5B6573">5</text>
+<circle cx="382.0" cy="639.0" r="3.2" fill="#FFFFFF" stroke="#1F2328" stroke-width="1.3"/>
+<text x="394.0" y="643.0" font-size="12.0" text-anchor="start" font-weight="700" fill="#1D4F91">SCK</text>
+<text x="366.0" y="660.0" font-size="11.5" text-anchor="middle" fill="#5B6573">6</text>
+<circle cx="382.0" cy="656.0" r="3.2" fill="#FFFFFF" stroke="#1F2328" stroke-width="1.3"/>
+<text x="394.0" y="660.0" font-size="12.0" text-anchor="start" font-weight="700" fill="#1D4F91">MISO</text>
+<text x="366.0" y="677.0" font-size="11.5" text-anchor="middle" fill="#5B6573">7</text>
+<circle cx="382.0" cy="673.0" r="3.2" fill="#FFFFFF" stroke="#1F2328" stroke-width="1.3"/>
+<text x="394.0" y="677.0" font-size="12.0" text-anchor="start" font-weight="700" fill="#1D4F91">MOSI</text>
+<text x="366.0" y="694.0" font-size="11.5" text-anchor="middle" fill="#5B6573">8</text>
+<circle cx="382.0" cy="690.0" r="3.2" fill="#FFFFFF" stroke="#1F2328" stroke-width="1.3"/>
+<text x="394.0" y="694.0" font-size="12.0" text-anchor="start" font-weight="700" fill="#1F2328">GND</text>
+<rect x="516.0" y="540.0" width="150.0" height="166.0" rx="4" fill="#F6F8FA" stroke="#1F2328" stroke-width="1.6"/>
+<text x="591.0" y="556.0" font-size="12.5" text-anchor="middle" font-weight="700" fill="#1F2328">J3 — cáp 8 lõi số 2</text>
+<text x="530.0" y="575.0" font-size="11.5" text-anchor="middle" fill="#5B6573">1</text>
+<circle cx="546.0" cy="571.0" r="3.2" fill="#FFFFFF" stroke="#1F2328" stroke-width="1.3"/>
+<text x="558.0" y="575.0" font-size="12.0" text-anchor="start" font-weight="700" fill="#1D4F91">TFT_LED</text>
+<text x="530.0" y="592.0" font-size="11.5" text-anchor="middle" fill="#5B6573">2</text>
+<circle cx="546.0" cy="588.0" r="3.2" fill="#FFFFFF" stroke="#1F2328" stroke-width="1.3"/>
+<text x="558.0" y="592.0" font-size="12.0" text-anchor="start" font-weight="700" fill="#1D4F91">FP_RX</text>
+<text x="530.0" y="609.0" font-size="11.5" text-anchor="middle" fill="#5B6573">3</text>
+<circle cx="546.0" cy="605.0" r="3.2" fill="#FFFFFF" stroke="#1F2328" stroke-width="1.3"/>
+<text x="558.0" y="609.0" font-size="12.0" text-anchor="start" font-weight="700" fill="#1D4F91">FP_TX</text>
+<text x="530.0" y="626.0" font-size="11.5" text-anchor="middle" fill="#5B6573">4</text>
+<circle cx="546.0" cy="622.0" r="3.2" fill="#FFFFFF" stroke="#1F2328" stroke-width="1.3"/>
+<text x="558.0" y="626.0" font-size="12.0" text-anchor="start" font-weight="700" fill="#1D4F91">TFT_RST</text>
+<text x="530.0" y="643.0" font-size="11.5" text-anchor="middle" fill="#5B6573">5</text>
+<circle cx="546.0" cy="639.0" r="3.2" fill="#FFFFFF" stroke="#1F2328" stroke-width="1.3"/>
+<text x="558.0" y="643.0" font-size="12.0" text-anchor="start" font-weight="700" fill="#1D4F91">TFT_DC</text>
+<text x="530.0" y="660.0" font-size="11.5" text-anchor="middle" fill="#5B6573">6</text>
+<circle cx="546.0" cy="656.0" r="3.2" fill="#FFFFFF" stroke="#1F2328" stroke-width="1.3"/>
+<text x="558.0" y="660.0" font-size="12.0" text-anchor="start" font-weight="700" fill="#1D4F91">TFT_CS</text>
+<text x="530.0" y="677.0" font-size="11.5" text-anchor="middle" fill="#5B6573">7</text>
+<circle cx="546.0" cy="673.0" r="3.2" fill="#FFFFFF" stroke="#1F2328" stroke-width="1.3"/>
+<text x="558.0" y="677.0" font-size="12.0" text-anchor="start" font-weight="700" fill="#1E7B34">+3V3</text>
+<text x="530.0" y="694.0" font-size="11.5" text-anchor="middle" fill="#5B6573">8</text>
+<circle cx="546.0" cy="690.0" r="3.2" fill="#FFFFFF" stroke="#1F2328" stroke-width="1.3"/>
+<text x="558.0" y="694.0" font-size="12.0" text-anchor="start" font-weight="700" fill="#1F2328">GND</text>
+<rect x="690.0" y="530.0" width="420.0" height="176.0" rx="6" fill="#FFFFFF" stroke="#5B6573" stroke-width="1.2"/>
+<text x="702.0" y="550.0" font-size="13.0" text-anchor="start" font-weight="700" fill="#5B6573">Cách đọc</text>
+<text x="702.0" y="571.0" font-size="12.0" text-anchor="start" fill="#1F2328">Nhãn cùng tên (lá cờ) là cùng một dây, ví dụ mọi chân SCK nối nhau.</text>
+<text x="702.0" y="589.5" font-size="12.0" text-anchor="start" fill="#1F2328">Màu: đỏ = 12 V (chốt), cam = 5 V, xanh lá = 3,3 V, xanh dương = tín hiệu.</text>
+<text x="702.0" y="608.0" font-size="12.0" text-anchor="start" fill="#1F2328">J2, J3: hai cáp 8 lõi ≤ 50 cm qua lỗ xuyên cửa (14 đường + 3V3/GND đôi);</text>
+<text x="702.0" y="626.5" font-size="12.0" text-anchor="start" fill="#1F2328">thứ tự chân trùng bản vẽ PCB. Relay jumper H: ESP32 khởi động lại /</text>
+<text x="702.0" y="645.0" font-size="12.0" text-anchor="start" fill="#1F2328">mất điện → IN thả nổi → relay nghỉ, chốt khóa; treo thì watchdog 10 s.</text>
+<text x="702.0" y="663.5" font-size="12.0" text-anchor="start" fill="#B42318">Linh kiện, giá trị theo BOM (Bảng 3.1). Chân và kích thước module chưa</text>
+<text x="702.0" y="682.0" font-size="12.0" text-anchor="start" fill="#B42318">đo trên hàng thật: đo lại khi linh kiện về rồi vẽ lại trong KiCad.</text>
+</g></svg>

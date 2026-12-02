@@ -1,0 +1,104 @@
+# CÁC KẾT QUẢ ĐÃ ĐẠT ĐƯỢC
+
+Trong giai đoạn 1, nhóm đã làm xong firmware, dịch vụ MQTT và ứng dụng web, nhưng chưa lắp mạch thật. Các phép thử trên thiết bị chạy trên Velxio: ESP32 chạy bằng QEMU, còn RC522 và AS608 là hai chip mô phỏng do nhóm tự viết. Nhóm có thêm một thiết bị giả viết bằng TypeScript làm cửa thứ hai. Broker MQTT và web chạy thật trên laptop. Số liệu dưới đây đo ngày 12 và 13/10/2026.
+
+## Sản phẩm đã làm được
+
+Thiết bị dùng ESP32 điều khiển relay đóng mở chốt khóa, có 4 cách mở cửa: thẻ RFID, vân tay, nút Exit và lệnh từ web. Sai 5 lần liên tiếp thì cửa khóa tạm, thời gian tăng dần từ 30 giây lên 5 phút, nút Exit vẫn dùng được. Chế độ hai lớp yêu cầu cả thẻ và vân tay. Mỗi lệnh từ web có chữ ký HMAC-SHA256 kèm nonce do thiết bị tạo, nên lệnh cũ gửi lại sẽ bị từ chối. Khi mất mạng, cửa vẫn mở tại chỗ và sự kiện được gửi bù sau. Bản firmware cho mạch thật đã biên dịch được nhưng chưa nạp lên ESP32 thật. Phần cứng mới có bản vẽ: sơ đồ nối dây, sơ đồ nguyên lý, PCB sơ bộ, bảng tính dòng điện và bản vẽ hộp.
+
+HINH: ../anh/03-mo-phong.png | Firmware chạy trên Velxio, màn hình của cửa đang hiện chữ DANG MO | 430
+
+Dịch vụ MQTT dùng broker Mosquitto riêng trong Docker, chỉ mở cổng 8883 có TLS, không nhận kết nối ẩn danh. Mỗi cửa có tài khoản riêng và ACL giới hạn trong topic của chính nó. Bốn chức năng môn học yêu cầu đều có: xác thực, thu thập dữ liệu vào SQLite, điều khiển bằng lệnh có ký, giữ kết nối bằng LWT và bản tin trạng thái 60 giây.
+
+Ứng dụng web gồm server Node.js và giao diện React. Server giữ khóa và ký lệnh, trình duyệt không nối thẳng tới broker. Giao diện có 8 tab: Điều khiển, Mô phỏng, Thiết bị giả, Thống kê và phân tích, Người dùng và thẻ, Bảo mật, Tài liệu, Cài đặt. Web có hai vai trò là quản trị và chỉ xem, mật khẩu băm bằng scrypt.
+
+HINH: ../word/anh-in/02-dieu-khien.png | Tab Điều khiển với hai cửa đang online, phía dưới là nhật ký ra vào | 400
+
+## Kết quả kiểm thử
+
+BANG: Tổng hợp kết quả kiểm thử
+| Phép thử | Nội dung | Kết quả |
+| Broker | Xác thực, quyền đọc ghi, TLS, cổng và container | 45/45 |
+| Toàn hệ thống | Kịch bản HT01 tới HT28 đi từ web qua server, broker tới thiết bị | 44/44 |
+| Kiểm thử tự động | Server, thiết bị giả, thống kê, giao diện | 162/162 |
+| Firmware tự kiểm tra | Bộ ký lệnh trên Velxio | 52/52 |
+| Thử toàn đường | Lệnh ký đúng, ký sai, gửi lại lệnh cũ, thêm thẻ, hai lớp | 18/18 |
+| Chạy liên tục 32 phút | Bấm Exit, gửi lệnh có ký, cố ý cắt kết nối mỗi 6 phút | Không sập, 75/75 sự kiện tới server, 44/47 lệnh làm xong |
+| Kết nối TLS trên ESP32 | Kết nối đúng và kết nối sai | 22/22 thành công, 15/15 lần sai bị từ chối |
+NGUON: Nguồn: kết quả kiểm thử của nhóm ngày 12 và 13/10/2026. Hai dòng Thử toàn đường và Chạy liên tục 32 phút đo trên bản firmware trước bản cuối.
+
+Bảng 2 ghi thời gian từ lúc bấm Mở trên web tới lúc có phản hồi đã kiểm tra chữ ký. Lệnh đi đủ đường qua server, broker và thiết bị rồi quay về.
+
+BANG: Thời gian từ lúc bấm Mở tới lúc có phản hồi, mỗi thiết bị đo 20 lần, đơn vị mili giây
+| Thiết bị | Trung vị | p95 | Lớn nhất |
+| Firmware trên Velxio | 152,5 | 188,4 | 195,8 |
+| Thiết bị giả | 99,2 | 112,1 | 114,4 |
+NGUON: Nguồn: kết quả đo của nhóm ngày 12/10/2026.
+
+Cả hai thiết bị phản hồi dưới 200 mili giây, yêu cầu đặt ra là dưới 1 giây. Số trên Velxio chưa đại diện cho mạch thật vì Velxio không mô phỏng đúng tốc độ CPU và độ trễ sóng Wi-Fi. Khi firmware mất mạng, web báo offline sau khoảng 46 giây do phải chờ hết keepalive.
+
+Kiểm thử tìm ra một lỗi đáng chú ý ở HT18: firmware rớt mạng ngắn thì sự kiện gửi trong lúc đó bị mất, vì PubSubClient ở QoS 0 báo thành công ngay khi tin vào bộ đệm TCP. Nhóm sửa bằng cách giữ bản sao 16 tin gần nhất và gửi lại sau khi kết nối lại, chạy lại 3 lần không mất tin.
+
+## Kết quả bảo mật
+
+Bắt gói tin trên một broker thử cho thấy cổng 1883 không mã hóa lộ mật khẩu và nội dung lệnh. Broker thật đã tắt cổng này, 154 gói của firmware qua TLS 1.2 không lộ topic, lệnh hay mật khẩu. Firmware từ chối broker giả 6/6 lần. Khi giả định kẻ tấn công đã có tài khoản broker, cả ba loại lệnh giả (không chữ ký, gửi lại lệnh cũ, sửa chữ ký) đều bị từ chối và cửa vẫn khóa.
+
+HINH: ../word/anh-in/11-bao-mat-tan-cong.png | Tab Bảo mật sau khi firmware chặn ba lệnh giả | 380
+
+Bảng 3 đối chiếu sáu kiểu tấn công trong slide chương 4. Cột Mức ghi Đã thử khi có phép thử chạy thật, Một phần khi mới thử được một phần, Thiết kế khi mới chặn bằng thiết kế.
+
+BANG: Sáu kiểu tấn công và kết quả thử
+| Kiểu tấn công | Kết quả | Mức |
+| Giả mạo máy chủ điều khiển | Broker giả bị từ chối, không gửi mật khẩu | Đã thử |
+| Cổng mở trên thiết bị | Thiết bị chỉ kết nối ra broker, không mở cổng nào. Chưa quét trên ESP32 thật | Thiết kế |
+| Cổng mở trên máy chủ | nmap chỉ thấy cổng 8883. Chưa quét từ máy khác cùng Wi-Fi | Một phần |
+| Trộm thông tin đăng nhập | Lệnh giả bị chặn vì chữ ký sai hoặc nonce cũ, web khóa đăng nhập 300 giây | Đã thử |
+| Đưa cấu hình hoặc firmware độc vào thiết bị | Tự kiểm tra đạt 52/52. Nếu kẻ gian mở được hộp và nạp qua USB thì chưa chặn được | Đã thử ở mức giao thức |
+| Nghe lén mạng nội bộ | Có TLS thì không đọc được nội dung. Chưa bắt trên sóng Wi-Fi thật | Đã thử |
+NGUON: Nguồn: kết quả kiểm thử bảo mật của nhóm.
+
+BANG: Kết quả theo OWASP IoT Top 10 bản 2014
+| Mục | Trạng thái |
+| I1 Giao diện web không an toàn | Đã thử |
+| I2 Xác thực và phân quyền yếu | Đã thử, web chưa có xác thực hai yếu tố |
+| I3 Dịch vụ mạng không an toàn | Một phần, chưa quét từ máy khác |
+| I4 Thiếu mã hóa và kiểm tra toàn vẹn | Một phần, tin gửi lên chưa có chữ ký |
+| I5 Quyền riêng tư | Thiết kế, riêng quyền đọc ACL đã thử |
+| I6 Giao diện cloud | Không áp dụng |
+| I7 Giao diện di động | Không áp dụng |
+| I8 Cấu hình bảo mật | Đã thử |
+| I9 Phần mềm và firmware | Thiết kế, còn rủi ro |
+| I10 Bảo mật vật lý | Thiết kế, chưa làm hộp thật |
+NGUON: Nguồn: tài liệu đánh giá bảo mật của nhóm.
+
+## Đối chiếu mục tiêu
+
+BANG: Mức độ đạt của các mục tiêu
+| Mục tiêu | Mức độ |
+| Mở cửa bằng thẻ, vân tay, nút Exit | Đạt trên mô phỏng |
+| Mở cửa từ xa có xác thực | Đạt trên mô phỏng |
+| Quản lý thẻ và vân tay | Đạt trên mô phỏng |
+| Hoạt động khi mất mạng | Đạt trên mô phỏng |
+| Thống kê và phân tích | Đạt |
+| Chạy trên một máy, không cần Internet | Đạt |
+| Bảo mật theo chương 4 | Đạt, riêng I3 và I4 mới một phần |
+| Nhật ký, cảnh báo, phát hiện bất thường | Một phần, tin gửi lên chưa có chữ ký |
+| Tiết kiệm năng lượng | Một phần, đã có trong code, chưa đo dòng điện |
+| Khóa khi mất điện | Chưa, mới có thiết kế |
+| Mạch, PCB và hộp | Chưa, mới có bản vẽ |
+
+Hạn chế lớn nhất là chưa có mạch thật, nên chưa đo được dòng điện, sụt áp khi chốt hút và độ trễ Wi-Fi thật. Về bảo mật, tin gửi lên chưa có chữ ký, nhật ký xóa được từ web mà không để lại dấu vết. Velxio thỉnh thoảng sập sau lệnh reset và nhóm chưa rõ nguyên nhân.
+
+# CÁC ĐỊNH HƯỚNG PHÁT TRIỂN TRONG GIAI ĐOẠN 2
+
+Giai đoạn 2 đưa hệ thống lên mạch thật và xử lý các hạn chế trên. Việc lắp mạch làm trước vì các phép đo cần có mạch, còn các việc bảo mật phần mềm có thể làm song song. Giai đoạn 2 xong khi các dòng còn ghi Chưa hoặc Một phần ở Bảng 5 được cập nhật theo kết quả đo.
+
+BANG: Các việc trong giai đoạn 2
+| Việc | Cách làm | Kết quả cần có |
+| Lắp mạch | Lắp breadboard từng khối, đo nguồn và điện áp VIN lúc chốt hút, nạp firmware | Mạch chạy đạt các kịch bản tại cửa |
+| PCB và hộp | Vẽ lại trong KiCad theo số đo, chạy ERC và DRC, đặt làm mạch, in hộp | Có PCB và hộp thật |
+| Đo lại | Độ trễ, bắt tay TLS ở 80 MHz, dòng điện, rút nguồn 12 V, treo chương trình, chạy liên tục có reset | Có số đo thật thay cho số mô phỏng và datasheet |
+| Ký tin gửi lên | Thêm chữ ký HMAC-SHA256 vào nhật ký, cảnh báo, trạng thái, server kiểm tra trước khi lưu | Nhật ký giả bị loại, I4 đạt |
+| Thu hồi và ghi vết | Thu hồi cửa thì gỡ luôn tài khoản broker, ghi lại thao tác xóa nhật ký | Cửa đã thu hồi không kết nối được, xóa có dấu vết |
+| Kết nối | Đổi sang esp-mqtt để gửi QoS 1, quét cổng và bắt gói trên Wi-Fi thật, chạy broker trên máy luôn bật | Không mất tin, I3 đạt, có dữ liệu sử dụng thật |
+| Nếu còn thời gian | Chứng chỉ riêng cho từng ESP32, Secure Boot V2 (cần chip từ v3.0), flash encryption, thẻ DESFire, đăng nhập hai yếu tố | Giảm các rủi ro còn lại |

@@ -1,0 +1,88 @@
+{
+  "luc": "2026-10-12T09:12:30.603Z",
+  "tong_giay_may": 99.4,
+  "canh": [
+    {
+      "so": 0,
+      "ten": "Gioi thieu man hinh: cua online, trang thai khoa",
+      "giay_may": 0,
+      "dat": true,
+      "ghi_chu": [
+        "ketNoi=online, cua=khoa, so_the=1, fw=nop-2.2"
+      ]
+    },
+    {
+      "so": 1,
+      "ten": "Mo tai cho: the dung (DAT THE 2) -> van tay dung (NGON 1) -> nut Exit",
+      "giay_may": 14.6,
+      "dat": true,
+      "ghi_chu": [
+        "DAT THE 2: web thay \"mo/the \"The hop le\" (stt 53)\" sau 0.17 s",
+        "NGON 1: web thay \"mo/van_tay \"Van tay hop le\" (stt 54)\" sau 0.12 s",
+        "EXIT: web thay \"mo/nut \"Nut Exit ben trong\" (stt 55)\" sau 0.07 s"
+      ]
+    },
+    {
+      "so": 2,
+      "ten": "Sai 5 lan -> khoa tam; trong luc khoa: the dung bi tu choi, Exit van mo; Huy khoa tam tu web",
+      "giay_may": 17.5,
+      "dat": true,
+      "ghi_chu": [
+        "5 lan van tay la (NGON 2) -> khoa_tam/van_tay \"Sai 5 lan lien tiep, khoa 30 giay (muc 1)\" (stt 61)",
+        "the dung luc khoa -> tu_choi/the \"Dang khoa tam\" (stt 62)",
+        "Exit luc khoa -> mo/nut \"Nut Exit ben trong\" (stt 63)",
+        "Huy khoa tam: xong/da_huy_khoa_tam (194 ms) -> het_khoa_tam/tu_xa \"Huy khoa tam tu xa (lenh ky)\" (stt 64); muc_khoa=1"
+      ]
+    },
+    {
+      "so": 3,
+      "ten": "Mo tu web (lenh ky); tab Bao mat hien id, nonce, ky",
+      "giay_may": 0.2,
+      "dat": true,
+      "ghi_chu": [
+        "Mo: xong/da_mo sau 156 ms; lenh vua gui trong /api/lenh: {\"id\":\"1cbe19c4837fa041\",\"cua\":\"cua-chinh\",\"lenh\":\"mo\",\"thamSo\":{},\"nguoiGui\":\"quan_tri@::1\",\"guiLuc\":1791796283294,\"trangThai\":\"xong\",\"lydo\":\"da_mo\",\"nhan\":\"Đã mở cửa\",\"xongLuc\":1791796283445,\"tre\":null}"
+      ]
+    },
+    {
+      "so": 4,
+      "ten": "Tan cong: (c1) v1 tu che, (b) phat lai, (c2) sua chu ky [ke-tan-cong]; (a) noi broker khong mat khau; ngat mang Velxio",
+      "giay_may": 8.8,
+      "dat": true,
+      "ghi_chu": [
+        "[ke-tan-cong] [16:11:22] ke-tan-cong da vao broker (TLS). Nghe khoacua/nhom3-a7f2/cua-chinh/lenh va khoacua/nhom3-a7f2/cua-chinh/trangthai ...",
+        "[ke-tan-cong] [16:11:23] BAT DUOC lenh mo that: {\"id\":\"1cbe19c4837fa041\",\"nonce\":\"d320bb81d5fbbef9\",\"ky\":\"e9ff4c3a…\",\"lenh\":\"mo\"}",
+        "[ke-tan-cong] [16:11:26] (c1) lenh tu che kieu v1 -> mong doi sai_dinh_dang: {\"id\":\"ktc1b52a3e6d8\",\"lenh\":\"mo\"}",
+        "[ke-tan-cong] [16:11:28] (b)  phat lai nguyen ven lenh vua bat -> mong doi nonce_cu: {\"id\":\"1cbe19c4837fa041\",\"nonce\":\"d320bb81d5fbbef9\",\"ky\":\"e9ff4c3a1326ee31209701774dc3534c86935a6189a8c960ba78e82cbfae2e62\",\"lenh\":\"mo\"}",
+        "[ke-tan-cong] [16:11:30] (c2) nonce hien tai + sua 1 ky tu chu ky -> mong doi ky_sai: {\"id\":\"ktc07e3f62f18\",\"nonce\":\"466ad6e825e59142\",\"ky\":\"09ff4c3a1326ee31209701774dc3534c86935a6189a8c960ba78e82cbfae2e62\",\"lenh\":\"mo\"}",
+        "[ke-tan-cong] [16:11:31] xong. Ket qua (phanhoi) xem tren web: tab Bao mat / nhat ky phan hoi. Cua phai VAN KHOA.",
+        "phanhoi tren server: sai_dinh_dang ok=false, nonce_cu ok=false, ky_sai ok=false; cua van khoa: khoa",
+        "(a) an danh qua 8883+TLS: ma thoat 5, \"Connection error: Connection Refused: not authorised.\nError: The connection was refused.\" (0.5 s)",
+        "log broker: 2026-10-12T09:11:31: Client auto-4F64A092-DF2E-EA4D-D94F-18B5D1343754 disconnected, not authorised. (0.1 s)",
+        "ngat mang Velxio: ma 0 (0.2 s)"
+      ]
+    },
+    {
+      "so": 5,
+      "ten": "Rot mang -> web offline; cho man TFT doi MQTT -> WIFI; quet the; noi mang lai -> online, gui bu",
+      "giay_may": 58.3,
+      "dat": true,
+      "ghi_chu": [
+        "web bao offline sau 45.9 s tu luc ngat",
+        "firmware tu biet mat broker (TFT: MQTT -> WIFI) sau 46.0 s tu luc ngat",
+        "quet the luc offline: cua mo tai cho = true",
+        "noi mang lai: ma 0 (0.1 s), mat mang tong 52 s",
+        "online lai sau 6.3 s tu luc noi mang",
+        "su kien quet the luc offline den web: mo/the \"The hop le\" (stt 66); t goc 16:10:56 (dong ho thiet bi), quet luc 16:12:19 (may nay)"
+      ]
+    },
+    {
+      "so": 6,
+      "ten": "Thong ke va phan tich; xuat CSV",
+      "giay_may": 0,
+      "dat": true,
+      "ghi_chu": [
+        "thong ke hom nay cua-chinh: 49 mo, 22 tu choi, 4 khoa tam; 4 nhan xet; CSV 890 dong"
+      ]
+    }
+  ]
+}

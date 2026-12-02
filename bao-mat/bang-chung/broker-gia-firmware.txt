@@ -1,0 +1,95 @@
+BẰNG CHỨNG — BROKER GIẢ VỚI FIRMWARE BẢN NỘP (PT8, kiểu tấn công 1 "Fake Control Server", bao-mat/README.md mục 5)
+Sinh bằng: kiem-thu/thu-broker-gia.mjs + broker/broker-gia.sh. Chạy 23:18:26 12/10/2026 (+07).
+Firmware: nop-2.3 trên Velxio (wokwi/chay-velxio.py ../firmware-ban-nop --dieu-khien 8799), KHÔNG phải sketch thử thu-tls.
+Cách làm: dừng broker thật, chạy broker giả ở ĐÚNG địa chỉ 10.89.0.10 (giả lập kẻ tấn công chiếm địa chỉ bằng ARP/DNS/Wi-Fi
+giả). Broker giả nhận mọi client và ghi log đầy đủ — nếu firmware lỡ tin nó, log sẽ có gói CONNECT kèm tên tài khoản.
+Không có mật khẩu / khóa trong file này (chứng chỉ giả sinh mới mỗi lần, xóa khi gỡ).
+Tóm tắt: ca-la: DAT (3 lan tu choi); sai-ten: DAT (3 lan tu choi); khoi phuc: DAT
+Diễn biến:
+  [23:18:27 +   0.3s] === bien the ca-la: dung broker that, bat broker gia o 10.89.0.10
+  [23:18:29 +   2.5s] chung chi broker gia (ca-la):
+    subject=O = Nhom 3 IT4735, CN = khoacua-broker
+    issuer=O = Nhom 3 IT4735, CN = Khoa cua CA nhom3
+    X509v3 Subject Alternative Name: 
+        IP Address:10.89.0.10, IP Address:127.0.0.1, DNS:localhost, DNS:khoacua-broker
+  broker gia: running 10.89.0.10
+  [23:18:47 +  20.5s]   DAT: 3 lan bat tay that bai, firmware noi duoc: false, broker gia thay CONNECT/tai khoan: false, 2 dong log broker gia tu 10.89.0.20
+  [23:18:47 +  20.5s] === bien the sai-ten: dung broker that, bat broker gia o 10.89.0.10
+  [23:18:49 +  22.6s] chung chi broker gia (sai-ten):
+    subject=O = Nhom 3 IT4735, CN = khoacua-broker-gia
+    issuer=O = Nhom 3 IT4735, CN = Khoa cua CA nhom3
+    X509v3 Subject Alternative Name: 
+        IP Address:10.89.0.66, DNS:khoacua-broker-gia
+  broker gia: running 10.89.0.10
+  [23:20:14 + 107.8s]   DAT: 3 lan bat tay that bai, firmware noi duoc: false, broker gia thay CONNECT/tai khoan: false, 3 dong log broker gia tu 10.89.0.20
+  [23:20:14 + 107.8s] === go broker gia, bat lai broker that
+  [23:20:15 + 108.6s]   broker that: running 10.89.0.10
+  [23:21:37 + 190.9s]   firmware noi lai broker that: true — Da noi TLS; web thay online: true
+----------------------------------------------------------------------------------------------------------------
+Biến thể ca-la: ĐẠT — 3 lần bắt tay hỏng, firmware nối được: false, broker giả thấy CONNECT/tài khoản: false
+Serial firmware (dòng [MQTT]/[WIFI], nguyên văn):
+  [MQTT] Mat ket noi MQTT: 0 tin nhatky/canhbao gui trong 75 s cuoi co the chua toi -> gui lai khi noi lai
+  [MQTT] Dang noi TLS 10.89.0.10:8883 (tai khoan cua-chinh, client id khoacua-cua-chinh-3b5260985f6dfe5d) ...
+  [MQTT] TLS that bai sau 70 ms: mbedtls -0x0001 ERROR - Generic error
+  [MQTT] Thu lai sau 2377 ms
+  [MQTT] Dang noi TLS 10.89.0.10:8883 (tai khoan cua-chinh, client id khoacua-cua-chinh-3b5260985f6dfe5d) ...
+  [MQTT] TLS that bai sau 5788 ms: mbedtls -0x2700 X509 - Certificate verification failed, e.g. CRL, CA or signature check failed
+  [MQTT] Thu lai sau 4689 ms
+  [MQTT] Dang noi TLS 10.89.0.10:8883 (tai khoan cua-chinh, client id khoacua-cua-chinh-3b5260985f6dfe5d) ...
+  [MQTT] TLS that bai sau 5813 ms: mbedtls -0x2700 X509 - Certificate verification failed, e.g.
+Log broker giả (60 dòng cuối, nguyên văn):
+  chown: /mosquitto/config/ca-gia.khoa: Read-only file system
+  chown: /mosquitto/config/san.txt: Read-only file system
+  chown: /mosquitto/config/server.khoa: Read-only file system
+  chown: /mosquitto/config/server.crt: Read-only file system
+  chown: /mosquitto/config/ca-gia.crt: Read-only file system
+  chown: /mosquitto/config/server.csr: Read-only file system
+  chown: /mosquitto/config/ca-gia.srl: Read-only file system
+  chown: /mosquitto/config/mosquitto.conf: Read-only file system
+  chown: /mosquitto/config: Read-only file system
+  chown: /mosquitto/config: Read-only file system
+  1791821908: mosquitto version 2.0.22 starting
+  1791821908: Config loaded from /mosquitto/config/mosquitto.conf.
+  1791821908: Opening ipv4 listen socket on port 8883.
+  1791821908: Opening ipv6 listen socket on port 8883.
+  1791821908: mosquitto version 2.0.22 running
+  1791821910: New connection from 10.89.0.20:42094 on port 8883.
+  1791821916: OpenSSL Error[0]: error:0A000418:SSL routines::tlsv1 alert unknown ca
+  1791821916: Client <unknown> disconnected: Protocol error.
+  1791821922: New connection from 10.89.0.20:41994 on port 8883.
+  1791821928: OpenSSL Error[0]: error:0A000418:SSL routines::tlsv1 alert unknown ca
+  1791821928: Client <unknown> disconnected: Protocol error.
+----------------------------------------------------------------------------------------------------------------
+Biến thể sai-ten: ĐẠT — 3 lần bắt tay hỏng, firmware nối được: false, broker giả thấy CONNECT/tài khoản: false
+Serial firmware (dòng [MQTT]/[WIFI], nguyên văn):
+  [MQTT] Dang noi TLS 10.89.0.10:8883 (tai khoan cua-chinh, client id khoacua-cua-chinh-3b5260985f6dfe5d) ...
+  [MQTT] TLS that bai sau 5326 ms: mbedtls -0x2700 X509 - Certificate verification failed, e.g. CRL, CA or signature check failed
+  [MQTT] Thu lai sau 18129 ms
+  [MQTT] Dang noi TLS 10.89.0.10:8883 (tai khoan cua-chinh, client id khoacua-cua-chinh-3b5260985f6dfe5d) ...
+  [MQTT] TLS that bai sau 5597 ms: mbedtls -0x2700 X509 - Certificate verification failed, e.g. CRL, CA or signature check failed
+  [MQTT] Thu lai sau 35314 ms
+  [MQTT] Dang noi TLS 10.89.0.10:8883 (tai khoan cua-chinh, client id khoacua-cua-chinh-3b5260985f6dfe5d) ...
+  [MQTT] TLS that bai sau 9615 ms: mbedtls -0x2700 X509 - Certificate verification failed, e.g.
+Log broker giả (60 dòng cuối, nguyên văn):
+  chown: /mosquitto/config/ca.srl: Read-only file system
+  chown: /mosquitto/config/san.txt: Read-only file system
+  chown: /mosquitto/config/server.khoa: Read-only file system
+  chown: /mosquitto/config/server.crt: Read-only file system
+  chown: /mosquitto/config/server.csr: Read-only file system
+  chown: /mosquitto/config/mosquitto.conf: Read-only file system
+  chown: /mosquitto/config: Read-only file system
+  chown: /mosquitto/config: Read-only file system
+  1791821929: mosquitto version 2.0.22 starting
+  1791821929: Config loaded from /mosquitto/config/mosquitto.conf.
+  1791821929: Opening ipv4 listen socket on port 8883.
+  1791821929: Opening ipv6 listen socket on port 8883.
+  1791821929: mosquitto version 2.0.22 running
+  1791821936: New connection from 10.89.0.20:43518 on port 8883.
+  1791821942: OpenSSL Error[0]: error:0A000412:SSL routines::ssl/tls alert bad certificate
+  1791821942: Client <unknown> disconnected: Protocol error.
+  1791821961: New connection from 10.89.0.20:45080 on port 8883.
+  1791821967: OpenSSL Error[0]: error:0A000412:SSL routines::ssl/tls alert bad certificate
+  1791821967: Client <unknown> disconnected: Protocol error.
+  1791822004: New connection from 10.89.0.20:46460 on port 8883.
+  1791822014: OpenSSL Error[0]: error:0A000412:SSL routines::ssl/tls alert bad certificate
+  1791822014: Client <unknown> disconnected: Protocol error.

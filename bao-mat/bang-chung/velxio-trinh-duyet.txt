@@ -1,0 +1,240 @@
+BẰNG CHỨNG — FIRMWARE BẢN NỘP TRÊN VELXIO TRONG TRÌNH DUYỆT (đường demo chính thức), sửa 3 lỗi buổi tập 3
+==========================================================================================================
+Ngày chạy: 13/10/2026 (đêm 12 → 13). Velxio tự host (container `velxio`, 127.0.0.1:3080, frontend bản 2026-09),
+broker riêng `khoacua-broker` (TLS 8883), firmware `firmware-ban-nop/sketch.ino` nop-2.3 (không đổi), cửa cua-chinh.
+Trình duyệt: trình duyệt tích hợp của Claude (Chromium), tab riêng, khung 1440×900 cho Velxio, 1024×768 cho app.
+Ảnh bố cục Demo 1024×768: Chromium headless của Playwright (không mở cửa sổ), xem mục 6.
+Không in mật khẩu MQTT / K_cua / mật khẩu web: zip có `cau-hinh.h` chép vào sketch nên chỉ tạo ra thư mục tạm
+ngoài kho mã (scratchpad của phiên, đã xóa sau khi chạy); Serial chỉ in "dấu K_cua" 04f01e1d.
+
+Cách nạp zip vào Velxio KHÔNG qua hộp chọn tệp (để công cụ tự động làm được):
+  1) cd khoa-cua/wokwi && python sang-velxio.py ../firmware-ban-nop --ra <thư mục tạm>
+  2) phục vụ thư mục tạm bằng một http.server nhỏ trên 127.0.0.1:8765, chỉ trả *.zip, CORS chỉ cho
+     http://localhost:3080 (script trong scratchpad, không commit)
+  3) trong tab http://localhost:3080/editor/: bấm Cancel ở hộp "Start a new project", rồi trong console:
+       r = await fetch('http://127.0.0.1:8765/firmware-ban-nop.velxio.zip'); f = new File([await r.blob()], ...)
+       dt = new DataTransfer(); dt.items.add(f); inp = document.querySelectorAll('input[type=file]')[0]
+       (accept ".vlx,.zip,..."); inp.files = dt.files; inp.dispatchEvent(new Event('change', {bubbles: true}))
+     → hộp "Required libraries" → Skip → Run.
+Bấm nút: phát sự kiện `button-press`, chờ 250 ms, `button-release` lên phần tử <wokwi-pushbutton> (đúng đường
+của chuột: phần tử tự phát hai sự kiện này khi nhấn / nhả), cộng 3 cú nhấp chuột thật (NGON 1 ×2, EXIT).
+Theo dõi: bọc console.* (đếm "[circuit-sim] ... solve failed", "Pin N not found"), bọc Worker.prototype.postMessage
+(đếm lệnh gửi ngspice: loadNetlist / op / alter), bọc WebSocket (gom Serial UART0 đủ cả phiên).
+
+------------------------------------------------------------------------------------------------------------
+1. LỖI 1 — NGON 1 / NGON 2 KHÔNG ĂN: NGUYÊN NHÂN VÀ CÁCH SỬA (wokwi/sang-velxio.py)
+------------------------------------------------------------------------------------------------------------
+Zip cũ (12/10) ghép: DAT THE 1 33→14, DAT THE 2 13→12, NGON 1 34→0, NGON 2 35→22 (nút → gương).
+  (a) Board ESP32 của Velxio (velxio-esp32, kind "esp32" = DevKit V1 30 chân) có các chân: EN VN VP 34 35 32 33 25 26
+      27 14 12 13 GND VIN | 3V3 GND2 15 2 4 RX2/16 TX2/17 5 18 19 21 RX0 TX0 22 23 — KHÔNG có 0 (đọc từ bảng chân
+      trong bundle frontend). Dây vt1:NGON1 → esp32:0 làm console báo
+      "[pinPositionCalculator] Pin 0 not found on component esp32" và chân NGON1 của chip không nhận sườn nào.
+  (b) Giao diện chỉ đặt mức nghỉ cho chân khi backend phát `gpio_pull` (hàm onPinPull: setPinPull + setPinState
+      mức 1 nếu kéo lên), và mạch SPICE chỉ có điện trở kéo cho chân đó ("R_pull_esp32_<n> ... 45000"). Backend
+      (esp32_worker.py `_refresh_pin_pulls`) đọc bit FUN_WPU (bit 8) của IO_MUX mỗi 100 ms. 34/35 với INPUT trần
+      không có bit này → chân nằm ở 0 = nút như đang giữ → nhấn không ra sườn. chay-velxio.py tự đặt mức nghỉ 1 cho
+      mọi chân nút nên hai lần tập bằng máy không lộ.
+  (c) Ràng buộc chân: board chỉ còn 5 chân vừa xuất được vừa có kéo lên mà bản nộp chưa dùng (12 13 14 22 33; bản
+      nộp đã dùng 2 4 5 15 16 17 18 19 21 23 25 26 27 32), Bài 6 còn 6, trong khi 2 chip cần 4 nút + 4 gương = 8.
+      Vì vậy không thể vừa tránh 34–39 cho nút vừa giữ 4 nút trên chân có INPUT_PULLUP.
+Sửa: gương chỉ lấy chân xuất được CÓ trên board (bỏ 0); nút ưu tiên 33 13 21 22 (INPUT_PULLUP); hết thì 34 35 36 39,
+và tác vụ chép nút (chỉ có trong bản Velxio) bật bit FUN_PU trong IO_MUX của chân đó
+(`REG_SET_BIT(GPIO_PIN_MUX_REG[n], FUN_PU)`, cần `#include "soc/gpio_periph.h"`; PIN_PULLUP_EN không có trong
+arduino-esp32 3.3.10). Trên chip thật 34–39 không có điện trở kéo nên bit này vô hại. Script còn tự báo lỗi nếu diagram
+có dây vào chân board không có. firmware-ban-nop/sketch.ino và diagram.json KHÔNG phải sửa.
+Ghép mới — bản nộp: DAT THE 1 33→14, DAT THE 2 34→12, NGON 1 35→22, NGON 2 36→13; Bài 6: 33→14, 13→12, 34→21,
+35→22 (Bài 6 cũ cũng dính: gương 0 và nút 34 trần). Bài 1–5: cặp chân không đổi.
+Kết quả trong trình duyệt (cả 3 lần Run ở mục 4 + lần chụp ảnh):
+  console: [custom-chip:rfid1] ... pinMap={"SDA":5,"SCK":18,"MOSI":23,"MISO":19,"RST":27,"THE1":14,"THE2":12}
+           [custom-chip:vt1]   ... pinMap={"TX":16,"RX":17,"NGON1":22,"NGON2":13}
+  "Pin 0 not found": 0 lần. Mạch SPICE có R_pull_esp32_34 / 35 / 36 (45 kΩ lên vcc_rail) như chân 32, 33.
+  Không còn sự kiện "tu_choi van_tay ma 0" lúc khởi động (dòng nhatky đầu tiên của mỗi lần Run là khoi_dong).
+  (Kiểm độc lập sau đó thấy vẫn còn sườn "ngón ma" NGON 1 lúc khởi động ở 1/5 lần Run, chưa thành sự kiện — đã sửa,
+  xem mục 8.)
+  NGON 1 bằng chuột thật (lần đầu): chip log "[as608] dat ngon 1 len cam bien" → Serial
+    "Van tay ID 1 (do tin cay 150)" / "[MO]   Van tay hop le" / nhatky {"su_kien":"mo","cach":"van_tay","ma":"1"}.
+
+------------------------------------------------------------------------------------------------------------
+2. LỖI 2 — SPICE SẬP: KHOANH VÙNG
+------------------------------------------------------------------------------------------------------------
+Dấu hiệu (giống buổi tập 3): "[circuit-sim] solve failed: Maximum call stack size exceeded" (×2), rồi
+"solve failed: memory access out of bounds", rồi "mcu-edge solve failed: memory access out of bounds" lặp ~20 lần/s;
+nhãn canvas "SPICE 0 nets"; mọi nút chết (mức chân nút do SPICE giải ra). Stop → Run trong CÙNG trang không cứu được
+(worker ngspice đã hỏng: loadNetlist mới cũng lỗi, nhãn vẫn 0 nets); chỉ tải lại trang mới hết.
+Sau khi sửa lỗi 1 (chân 0 đã bỏ), SPICE VẪN sập → chân 0 không phải nguyên nhân. Hai lần chạy thăm dò (zip đã sửa
+chân, chưa có bước dọn):
+  lần A: không bấm gì 75 s; nhấp chuột NGON 1 ở giây 81 → ngay lúc đó sập (badge 0 nets).
+  lần B (tải lại trang): 0–102 s không bấm: 1929 lệnh `op`, KHÔNG sập; nhấp chuột EXIT ở giây 117 → sập ngay.
+Đếm lệnh gửi worker ngspice (bọc postMessage): lúc khởi động ~23–33 lần loadNetlist (dựng mạch) rồi chỉ còn
+"alter V_esp32_5 dc 3.3" + "op" + 46 lần readVec, 8–20 lần/s — TOÀN BỘ từ chân 5 (SS của RC522: firmware hỏi thẻ
+liên tục, mỗi lần hỏi là vài sườn SS; frontend gộp sườn theo nhịp 33 ms nên trần ~20 op/s).
+Mạch SPICE (28 nets) mà frontend gửi — không có linh kiện lạ, chân MCU là nguồn áp, chip tự viết không có mô hình:
+  V_AUX_RAIL_5, V_VCC_RAIL 3.3; R_btn1_sw / R_nut*_sw 1G (nút nhả); relay: R_relay1_coil 70 + L 20m + S_relay1_no/nc
+  (RELAY_SW Vt=1.98) + B_relay1_ncctrl + D_relay1_fly; R_r1/R_r2 220 + V_led*_sense + D_led* (LED_RED);
+  V_esp32_2 4 5 12 13 14 15 17 18 21 22 23 26 27 (nguồn áp theo mức chân); R_pull_esp32_32 33 34 35 36 45000;
+  R_autopull_n1 n11 n25 100Meg; .op
+Cơ chế: worker (ngspice-interactive-worker, ngspice WASM) giữ lại kết quả của mọi lệnh `op`; chỉ khi giao diện dựng
+lại mạch (loadNetlist → resetNgspice → ngSpice_Reset) mới dọn. Dựng lại xảy ra khi topo đổi (bấm / nhả nút) hoặc
+khi có `gpio_pull`. Dồn ~1500–2300 `op` mà không dựng lại (≈ 75–120 s không bấm nút) thì lần dựng lại kế tiếp tràn
+ngăn xếp WASM ("Maximum call stack size exceeded") và ngspice hỏng hẳn. Khớp với "sập 2/3 lần Run" của buổi tập 3:
+sập hay không tùy lần bấm nút đầu tiên đến sau bao lâu. Không cần bỏ bớt LED / relay / còi: linh kiện không gây sập,
+thứ gây sập là số lệnh `op` dồn lại giữa hai lần dựng lại mạch (chân 5 tạo ra chúng; bỏ RC522 thì mất demo thẻ).
+Sửa (wokwi/sang-velxio.py, chỉ trong bản Velxio): tác vụ chép nút cứ 1000 vòng 10 ms bật bit FUN_PU của chân 37
+(không có trên board nào, không nối gì), 300 ms sau tắt → backend phát 2 `gpio_pull` → giao diện dựng lại mạch.
+Đo: loadNetlist ở giây 14,0 14,4 25,2 25,5 36,1 36,4 46,4 46,8 … (2 lần mỗi ~10,8 s — đồng hồ ESP32 ảo chậm ~5 %),
+≤ ~220 lệnh `op` giữa hai lần dựng lại.
+Không sửa được ở Velxio (theo ý người dùng: lách trong script của mình, không báo upstream).
+
+------------------------------------------------------------------------------------------------------------
+3. ĐỔI Ở BÀI 1–6 (so sketch.ino / diagram.json trong zip trước và sau, cùng nguồn)
+------------------------------------------------------------------------------------------------------------
+  bai-1-nut-relay   giống hệt (không có chip, không có tác vụ chép nút)
+  bai-2..bai-5      diagram.json giống hệt; sketch.ino chỉ thêm dòng #include "soc/gpio_periph.h" và bước dọn SPICE
+                    trong tác vụ chép nút (cặp chân 33→14, 13→12, 21→4, 22→2 không đổi). Bài 2/4/5 có RC522 trên
+                    chân 5 nên dính đúng lỗi SPICE ở mục 2; Bài 3 thêm bước dọn cho cùng một khuôn mã (vô hại).
+  bai-6-tft         diagram.json + sketch.ino đổi: cùng lỗi chân 0 + nút 34 trần như bản nộp (mục 1)
+  firmware-ban-nop  diagram.json + sketch.ino (bản trong zip) đổi như mục 1 + 2
+Biên dịch qua API Velxio (chay-velxio.py --chi-bien-dich): bai-2 318 KB, bai-3 312 KB, bai-4 334 KB, bai-5 933 KB,
+bai-6 950 KB, bản nộp 1055 KB — 0 lỗi.
+
+------------------------------------------------------------------------------------------------------------
+4. KIỂM THẬT: 3 LẦN RUN × ≥ 10 PHÚT TRONG TRÌNH DUYỆT, BẤM ĐỊNH KỲ
+------------------------------------------------------------------------------------------------------------
+Lần 1: trang mới (tải lại), Import, Run. Lần 2, 3: Stop → Run trong cùng trang (như khi demo Run lại), worker
+ngspice dùng chung cả 3 lần (~33 phút).
+Kịch bản mỗi lần (giây tính từ lúc bấm Run): chờ "[MQTT] Da noi TLS", rồi DAT THE 1 (master) → DAT THE 2 (thêm) →
+DAT THE 2 (mở) → NGON 1 → EXIT → NGON 2 ×5 (cách 3 s) → DAT THE 2 trong lúc khóa tạm → chờ 33 s hết khóa →
+mỗi ~37 s một nút theo vòng NGON 1 / DAT THE 2 / EXIT / NGON 2, có MỘT quãng nghỉ 150 s không bấm gì (≈ giây
+217–368; trước khi sửa, nghỉ 75 s là đủ sập) → tới ≥ 610 s.
+
+  Lần | thời gian | MQTT nối sau | nghỉ không bấm | SPICE sập | "Pin 0 not found" | dựng lại mạch | lệnh op | nhãn cuối
+  ----+-----------+--------------+----------------+-----------+-------------------+---------------+---------+---------------
+   1  |   630 s   |    14,7 s    |  218 → 369 s   |     0     |         0         |      261      |   5991  | SPICE 28 nets
+   2  |   621 s   |    13,7 s    |  217 → 367 s   |     0     |         0         |      266      |   8895  | SPICE 28 nets
+   3  |   612 s   |    13,7 s    |  208 → 358 s   |     0     |         0         |      285      |  10622  | SPICE 28 nets
+  → 3/3 lần Run, tổng 31 phút, 0 lần SPICE sập (trước khi sửa: 2/2 lần thăm dò sập ở cú bấm đầu tiên sau 81 s /
+    117 s; buổi tập 3: 2/3 lần Run).
+Sự kiện đếm trên Serial (gom đủ qua WebSocket), GIỐNG NHAU ở cả 3 lần, đúng bằng số cú bấm:
+  [QUAN TRI] vào chế độ quản trị 1 · Da THEM the DE:AD:BE:EF 1 · [MO] The hop le 4 · [MO] Van tay hop le 4 ·
+  [MO] Nut Exit ben trong 3 · [TU CHOI] Van tay khong co trong kho 7 (sai 1/5 … 5/5 rồi 2 lần sai 1/5) ·
+  [KHOA TAM] Sai 5 lan lien tiep, khoa 30 giay (muc 1) 1 · [KHOA TAM] Dang khoa tam (thẻ đúng bị từ chối) 1 ·
+  [KHOA TAM] Het khoa tam 1 · khởi động (rst:0x) 1 — không reset oan, không sự kiện lạ lúc khởi động.
+  Nhatky trên MQTT khớp: quan_tri, them_the, mo/the, mo/van_tay/1, mo/nut, tu_choi/van_tay/0 sai=1..5,
+  khoa_tam/van_tay/0 sai=5, tu_choi/the "Dang khoa tam". (Vài dòng `[MQTT] -> nhatky` bị dòng nhiễu
+  `W (..) periph_ctrl` chen giữa nên bộ lọc tự động không bắt được — bẫy 10 của HANDOFF — nhưng dòng Serial
+  "[TU CHOI] ... (sai k/5)" và trangthai sai=3, sai=4 đều có.)
+Kiểm thêm:
+  - Bài 2 trên trình duyệt (RC522 trên chân 5, không WiFi nên hỏi thẻ nhanh hơn: ~56 op/s). Zip CŨ: không bấm 110 s
+    (1577 op) rồi bấm DAT THE 1 → "solve failed: Maximum call stack size exceeded" ×2, nhãn "SPICE 0 nets".
+    Zip MỚI: không bấm 110 s (6226 op, dựng lại mạch đều) rồi bấm DAT THE 2 → chip "[rc522] dat the 2: DE:AD:BE:EF",
+    0 lần sập, nhãn "SPICE 18 nets". → Bài 2/4/5 dính cùng lỗi, đổi sketch trong zip của chúng là có lý do.
+  - chay-velxio.py với zip mới (không trình duyệt, kịch bản bấm theo GPIO): GPIO 35 → "[MO] Van tay hop le",
+    36 → "[TU CHOI] Van tay khong co trong kho (sai 1/5)", 34 → "[TU CHOI] The khong co trong danh sach",
+    32 → "[MO] Nut Exit ben trong". Runner nhận nút [32, 33, 34, 35, 36]; gpio_pull của chân 37 không làm hỏng gì.
+  - Hai lần chạy nữa trong iframe của app (mục 6): 0 lần sập, không "Pin N not found".
+
+------------------------------------------------------------------------------------------------------------
+5. BỐ CỤC DEMO CHIA ĐÔI Ở 1024×768 (dashboard/src/trang/MoPhong.tsx, DieuKhien.tsx, NhatKy.tsx, TheCua.tsx,
+   src/lib/cua-demo.ts)
+------------------------------------------------------------------------------------------------------------
+Trước: cột phải xếp mọi ô cửa (cua-gia offline vẫn chiếm chỗ) rồi mới tới nhật ký → nhật ký nằm khuất dưới hai ô cửa,
+phải cuộn; bộ lọc nhật ký "Mọi cửa" trộn cua-gia.
+Sau: cột phải = hàng chọn cửa [cua-chinh] [cua-gia] [Mọi cửa] (mặc định cửa chính = cửa đầu trong cấu hình) → ô Cửa
+chính (bản gọn, bỏ dòng Firmware / cập nhật) → nhật ký chiếm phần còn lại của cột, tự cuộn bên trong, lọc theo cửa
+đang chọn (ô tìm mã bỏ ở bản gọn). "Mọi cửa": cửa khác chỉ hiện khi online, có dòng "đang ẩn cua-gia (không online)".
+Khung Velxio hẹp hơn 769 px (Velxio dùng max-width 768px) thì thanh trên hiện "Velxio hẹp: ▶ Run ở thẻ Code, bấm nút ở
+thẻ Circuit". Nút "Tải lại Velxio" nhắc phải Import lại zip (tải lại là mất mạch).
+Kiểm trong trình duyệt tích hợp, 1024×768, server preview 5320 (bản build mới), đăng nhập quản trị:
+  - Demo: ô Velxio rộng ~570 px (hai thẻ Code / Circuit, có dòng nhắc); cột phải: hàng chọn cửa, ô Cửa chính
+    (Online, Đang khóa / Đang mở, nonce, heartbeat, Mở cửa / Làm mới) và ngay bên dưới nhật ký "cua-chinh" thấy 3 dòng
+    mới nhất (Mở cửa · Nút Exit / Thẻ DE:AD:BE:EF / Vân tay 1 của firmware đang chạy) mà không cuộn trang.
+  - "Mọi cửa": ô cua-gia ẩn, ghi "đang ẩn cua-gia (không online)", dòng nhật ký ghi tên cửa.
+  - Đầy đủ ↔ Demo chia đôi: iframe không tải lại (Velxio vẫn ở trạng thái cũ, không hiện lại hộp Start a new project).
+  - Tab Điều khiển giữ nguyên (hai ô cửa đầy đủ, nhật ký có ô chọn cửa và ô tìm).
+npm test 162/162 (thêm 1 test chonCuaDemo), npm run typecheck sạch, npm run build sạch.
+
+------------------------------------------------------------------------------------------------------------
+6. ẢNH bao-cao/anh/04-mo-phong-demo-1024.png — đường demo thật: Velxio TRONG IFRAME của app
+------------------------------------------------------------------------------------------------------------
+Trình duyệt tích hợp không với vào được iframe khác origin (app :5320, Velxio :3080) nên không nạp zip vào iframe
+được nếu không qua hộp chọn tệp. Ảnh chụp bằng Chromium headless của Playwright (playwright-core của bao-cao/word/,
+không mở cửa sổ), 1024×768, cookie phiên lấy qua POST /api/dang-nhap (kiem-thu/api.mjs, không in mật khẩu), zip nạp
+vào iframe bằng setInputFiles. Script trong scratchpad (dựa trên kiem-thu/chup-nhat-ky.mjs), nhật ký chạy:
+  [   2.6] da nap zip, so nut tren mach: 5
+  [   2.6] o Velxio rong 573 px; nhac tren trang: true
+  [   2.7] bam Run (the Code)
+  [  17.3] MQTT: [MQTT] Da noi TLSv1.2 TLS-ECDHE-ECDSA-WITH-AES-128-GCM-SHA256: bat tay TLS 5165 ms, CONNECT 32 ms
+  [  22.8] DAT THE 1: quan_tri/the/A1:B2:C3:D4 sai=0
+  [  28.1] DAT THE 2 (them): them_the/the/DE:AD:BE:EF sai=0
+  [  32.3] NGON 2: tu_choi/van_tay/0 sai=1
+  [  36.6] DAT THE 2: mo/the/DE:AD:BE:EF sai=0
+  [  41.9] NGON 1: mo/van_tay/1 sai=0
+  [  43.6] EXIT: mo/nut sai=0
+  [  43.6] kiem lo: OK; o code Velxio dang hien: false      (chữ trên trang không chứa mật khẩu web / MQTT / K_goc;
+                                                            ô code Velxio — có cau-hinh.h — không hiện trong ảnh)
+  [  43.7] nhan SPICE: DCSPICE 28 nets | 0 ms; canh bao circuit-sim / pin: 0
+Lần chạy trước đó của cùng script (nút đầu tiên bấm sau ~80 s không bấm gì vì bước thu nhỏ mạch chờ hết hạn):
+cũng 6/6 nút ra đúng sự kiện, 0 lần sập.
+Ảnh: thanh trên có dòng nhắc vàng "Velxio hẹp: ▶ Run ở thẻ Code, bấm nút ở thẻ Circuit"; iframe ở thẻ Circuit (mạch
+thu nhỏ: còi, EXIT, ESP32, relay, đèn MỞ sáng, RC522, AS608; 4 nút chip nằm dưới khung Serial), Serial in nhatky /
+trangthai; cột phải: hàng Cửa (cua-chinh được chọn), ô Cửa chính "Đang mở" (nonce, heartbeat 1 s), ngay dưới là
+Nhật ký ra vào cua-chinh với 3 dòng mới nhất Mở cửa · Nút Exit / Vân tay 1 / Thẻ DE:AD:BE:EF.
+
+------------------------------------------------------------------------------------------------------------
+7. CHƯA LÀM / HẠN CHẾ
+------------------------------------------------------------------------------------------------------------
+  - Bước dọn SPICE dựa vào cách Velxio bản 2026-09 làm việc (gpio_pull → dựng lại mạch; ngspice chỉ dọn khi dựng lại).
+    Cập nhật Velxio thì chạy lại phép thử: Run, không bấm gì ≥ 2 phút, rồi bấm một nút; nhãn phải còn "SPICE N nets".
+  - Ngưỡng sập đo được ~1500–2300 lệnh op giữa hai lần dựng lại; dọn mỗi 10 s cho tối đa ~220 op (bản nộp) /
+    ~560 op (Bài 2, hỏi thẻ nhanh). Chưa thử chạy liền hàng giờ trên trình duyệt.
+  - Velxio vẫn đổi sang hai thẻ Code / Circuit khi khung < 769 px (không sửa được từ app): ở 1024×768 phải bấm Run ở
+    thẻ Code rồi sang thẻ Circuit; app chỉ nhắc.
+  - Các lần chạy này ghi sự kiện thử vào máy ghi của server (dashboard/du-lieu/nhat-ky.sqlite), như các đợt kiểm thử
+    trước. Bản build có cau-hinh.h vẫn nằm trong volume velxio-build / velxio-ccache (bẫy 13) — xóa sau buổi demo.
+
+------------------------------------------------------------------------------------------------------------
+8. SAU KIỂM ĐỘC LẬP (13/10): "NGÓN MA" NGON 1 LÚC KHỞI ĐỘNG — NGUYÊN NHÂN, CÁCH SỬA, KIỂM LẠI
+------------------------------------------------------------------------------------------------------------
+Người kiểm độc lập thấy 1/5 lần Run (trang mới, Run đầu tiên): chip in "[as608] dat ngon 1 len cam bien" 2,8 s sau
+Run và "nhac ngon 1 ra" 1,5 s sau đó, không ai bấm; chưa thành sự kiện (firmware còn trong setup()).
+Theo dõi lúc Run (bọc WebSocket trong trang Velxio: gpio_change của chân gương, gpio_pull, esp32_gpio_in, chip_log),
+zip của mục 1–7, trang mới, giây tính từ lúc bấm Run:
+  3,634  pinMode(OUTPUT) → gpio_change 14 / 12 / 22 / 13 = 0
+  3,638  gpio_change 22 = 1   (vòng chép đầu tiên đọc chân nút 35 = 1 dù CHƯA có gpio_pull; 33 / 34 / 36 đọc 0)
+  3,734  gpio_pull 32..37 → giao diện gửi esp32_gpio_in 33..36 = 1
+  3,792  gpio_change 14 / 12 / 13 = 1
+→ QEMU của Velxio cho chân 35 đọc 1 sẵn. Chỉ cần chân 35 lỡ đọc 0 một lần trước khi mức nghỉ ổn định là gương 22 có
+  sườn xuống, và chip AS608 (vx_pin_watch FALLING) tưởng đặt ngón 1 trong 1,5 s. Vì thế chỉ NGON 1 bị, và chỉ thỉnh
+  thoảng. (Đề xuất của người kiểm, "chỉ bắt đầu chép sau lần đầu đọc được 1", không đủ: chân 35 đọc 1 ngay từ đầu,
+  chính lần đọc 0 SAU đó gây sườn.)
+Tái hiện chắc chắn (zip của mục 1–7, trang mới): 300 ms sau gpio_pull của chân 35, gửi thêm esp32_gpio_in 35 = 0 trong
+100 ms rồi 35 = 1 (giả một lần đọc 0 lạc) → gpio_change 22 = 0 → "[as608] dat ngon 1 len cam bien", 1,56 s sau
+"[as608] nhac ngon 1 ra" — đúng dấu hiệu người kiểm thấy.
+Sửa (wokwi/sang-velxio.py, CHO_NGHI_NUT = 200 vòng 10 ms = 2 s, chỉ trong bản Velxio):
+  pinMode(g, OUTPUT); digitalWrite(g, HIGH);   ← gương ở mức nhả ngay khi xuất ra
+  trong tác vụ chepNut, mỗi nút một bộ đếm số lần đọc 1 liên tục; chưa đủ 200 thì gương giữ 1 (đọc 0 thì đếm lại),
+  đủ 200 thì chép thẳng như cũ. Không ai bấm trong 2 s đầu: firmware in "San sang" 5–7 s sau Run.
+Kiểm lại (zip mới, trình duyệt tích hợp, tab riêng 1440×900, firmware nop-2.3 không đổi, zip ra thư mục tạm):
+  - Cùng phép tái hiện (35 = 0 trong 100 ms, 360 ms sau gpio_pull): gương 22 chỉ có 0 → 1 lúc pinMode, chip không in gì.
+  - Tái hiện sớm hơn (Stop → Run, 35 = 0 trong 50 ms ngay khi gương 22 lên 1, trước cả gpio_pull): không sườn.
+  - 5 lần Run tự nhiên (3 trang mới, 2 Stop → Run trong cùng trang): mỗi gương chỉ 0 → 1 lúc pinMode; chip chỉ in
+    "san sang"; nhatky đầu tiên là khoi_dong; "[MQTT] Da noi TLS" sau 13,4–17,8 s kể từ lúc bấm Run (lần Run đầu sau khi
+    sketch đổi phải biên dịch lại, thêm ~8 s); nhãn "SPICE 28 nets".
+  - Bấm đủ nút (button-press / button-release lên <wokwi-pushbutton>, giữ 120 ms): DAT THE 1 → [QUAN TRI],
+    DAT THE 2 → Da THEM the DE:AD:BE:EF, DAT THE 2 → [MO] The hop le, NGON 1 → [MO] Van tay hop le, EXIT → [MO] Nut Exit,
+    NGON 2 ×5 → sai 1/5 … 5/5 rồi [KHOA TAM] ... muc 1, DAT THE 2 → Dang khoa tam. 11 cú bấm = 11 sự kiện.
+  - Chuột thật: cú nhấp của công cụ tự động chỉ giữ 3 ms (esp32_gpio_in 35 = 0 rồi = 1 sau 3 ms) → mất, như người kiểm
+    thấy (tác vụ đọc nút mỗi 10 ms); nhấn-giữ bằng chuột thật ~1 s lên NGON 1 → [MO] Van tay hop le.
+  - Giữ 50 ms (NGON 1, DAT THE 2, EXIT), 30 ms (NGON 2), 20 ms (NGON 1): đều ăn ở lần này; dưới ~20 ms không bảo đảm
+    → kịch bản demo dặn bấm chuột, nhấn rõ ≈ 0,1 s.
+  - SPICE: một lần Run nghỉ không bấm 155 s rồi bấm 7 nút → đủ 7 sự kiện; tối đa 197 lệnh op giữa hai lần dựng lại
+    mạch; 0 dòng "solve failed" / "Maximum call stack" / "out of bounds" cả phiên.
+  - Bài 6 trên trình duyệt (lần đầu Bài 6 chạy trên trình duyệt): 4 nút chip ra đúng (quản trị, thêm thẻ, mở vân tay,
+    từ chối ngón lạ sai 1/5), không ngón ma, nhãn "SPICE 27 nets".
+  - chay-velxio.py với kịch bản nút GPIO 35 / 36 / 34 / 32: đúng 4 sự kiện (runner tự đặt mức nghỉ nên không lệ thuộc
+    bản sửa này).
+  - Bài 1 zip giống hệt; Bài 2–6 và bản nộp chỉ khác 5 dòng trong đoạn chép nút. Biên dịch qua API Velxio: bai-2 318 KB,
+    bai-3 312, bai-4 334, bai-5 934, bai-6 950, bản nộp 1055 — 0 lỗi.
+Cũng sửa ở vòng này: bao-cao/kich-ban-demo.md viết lại theo zip mới; câu xác nhận "Tải lại Velxio" của app ghi đúng
+thứ tự Cancel → File → Import → Skip → Run; lệnh runner trong bao-cao/anh/README.md có --giay 1000; xóa zip có bí mật
+còn sót trong scratchpad của phiên trước (zip-cu).

@@ -1,0 +1,113 @@
+# CHƯƠNG 6: ỨNG DỤNG WEB VÀ MÁY CHỦ
+
+## 6.1. Kiến trúc server
+
+Server có hai cách chạy dùng chung đúng một lõi `may-chu.ts`: chạy **ngay trong server của Vite** dưới dạng plugin (`vite.config.ts`) cho phát triển và bản demo 1 máy trên laptop (`vite preview`, cổng 5320); hoặc chạy **server HTTP độc lập** (`may-chu/chay-doc-lap.ts`, `npm run server`) phục vụ `dist/` và `/api/*` trên `127.0.0.1:5320` đứng sau Nginx HTTPS trên VPS riêng (không nạp Vite / Rollup vào RAM, tổng dịch vụ chỉ ~78 MiB). Các phần ghép với nhau như chú thích đầu tệp `dashboard/may-chu/may-chu.ts`:
+
+```
+trình duyệt ─HTTP/HTTPS/SSE─► (Nginx VPS) ► gacApi (Host/Origin/X-Khoa-Cua/JSON) ► phiên + 2FA ► /api/*
+broker ◄── MỘT client MQTT (cong-mqtt, kiểm HMAC v2.4) ──► máy ghi SQLite (may-ghi, so-ghi)
+                                                        ├─► bộ ký lệnh v2 (gui-lenh: nonce, kết luận, cảnh báo)
+                                                        └─► SSE /api/su-kien (su-kien)
+thiết bị giả (tiến trình con, thiet-bi-gia/) ─MQTT, tài khoản cua-gia─► broker
+```
+
+Server giữ **một** kết nối MQTT tới broker bằng tài khoản `may-chu`, qua TLS tới `127.0.0.1:8883`. Mọi tin nhận về được kiểm theo schema Zod của hợp đồng (`src/lib/hop-dong.ts`) **và kiểm chữ ký HMAC-SHA256 (`K_cua`, v2.4)** trước khi tới máy ghi, bộ ký lệnh (cập nhật sổ nonce, kết luận lệnh đang chờ) và dòng SSE; tin thiếu hoặc sai chữ ký bị loại và ghi vào `bao_mat`; tin lệch định dạng vào khung "Gói sai" để thấy ngay khi firmware và server lệch nhau. Trình duyệt không nối broker và không giữ bí mật nào: K_goc, mật khẩu MQTT và CA chỉ nằm ở server; bản build không còn thư viện mqtt.js trong bundle trình duyệt. Mã server chia theo trách nhiệm: đăng nhập + 2FA TOTP, lớp gác, client MQTT, máy ghi, ký / kiểm hai chiều, luật gửi lệnh, SSE, thống kê, thiết bị giả, Velxio, tài liệu.
+
+## 6.2. Đăng nhập, 2FA TOTP, phân quyền và lớp gác API
+
+**Tài khoản web và 2FA TOTP.** Không có mật khẩu mặc định: lần chạy đầu giao diện hiện màn "Tạo mật khẩu quản trị" (tối thiểu 10 ký tự, từ chối chuỗi chỉ gồm khoảng trắng), băm bằng scrypt (N = 2^15, r = 8, p = 1, muối 16 byte), lưu với quyền tệp `0600`. Hai vai trò **quản trị** và **chỉ xem**; tài khoản xem chỉ gọi được các đường GET, mọi POST bị 403 (HT22). Quản trị có thể bật **xác thực hai bước TOTP** chuẩn RFC 6238 (`may-chu/totp.ts`, đóng rủi ro 13): khóa Base32 lưu tại `tai-khoan-web.json`, mã QR `otpauth://` sinh hoàn toàn nội bộ (không gửi khóa qua dịch vụ ngoài), chấp nhận sai số ±1 khung 30 s và ghi `buocCuoi` để chống phát lại cùng mã 6 chữ số (PT16). Bộ đếm sai tách riêng theo vai trò (đăng nhập `xem` không xóa số lần sai của `quan_tri`): sai 5 lần liên tiếp khóa 5 phút — trên loopback khóa toàn cục theo vai trò, còn sau reverse proxy VPS chỉ khóa theo từng IP nguồn để bot ngoài không khóa được tài khoản chủ nhà (HTTP 429 + `Retry-After`, HT21); mọi sự kiện đăng nhập sai, bị khóa, sai TOTP và đổi mật khẩu đều ghi vết vào bảng `bao_mat`. Phiên hết hạn sau 12 giờ, cookie `khoacua_phien` mang cờ HttpOnly, SameSite=Strict và tự gắn thêm cờ `Secure` khi đi qua HTTPS. Không có khôi phục mật khẩu qua mạng.
+
+**Lớp gác `/api` và chế độ điều khiển từ xa trên VPS.** Middleware chạy **trước** tầng phục vụ tệp tĩnh, nên `gac-api.ts` tự kiểm mọi yêu cầu tới `/api`: mặc định chỉ chấp nhận Host/Origin loopback (`localhost`, `127.0.0.1`, `[::1]`) để chặn DNS rebinding; khi khai báo `origin_tu_xa` (hoặc biến môi trường `KHOA_CUA_ORIGIN_TU_XA`, bắt buộc dạng `https://…`, từ chối `http://` và tên miền lạ), lớp gác chấp nhận thêm đúng origin HTTPS đó và `ipCua()` chỉ đọc `X-Real-IP` khi kết nối TCP đi vào từ `127.0.0.1` (Nginx cục bộ). Yêu cầu đổi dữ liệu phải có Origin đúng, header riêng `X-Khoa-Cua: 1` và Content-Type `application/json` (chống CSRF); `Sec-Fetch-Site: same-site` hoặc `cross-site` bị chặn; mọi trang trả `X-Frame-Options: DENY` và `frame-ancestors 'none'` chống nhúng khung. Nhóm đã triển khai chế độ từ xa thật trên Oracle Cloud VPS (Ubuntu 24.04) với tên miền `https://khoa.thienphuc.tech`, chứng chỉ Let's Encrypt, HSTS và Mosquitto TLS-only 8883 (`trien-khai-vps/`, PT17 [BC26]) mà vẫn giữ nguyên 100 % chế độ demo 1 máy không cần Internet trên laptop.
+
+## 6.3. Các đường API và dòng sự kiện SSE
+
+TABLE: Các đường API của server | 4.6,8 | #api
+| Đường | Việc |
+| `GET /api/trang-thai-dang-nhap`, `POST /api/tao-mat-khau`, `/api/dang-nhap`, `/api/dang-xuat`, `/api/doi-mat-khau`, `/api/mat-khau-xem` | Đăng nhập (hỗ trợ bước 2 `can_totp`); tạo mật khẩu chỉ ở lần đầu; đổi mật khẩu, đặt mật khẩu tài khoản xem |
+| `GET /api/totp`, `POST /api/totp/khoi-tao`, `/api/totp/xac-nhan`, `/api/totp/tat` | Xem trạng thái, khởi tạo bí mật + URI `otpauth://`, kích hoạt và tắt 2FA TOTP (ghi dấu vết vào `bao_mat`) |
+| `GET /api/su-kien`, `GET /api/trang-thai` | Dòng sự kiện SSE; ảnh chụp trạng thái mọi cửa |
+| `POST /api/lenh`, `GET /api/lenh` | Gửi lệnh (server ký), xem các lệnh đã gửi |
+| `GET /api/lich-su`, `/api/lich-su.csv`, `DELETE /api/lich-su` | Lịch sử nhật ký JSON / CSV (có BOM cho Excel, mặc định chỉ xuất kênh `nhatky` tránh nhân đôi, hỗ trợ lọc `cua`/`tu`/`den`); khóa đúng nhà đang chạy; xóa lịch sử ghi vết `xoa_lich_su` vào `bao_mat` (đóng rủi ro 20) |
+| `GET /api/thong-ke` | Thống kê và nhận xét phân tích (kèm khung giờ bất thường điểm z và nguyên văn câu SQL) |
+| `GET /api/ket-noi`, `/api/bao-mat`, `/api/phan-hoi` | Lịch sử online / offline, cảnh báo bảo mật, phản hồi của thiết bị |
+| `GET` / `POST` / `DELETE /api/the` | Tên người gắn với thẻ, vân tay (lưu ở server) |
+| `GET` / `POST /api/thiet-bi` | Danh sách thiết bị đã đăng ký; thu hồi / khôi phục một cửa (chỉ quản trị) |
+| `GET /api/auth-velxio` | Cổng kiểm phiên quản trị (204 / 401 / 403) phục vụ Nginx `auth_request` bảo vệ Velxio trên VPS |
+| `GET /api/he-thong`, `GET` / `POST /api/cau-hinh`, `/api/thiet-bi-gia`, `/api/tai-lieu/<id>` | Tình trạng server, cấu hình (kèm `nhaDangChay`), thiết bị giả, tài liệu (id ánh xạ sang đường dẫn cố định) |
+NGUON: Nguồn: chú thích đầu tệp `dashboard/may-chu/may-chu.ts`.
+
+Đường `/api/tai-lieu/<id>` chỉ nhận id trong một bảng cố định: thử id dạng đường dẫn `..%2F..%2Fbi-mat%2Ftai-khoan.json` trả 404 (HT23). Mọi câu SQL chỉ ghép các hằng viết sẵn trong mã; mọi giá trị nhận từ người dùng đi qua tham số `?` hoặc `:ten` của `db.prepare(...)`, nên không có SQL injection.
+
+SSE (Server-Sent Events) là một kết nối HTTP mà server giữ mở và gửi dần từng sự kiện xuống trình duyệt [15]. Dữ liệu chủ yếu đi một chiều server → trình duyệt, lệnh đi chiều ngược bằng POST, nên SSE đơn giản hơn WebSocket và không phải mở thêm cổng trên broker. Khi nối `/api/su-kien`, server gửi sự kiện `anh` (ảnh chụp trạng thái giữ lại của từng cửa), rồi các sự kiện `tin`, `canh_bao`, `lenh` (kết luận lệnh), `thiet_bi_gia`, `het_phien`. Server giới hạn 20 dòng SSE, dành 4 chỗ cho quản trị, mỗi phiên tối đa 3 dòng.
+
+## 6.4. Cơ sở dữ liệu SQLite
+
+Hệ thống dùng SQLite qua mô-đun `node:sqlite` có sẵn trong Node. Khuôn dùng MySQL; nhóm chọn SQLite vì hệ thống chạy trên một máy: SQLite là một tệp, không phải cài và bảo vệ một dịch vụ CSDL có cổng mạng (OWASP I3), dễ sao lưu, đủ cho vài cửa; mở rộng lên nhiều nhà thì chuyển MySQL hoặc PostgreSQL. CSDL ở `dashboard/du-lieu/nhat-ky.sqlite`, không đưa vào git ({#bang-csdl}, {#erd}).
+
+TABLE: Các bảng của CSDL | 2,10.4 | #bang-csdl
+| Bảng | Nội dung |
+| `tin` | Nguyên văn mọi tin `nhatky` / `canhbao` kèm cột tách sẵn `boot`, `stt`, `t`, `su_kien`, `cach`, `ma`; cột `mo_phong` đánh dấu dữ liệu mẫu |
+| `nha_ghi` | Mã nhà đang được ghi và ghi từ lúc nào |
+| `ket_noi` | Các lần đổi online / offline của từng cửa |
+| `phanhoi` | Phản hồi của thiết bị và kết quả kiểm chữ ký (`hop_le`, `ky_sai`…) |
+| `lenh_gui` | Lệnh server đã ký và gửi: người gửi, kết quả (`xong`, `khong_lam`, `chet`, `het_gio`…), cảnh báo trễ |
+| `the_nguoi` | Tên người gắn với thẻ / vân tay (chỉ lưu ở server) |
+| `bao_mat` | Nhật ký bảo mật: lệnh lạ trên broker, lệnh lặp lại, phát lại bị chặn, nonce quá tuổi… |
+| `thiet_bi` | Thiết bị (cửa) đã đăng ký: tên, trạng thái `hoat_dong` / `thu_hoi`, lúc đăng ký, lúc và lý do thu hồi |
+NGUON: Nguồn: `dashboard/may-chu/so-ghi.ts`.
+
+IMG: @hinh/erd-csdl.png | 13 | Sơ đồ quan hệ các bảng của CSDL SQLite: cột chính, khóa và chỉ mục (nhóm vẽ từ `so-ghi.ts`) | #erd
+
+Chỉ bảng `thiet_bi` khai báo khóa ngoại (tới `nha_ghi`); các bảng nhật ký nối với nhau qua cột chung (`nha`, `cua`, mã lệnh `id`, mã thẻ / vân tay), vì tin từ broker có thể đến trước hoặc thiếu (phản hồi cho một lệnh không do server gửi vẫn phải ghi để báo động). Máy ghi lưu **nguyên văn** tin, giao diện nạp lịch sử bằng cách **phát lại** các tin đó qua đúng hàm xử lý như tin sống, nên luật gộp cảnh báo và báo thiếu tin chỉ có một chỗ. Khi nâng cấp lược đồ, server tự sao lưu tệp cũ bằng `VACUUM INTO` trước khi đổi. Vì `(boot, stt)` không duy nhất mãi mãi (Velxio xóa flash mỗi lần chạy), tầng cổng MQTT (`cong-mqtt.ts`) lọc trùng bản gửi lại `gui_lai: true` và chặn phát lại tin v2.4 đã ký không mang cờ `gui_lai` trong cửa sổ 24 h (khi có giờ NTP `t`) hoặc 15 phút (khi `t = null`), đồng thời tầng hiển thị `kho.ts` lọc trùng trong cửa sổ 60 s.
+
+## 6.5. Thống kê và phân tích dữ liệu
+
+Tab Thống kê & Phân tích gọi `GET /api/thong-ke`; server chạy câu SQL thật trên SQLite và trả kèm nguyên văn câu SQL. Mọi câu dùng chung một biểu thức bảng tạm (CTE) với ba quy ước: chỉ đếm kênh `nhatky` (`canhbao` là bản sao); thời điểm lấy theo giờ thiết bị `t`, thiếu thì lấy giờ máy ghi nhận; dữ liệu mô phỏng (`mo_phong = 1`) không trộn vào số liệu thật. Ví dụ câu đếm lượt mở theo giờ Việt Nam:
+
+```
+WITH su AS (
+  SELECT *, COALESCE(t, nhan_luc / 1000) AS ts
+  FROM tin
+  WHERE nha = :nha AND kenh = 'nhatky' AND (:cua IS NULL OR cua = :cua)
+    AND (mo_phong = 0 OR :mo_phong = 1)
+    AND COALESCE(t, nhan_luc / 1000) >= :tu AND COALESCE(t, nhan_luc / 1000) < :den
+)
+SELECT CAST(strftime('%H', ts, 'unixepoch', '+7 hours') AS INTEGER) AS gio,
+       COUNT(*) AS so_luot
+FROM su WHERE su_kien = 'mo'
+GROUP BY gio ORDER BY gio;
+```
+
+Các câu khác cùng dạng: tổng hợp, theo ngày, theo cách mở, thẻ / vân tay dùng nhiều nhất (nối bảng `the_nguoi`), thẻ lạ bị từ chối nhiều lần, mở ngoài giờ (23 h – 5 h), thời gian online của từng cửa tính bằng hàm cửa sổ `LEAD()` trên bảng `ket_noi` (có giới hạn mốc cuối cho khoảng mở sau lần hoạt động gần nhất để không phóng đại thời gian online khi cửa mô phỏng đã dừng hoặc máy chủ tắt). Tỉ lệ từ chối chỉ tính trên lượt xác thực bằng thẻ / vân tay (`cach IN ('the', 'van_tay')`) để không bị sai lệch bởi lỗi lệnh từ xa. Phần **nhận xét phân tích** kết hợp các luật ngưỡng cố định (`thong-ke.ts`: giờ cao điểm, mở ngoài giờ, thẻ lạ thử nhiều lần, nhiều lần khóa tạm trong một ngày, tỉ lệ từ chối bình thường ≤ 20 %, thời gian online) với phép phát hiện **khung giờ bất thường bằng điểm z loại trừ điểm đang xét (leave-one-out z-score)** có sàn phân tán Poisson $\sigma_{\text{eff}} = \max(s_{-i}, \sqrt{\max(\mu_{-i}, 0{,}25)})$ trên cửa sổ từ 7 ngày trở lên (`z ≥ 3` và số lượt `≥ 3`). Mỗi nhận xét có mức thông tin, chú ý hoặc cảnh báo.
+
+Để minh họa phân tích khi chưa có nhiều ngày dữ liệu thật, script `npm run sinh-du-lieu-mau` sinh dữ liệu mẫu cho cửa `cua-mau` trong 28 ngày, mọi dòng mang cờ `mo_phong = 1` và giao diện gắn nhãn MÔ PHỎNG ({#anh-thong-ke}). Trên lần sinh mẫu dùng để chụp (295 sự kiện, 15/09–12/10/2026), server trả 257 lượt mở, 28 lần từ chối, 3 lần khóa tạm, tỉ lệ từ chối 17,1 %; nhận xét: giờ cao điểm 17 h–18 h và 7 h–8 h, 9 lượt mở ngoài giờ, thẻ lạ thử 15 lần trong 2 phút, thời gian online 99,5 %. Khi xem "cả nhà", server **bỏ** dữ liệu mô phỏng và ghi rõ đã bỏ bao nhiêu dòng (phần dưới của {#anh-thong-ke}).
+
+IMG: @in/thong-ke-ghep.png | 12.5 | Tab Thống kê & Phân tích. Trên: cửa mẫu `cua-mau` (**dữ liệu mô phỏng**, có nhãn MÔ PHỎNG) — ô số, lượt mở theo giờ, cách mở cửa. Dưới: "Cả nhà" chỉ tính dữ liệu thật, báo đã bỏ 295 sự kiện mô phỏng (số liệu của các đợt kiểm thử) | #anh-thong-ke
+
+## 6.6. Giao diện ứng dụng web
+
+Giao diện là ứng dụng React + TypeScript + Tailwind thiết kế theo phong cách **Home Assistant Lovelace Sections** (`@mdi/js`, nền sáng mặc định hỗ trợ chuyển nền tối), mở thành một cửa sổ app với thanh rail trái gọn **4 mục chính + Tài liệu & Cài đặt** ở chân rail, đồng thời giữ đủ 8 đường trang (hash route) cho mọi chức năng ({#tab}).
+
+TABLE: Các phân khu và đường trang của ứng dụng web | 3.2,9.2 | #tab
+| Mục / Đường trang | Nội dung |
+| Cửa (`#dieu-khien`) | Thẻ từng cửa (online / offline, mở / khóa, chế độ, đếm ngược khóa tạm, phiên bản firmware `nop-2.4` / `gia-ts-2.4`, thông số nonce / nhịp tim / WiFi RSSI / RAM, công tắc 2 lớp), nút Mở (bấm hai lần xác nhận trong 5 s, chặn nhấp đúp < 400 ms), Hủy khóa tạm; thanh tóm tắt + khối Truy cập nhanh; nhật ký Hoạt động gần đây có bộ lọc và dòng "Thiếu tin" khi `stt` nhảy cóc |
+| Mô phỏng (`#mo-phong`, `#thiet-bi-gia`) | Chuyển 1 bấm giữa Velxio Demo chia đôi, Velxio đầy đủ và Thiết bị giả; trên VPS chỉ cấp Velxio (`/editor/` qua Nginx `auth_request /api/auth-velxio`) cho tài khoản quản trị khi bật `KHOA_CUA_VELXIO_URL`, còn tài khoản chỉ xem hoặc khi tắt Velxio sẽ đi thẳng tới Thiết bị giả chạy ngay trên server |
+| Thẻ & Người dùng (`#nguoi-dung`) | Danh bạ định danh (tên người gắn với thẻ / vân tay, lưu ở server, nút nạp nhanh sang thiết bị); bảng Ghi xuống thiết bị: thêm / xóa thẻ, đăng ký / xóa vân tay, bật / tắt 2 lớp bằng lệnh có ký |
+| Bảo mật (`#bao-mat`, `#thong-ke`) | Chuyển 1 bấm giữa **Kiểm chứng & Sự cố** (6 lớp bảo vệ gồm Ký hai chiều HMAC-SHA256, cảnh báo bảo mật và audit đăng nhập, phản hồi từ chối, gói sai) và **Thống kê & Bất thường** (ô số, biểu đồ giờ / ngày / phương thức mở, bảng bất thường điểm z, nhận xét phân tích, câu SQL, nút Xuất CSV theo khoảng đang lọc) |
+| Cài đặt (`#cai-dat`) & Tài liệu (`#tai-lieu`) | Broker riêng TLS 8883, `origin_tu_xa` HTTPS cho VPS, danh sách cửa, Thu hồi / Khôi phục thiết bị, Xác thực 2 bước (2FA TOTP kèm mã QR nội bộ), đổi mật khẩu quản trị, tài khoản xem, thông báo trình duyệt; mục Tài liệu hiển thị trực tiếp các README kỹ thuật của đồ án |
+NGUON: Nguồn: `dashboard/src/trang/`; `bao-cao/anh/README.md`.
+
+Nút Mở cố ý cần hai lần bấm xác nhận để tránh mở nhầm; khi đang chờ phản hồi, nút bị khóa vì mỗi cửa chỉ có một lệnh đang bay. Ảnh giao diện dưới đây chụp ngày 02/12/2026 từ app thật chuẩn Home Assistant (nền sáng), `cua-chinh` chạy firmware bản nộp `nop-2.4` trên Velxio và `cua-gia` chạy thiết bị giả `gia-ts-2.4`; phiên đăng nhập lấy qua API nên không ảnh nào chứa mật khẩu. Ảnh trong báo cáo được cắt sát vùng cần xem (`bao-cao/word/anh-in.py`, giữ nguyên nền sáng gốc, không sửa nội dung); riêng ảnh mạch Velxio `{#anh-mo-phong}` và các ảnh bằng chứng cũ nền tối được đảo độ sáng để in rõ. Ảnh gốc 1920 × 1080 ở `bao-cao/anh/`.
+
+IMG: @in/02-dieu-khien.png | 12.5 | Trang Cửa (Home Assistant): thẻ `cua-chinh` (`nop-2.4` trên Velxio), thẻ `cua-gia` (`gia-ts-2.4`) và khung Hoạt động gần đây | #anh-dieu-khien
+
+IMG: @in/04-mo-phong-demo.png | 8 | Mạch trong trang Mô phỏng: Velxio chạy firmware bản nộp, màn TFT báo "DANG MO" ngay sau lệnh mở từ web | #anh-mo-phong
+
+IMG: @in/09-nguoi-dung.png | 12 | Trang Thẻ & Người dùng: Danh bạ định danh (trái) và bảng Ghi xuống thiết bị bằng lệnh có ký (phải; trang Bảo mật ở {#anh-tan-cong}) | #anh-nguoi-dung
+
+## 6.7. Thiết bị giả và launcher
+
+**Thiết bị giả.** Để phát triển giao diện và làm dự phòng khi không có Velxio, server có một thiết bị giả viết bằng TypeScript (`thiet-bi-gia/`), chạy thành tiến trình con với tài khoản `cua-gia`. Phần luật (`luat-cua.ts`) dùng **đúng** bộ kiểm lệnh `kiemLenhTho()` và nhịp đổi nonce của server, nên hành xử như firmware: cùng 10 bước kiểm, cùng 3 lúc đổi nonce, cùng khóa tạm tăng dần. Nó còn tạo được các ca khó làm trên mô phỏng (mất mạng một khoảng, bỏ tin, chết đột ngột); "tắt" bằng cách kill tiến trình nên broker phát di chúc thật.
+
+**Launcher một cửa sổ.** Người dùng bấm đúp icon "Khoa Cua" (`Khoa-Cua.exe`, C# 5, biên dịch bằng csc có sẵn trong Windows). Launcher chạy ngầm phần WSL (chờ Docker, bật Velxio, chạy `broker/chay-broker.sh`), đồng thời `npm install` khi thiếu thư viện, `npm run build` khi mã mới hơn bản build, `npm run preview` ở cổng 5320, rồi mở cửa sổ app. Tắt bằng `tat-khoa-cua.bat`. Server vừa bật phải chờ 100 s mới ký lệnh đầu tiên (luật 8), giao diện báo "Server vừa khởi động — chờ N giây".

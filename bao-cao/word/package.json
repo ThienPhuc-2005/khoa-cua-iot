@@ -1,0 +1,14 @@
+{
+  "name": "khoa-cua-bao-cao-word",
+  "private": true,
+  "version": "1.0.0",
+  "description": "Sinh bao cao Word (Bao-cao-do-an-khoa-cua.docx) tu noi-dung/*.txt (docx) va doi hinh SVG sang PNG (Chromium headless)",
+  "scripts": {
+    "hinh": "node svg-png.mjs",
+    "dung": "node build.js"
+  },
+  "dependencies": {
+    "docx": "9.10.0",
+    "playwright-core": "1.63.0"
+  }
+}

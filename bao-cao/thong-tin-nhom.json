@@ -1,0 +1,15 @@
+{
+  "_ghi_chu": "NHÓM ĐIỀN TỆP NÀY MỘT LẦN rồi sinh lại báo cáo và slide (bao-cao/word/README.md, bao-cao/slide/). build.js và tao-slide.cjs đọc tệp này; ô nào để trống thì bản sinh ra hiện [ ... ] và lệnh build in cảnh báo CÒN TRỐNG. dong_gop là số phần trăm (ví dụ 34), ba số cộng lại phải bằng 100. Chữ ký vẫn ký tay trên bản in (Bảng đóng góp ở phụ lục).",
+  "truong": "TRƯỜNG ĐẠI HỌC CÔNG THƯƠNG TP. HỒ CHÍ MINH",
+  "khoa": "KHOA CÔNG NGHỆ THÔNG TIN",
+  "mon": "Internet of Things (IT4735)",
+  "gvhd": "TS. Vũ Đức Thịnh",
+  "nhom": "Nhóm 3",
+  "lop": "14DHBM04 / 13DHTH03",
+  "noi_thang_nam": "TP. Hồ Chí Minh, tháng 12 năm 2026",
+  "thanh_vien": [
+    { "vai": "TV1", "ho_ten": "Trần Quốc Huy", "mssv": "2001221653", "dong_gop": "33" },
+    { "vai": "TV2", "ho_ten": "Nguyễn Minh Vũ", "mssv": "2033230328", "dong_gop": "33" },
+    { "vai": "TV3", "ho_ten": "Nguyễn Văn Thiên Phúc", "mssv": "2033230230", "dong_gop": "34" }
+  ]
+}

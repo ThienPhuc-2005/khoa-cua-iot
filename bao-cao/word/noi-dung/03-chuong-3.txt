@@ -1,0 +1,121 @@
+# CHƯƠNG 3: THIẾT KẾ PHẦN CỨNG
+
+## 3.1. Linh kiện chính và nguyên lý
+
+**ESP32.** Vi điều khiển hai nhân của Espressif, có WiFi 2,4 GHz, chạy FreeRTOS, có khối tăng tốc phần cứng cho SHA, AES và bộ sinh số ngẫu nhiên phần cứng [8]. Ba lý do chọn ESP32 thay Arduino Uno: có WiFi để nói MQTT; có FreeRTOS để tách luồng cửa khỏi luồng mạng (Chương 4); có mbedTLS chạy TLS với chứng chỉ ECDSA. Bo dùng là ESP32 DevKit V1 30 chân (chip nạp CH340), lấy nguồn 5 V qua chân VIN, ổn áp AMS1117 trên bo hạ xuống 3,3 V.
+
+**Đầu đọc RFID RC522.** Chip NXP MFRC522 đọc thẻ 13,56 MHz theo ISO/IEC 14443A, giao tiếp SPI [11]. Firmware chỉ đọc **UID** 4 byte. UID không phải bí mật: thẻ gửi nó không mã hóa và có loại thẻ ghi được UID, nên đây là điểm yếu từ thiết kế của linh kiện giá rẻ (rủi ro 4); nhóm bù bằng chế độ 2 lớp và khóa tạm tăng dần.
+
+**Cảm biến vân tay AS608.** Giao tiếp UART 57600 baud; cảm biến tự chụp, trích đặc trưng, lưu và so mẫu **bên trong nó**, ESP32 chỉ nhận về số ID của mẫu khớp. Mẫu vân tay (dữ liệu sinh trắc) vì vậy không rời cảm biến, đúng tinh thần OWASP I5. Sức chứa 300 mẫu, firmware dùng ID 1–299. Thư viện Adafruit Fingerprint mặc định `capacity = 64` cho tới khi gọi `getParameters()`, nên vân tay ở ID ≥ 64 lưu được mà không bao giờ khớp; firmware bản nộp gọi `getParameters()` mỗi lần thấy cảm biến.
+
+**Cơ cấu chấp hành và hiển thị.** Chốt điện từ G51 12 V 0,6 A loại "cấp điện là mở" (mất điện thì lưỡi bật ra và khóa, mục 3.6); relay opto 1 kênh 5 V đặt jumper **H** (mức cao là hút), tiếp điểm 10 A / 30 VDC đóng nhánh 12 V cho chốt; còi module 3 chân; màn TFT 1,8 inch ST7735 (128 × 160) dùng chung bus SPI với RC522, đèn nền nối GPIO21 để firmware tắt sau 30 s không dùng.
+
+## 3.2. Sơ đồ khối
+
+{#so-do-khoi} là sơ đồ khối phần cứng. Đầu vào gồm RC522 (SPI), AS608 (UART2) và nút Exit (GPIO32, bắt bằng ngắt); đầu ra gồm màn TFT (SPI), còi (GPIO25) và relay (GPIO26) đóng 12 V cho chốt G51. Nguồn: adapter 12 V 2 A → mạch hạ áp LM2596 ra 5,0 V → chân VIN của ESP32 và cuộn relay → ổn áp 3,3 V trên bo cho ESP32, RC522, AS608, TFT, còi; nhánh 12 V còn lại đi qua tiếp điểm relay tới chốt.
+
+IMG: @hinh/so-do-khoi.png | 13.5 | Sơ đồ khối phần cứng (nhóm vẽ) | #so-do-khoi
+
+## 3.3. Danh sách linh kiện và chi phí
+
+Giá được chụp trên Shopee ngày 01/10/2026 (tệp `linh-kien-shopee.html` ở gốc kho mã); món có khoảng giá thì giá đổi theo loại chọn trên trang. Lần chụp giá đó chỉ gồm 8 món chính; các món nhỏ và món cho bản lắp hộp còn ghi "chưa chụp giá" ({#bom}).
+
+TABLE: Danh sách linh kiện (BOM) | 0.6c,4.2,0.6c,3.6,4 | #bom | nho
+| # | Linh kiện | SL | Đơn giá | Ghi chú |
+| 1 | Bo ESP32 DevKit V1 30 chân (CH340) | 1 | 125.000 ₫ (gốc 130.000 ₫) | cần driver CH340 |
+| 2 | Module đọc thẻ RFID RC522 13,56 MHz | 1 | 38.477 – 41.467 ₫ | thường kèm 1 thẻ trắng + 1 móc khóa |
+| 3 | Cảm biến vân tay AS608 | 1 | 260.000 ₫ | hết hàng lúc chụp giá; giá ở shop thay thế: chưa có |
+| 4 | Chốt điện từ G51 12 V, loại 0,6 A | 1 | 110.000 – 150.000 ₫ | trang bán chung loại 0,35 A / 0,6 A |
+| 5 | Màn TFT LCD SPI 1,8 inch (ST7735) | 1 | 58.012 ₫ (sau voucher) | trang bán chung nhiều cỡ |
+| 6 | Mạch relay opto cách ly 1 kênh 5 V, kích H/L | 1 | 46.550 ₫ (gốc 70.000 ₫) | trang bán chung loại 1–8 kênh |
+| 7 | Mạch hạ áp DC LM2596 3 A | 1 | 17.000 – 63.000 ₫ | gói 1/2/3 cái, có / không màn |
+| 8 | Adapter nguồn 12 V 2 A | 1 | 105.000 – 155.000 ₫ | đầu jack 5,5 mm |
+| 9 | Diode 1N5406 | 2 | đã mua, chưa ghi giá | 1 cái dự phòng; chân dày, bắt vào cầu đấu |
+| 10 | Nút nhấn thường hở (nút Exit) | 1 | chưa chụp giá | |
+| 11 | Còi module 3 chân (I/O, VCC, GND) | 1 | chưa chụp giá | có transistor trên module |
+| 12 | Tụ hóa 470–1000 µF, ≥ 16 V | 1 | chưa chụp giá | đặt ngay ngõ ra LM2596 |
+| 13 | Thẻ / móc khóa RFID 13,56 MHz thêm | 2–3 | chưa chụp giá | thử thêm / xóa thẻ, thẻ master |
+| 14 | Breadboard + dây cắm | 1 bộ | chưa chụp giá | cho Bài 0 |
+| 15 | Mạch đục lỗ hoặc PCB, header cái, cầu đấu vít | 1 bộ | chưa chụp giá | bản gọn để cho vào hộp (mục 3.8) |
+| 16 | Hộp điện nhựa ABS + ốc | 1 | chưa chụp giá | mục 3.7 |
+| 17 | Jack DC cái 5,5 mm | 1 | chưa chụp giá | gắn trên hộp |
+NGUON: Nguồn: `bao-cao/phan-cung.md` mục 2 (giá chụp trên Shopee ngày 01/10/2026).
+
+Cộng 8 món đã có giá (mục 1–8) được **760.039 – 899.029 ₫**, khoảng 253.000–300.000 ₫ mỗi người. Con số này **chưa phải tổng chi phí**: chưa gồm phí vận chuyển, 9 món nhỏ chưa chụp giá (mục 9–17) và giá AS608 ở shop thay thế; tổng cuối cùng chỉ có khi đặt hàng. Mức trên bị đẩy cao vì giá LM2596 63.000 ₫ là gói nhiều cái hoặc loại có màn. Nhóm đã bỏ phương án khóa tủ YUUKII 12 V 2 A vì cuộn hút 2 A đưa nhánh 12 V lên khoảng 2,3 A, vượt adapter 2 A.
+
+## 3.4. Sơ đồ chân và nối dây
+
+Mọi bài thực hành và firmware bản nộp dùng chung một sơ đồ chân ({#so-do-chan}); khác biệt duy nhất là chân LED (đèn nền) của TFT, Bài 6 nối thẳng 3V3, bản nộp nối GPIO21 để tắt khi rảnh. Sơ đồ nối dây chân-tới-chân dùng khi lắp breadboard là {#noi-day}, sơ đồ nguyên lý là {#nguyen-ly} (cả hai ở cuối chương).
+
+TABLE: Sơ đồ chân ESP32 | 2.4,3,2.8,6 | #so-do-chan
+| Module | Chân module | Chân ESP32 | Ghi chú |
+| RC522 | SDA (SS) / RST | D5 / D27 | chọn chip, reset |
+|  | SCK / MOSI / MISO | D18 / D23 / D19 | SPI chung với TFT (MISO chỉ RC522 dùng) |
+|  | 3.3V / GND | 3V3 / GND | **chỉ 3,3 V**; IRQ bỏ trống |
+| AS608 | TX / RX (của cảm biến) | RX2 = D16 / TX2 = D17 | bắt chéo TX ↔ RX, 57600 baud |
+|  | V+ / GND | 3V3 / GND | AS608 chuẩn 3,3 V |
+| TFT ST7735 | CS / A0 (DC) / RESET | D15 / D2 / D4 | chung SCK D18, SDA = MOSI D23 |
+|  | VCC / LED / GND | 3V3 / D21 / GND | **chỉ 3,3 V**; đo dòng chân LED trước khi nối D21 |
+| Relay opto | IN / VCC / GND | D26 / 5 V / GND | jumper H (mức cao = hút) |
+| Còi 3 chân | I/O / VCC / GND | D25 / 3V3 / GND | |
+| Nút Exit | hai chân | D32 / GND | `INPUT_PULLUP`, bắt bằng ngắt |
+NGUON: Nguồn: `bao-cao/phan-cung.md` mục 3.
+
+Những điểm dễ sai khi lắp:
+
+- **Core 3.x của arduino-esp32 để Serial2 mặc định ở chân 4/25**, không phải 16/17; firmware phải gọi `Serial2.begin(57600, SERIAL_8N1, 16, 17)` trước khi khởi động thư viện vân tay. Velxio che lỗi này nên chỉ lộ ra trên mạch thật.
+- D2 (DC) và D15 (CS) là chân ESP32 đọc lúc khởi động (strapping): kẹt `Connecting...` khi nạp thì giữ nút BOOT hoặc rút dây DC lúc nạp. Không dùng D12; D34–D39 chỉ vào.
+- Core 3.x bỏ qua `digitalWrite` gọi trước `pinMode`; nút lúc khởi động có thể đọc LOW thoáng qua, nên firmware lấy mức nút làm mốc trong `setup()` để cửa không tự mở khi có điện lại.
+
+## 3.5. Thiết kế nguồn
+
+{#cay-nguon} vẽ cây nguồn: adapter 12 V cấp thẳng cho chốt qua tiếp điểm relay và cấp cho LM2596; LM2596 ra 5,0 V cho chân VIN và cuộn relay; AMS1117 trên bo hạ 5 V xuống 3,3 V cho các tải còn lại. Mọi GND nối về một điểm chung ở ngõ ra LM2596, có tụ 470–1000 µF giữa OUT+ và OUT−.
+
+IMG: @hinh/so-do-nguon.png | 13.5 | Cây nguồn và ngân sách dòng (nhóm vẽ) | #cay-nguon
+
+**Chọn mạch hạ áp.** Cấp thẳng 12 V vào VIN thì AMS1117 phải tỏa khoảng (12 − 3,3) V × 0,47 A ≈ 4 W, ổn áp tuyến tính 7805 tỏa khoảng 3,8 W; LM2596 hạ áp xung hiệu suất khoảng 80 % chỉ tỏa khoảng 0,7 W và chịu tới 3 A [12], nên được chọn. Module LM2596 mới mua thường ra gần bằng điện áp vào: luật số 1 của Bài 0 là **chỉnh biến trở ra đúng 5,0 V bằng đồng hồ trước khi nối ESP32**.
+
+**Diode dập 1N5406.** Khi relay nhả, dòng 0,6 A qua cuộn hút bị cắt đột ngột, điện áp cảm ứng V = L · di/dt vọt lên hàng trăm vôn, phóng qua tiếp điểm và gây nhiễu làm ESP32 khởi động lại. Diode 1N5406 mắc **ngược** song song với chốt (catốt về cực dương) cho dòng cảm ứng chạy vòng qua cuộn tới khi tắt. Lắp ngược chiều thì diode nối tắt 12 V khi relay hút, nên phải kiểm chiều trước khi cấp điện (Bài 0 bước 4). Thiết kế ban đầu chọn 1N4007 (1 A), nhưng shop hết hàng nên nhóm mua 1N5406: chịu 3 A liên tục, xung 200 A, 600 V ngược, dư nhiều cho 0,6 A. Chân 1N5406 dày khoảng 1,3 mm, không cắm vừa breadboard, nên bắt thẳng vào cầu đấu hai đầu chốt; trên PCB chân cách 15,24 mm, lỗ khoan 1,5 mm.
+
+**Ngân sách dòng.** Mỗi tải lấy dòng lớn khi làm việc (datasheet hoặc trang bán), cộng như thể mọi tải cùng lớn một lúc; bảng chi tiết và hệ số dự phòng ở {#ngan-sach} và {#du-phong}. Kết quả: nhánh 3,3 V khoảng 0,47 A, nhánh 5 V khoảng 0,54 A (2,7 W), nhánh 12 V tổng khoảng **0,88 A**; trường hợp xấu nhất (ESP32 500 mA theo khuyến nghị nguồn của Espressif [10], RC522 100 mA [11]) là **1,05 A**. Adapter 2 A còn dư 1,9–2,3 lần; điểm sát nhất là AMS1117 trên bo (47 % điển hình, 80 % xấu nhất), sẽ đo thật ở Bài 0. Để chống sụt áp khi chốt hút: tụ lớn ngay ngõ ra LM2596, dây 12 V của chốt đi riêng, ngắn, dày, và VIN đo đúng lúc chốt hút không được dưới khoảng 4,7 V. Mọi con số này chưa đo; cột "đo thật" ở {#do-mach} còn trống.
+
+## 3.6. Phương án khi mất điện: fail-secure
+
+TABLE: So sánh fail-secure và fail-safe | 2.4,5,5 | #fail-secure
+| Tiêu chí | Fail-secure (mất điện vẫn khóa) | Fail-safe (mất điện thì mở) |
+| Loại khóa | Chốt điện từ "cấp điện là mở" như G51 | Khóa từ giữ cửa khi có điện |
+| Dòng điện | Chỉ khi mở: 0,6 A × 4 s mỗi lần | Liên tục suốt ngày đêm |
+| Khi kẻ gian cắt điện | Cửa vẫn khóa | Cửa mở |
+| Khi cháy, mất điện | Người bên trong bị nhốt nếu không có cách mở cơ khí | Người bên trong thoát được |
+NGUON: Nguồn: `bao-cao/phan-cung.md` mục 5.
+
+Nhóm chọn **fail-secure** kèm các điều kiện: (1) **bắt buộc có lẫy mở cơ khí ở mặt trong cửa**, vì nút Exit là nút điện; (2) phần mềm cũng fail-secure: relay đặt jumper H nên khi ESP32 khởi động lại hoặc mất điện, chân về input thả nổi, relay nghỉ, chốt khóa; nhưng khi ESP32 **treo** thì thanh ghi GPIO giữ mức cuối, treo đúng lúc đang mở thì relay hút mãi, vì vậy firmware bật **watchdog** 10 s cho `loop()` (mục 4.10) — hành vi relay nhả khi watchdog khởi động lại mới suy ra từ thiết kế, chưa quan sát trên mạch thật; (3) chốt chỉ được cấp điện ngắn, firmware mở 4 s rồi tự khóa; (4) khi hàng về phải cấp 12 V thẳng vào chốt để kiểm đúng loại "cấp điện là mở"; (5) Bài 0 bước 9: rút 12 V khi đang khóa thì chốt vẫn khóa. Mất **mạng** (không mất điện) là chuyện khác: cửa vẫn chạy đầy đủ tại chỗ (mục 5.4.4).
+
+## 3.7. Hộp và cách lắp
+
+Thiết bị chia **hai khối** ở hai mặt cửa ({#ban-ve-hop}):
+
+- **Khối ngoài** (80 × 165 × 30 mm): RC522 sau tấm nhựa mỏng (đọc xuyên khoảng 1–3 cm, không đặt sau kim loại), AS608 khoét lỗ vừa mặt kính, còi, màn TFT. Khối này **không chứa bí mật và không chứa relay**: cạy ra chỉ thấy dây SPI, UART, không làm chốt hút được; bắt bằng ốc chống tháo.
+- **Khối trong** (hộp ABS 140 × 100 × 50 mm): ESP32 trên bo mạch của mục 3.8, LM2596, relay, tụ, jack DC; nút Exit và lẫy cơ khí đặt cạnh tay nắm. **Cổng USB của ESP32 nằm trong hộp** (OWASP I10): muốn nạp code phải mở hộp từ phía trong.
+- Giữa hai khối có 14 đường (3 SPI dùng chung, 2 của RC522, 4 của TFT, 2 UART của AS608, 1 còi, cộng 3,3 V và GND), đi bằng hai cáp 8 lõi dài không quá khoảng 50 cm qua lỗ khoan xuyên cửa có gen; nếu SPI lỗi do dây dài thì hạ tốc độ SPI. Thứ tự lõi của hai cáp (J2, J3) ghi trên {#nguyen-ly}.
+
+Kích thước tính từ kích thước module phổ biến trên trang bán cộng khoảng hở lắp ráp; nhóm chưa có module trong tay nên mọi kích thước phải đo lại khi hàng về. Phần dưới của {#ban-ve-hop} là hình chiếu trục đo (3D) của hai khối, vẽ từ đúng các kích thước đó; đây chưa phải mô hình CAD để in hay gia công.
+
+IMG: @hinh/ban-ve-hop.png | 12.5 | Bản vẽ hai khối của thiết bị: hình chiếu có kích thước (mm) và hình chiếu trục đo 3D (nhóm vẽ, kích thước dự kiến, chưa đo trên module thật) | #ban-ve-hop
+
+## 3.8. Sơ đồ nguyên lý, PCB và giới hạn của mô phỏng
+
+**Linh kiện chưa về nên nhóm chưa lắp mạch.** Để có thiết kế đi tới gia công được, nhóm vẽ thêm hai bản:
+
+- **Sơ đồ nguyên lý** ({#nguyen-ly}): ký hiệu điện và nhãn lưới cho toàn bộ thiết bị — nguồn (J1, U2 LM2596, C1), ESP32 (U1), bốn module của khối ngoài (U3 RC522, U4 TFT, U5 AS608, BZ1), chấp hành (K1 relay, L1 chốt, D1 1N5406, SW1 nút Exit) và hai đầu nối cáp J2, J3. Chân và giá trị lấy đúng theo {#so-do-chan} và cây nguồn.
+- **Layout PCB 2 lớp** cho khối trong, bo 80 × 60 mm ({#pcb}): ESP32 cắm trên hai header cái 1×15, cổng USB ở mép bo; các đầu nối J1 (12 V vào), J4 (module LM2596), J5 (module relay), J8 (tiếp điểm relay), J6 (chốt, có D1 ngay tại đầu nối), J7 (nút Exit), J2 / J3 (cáp sang khối ngoài). Lớp dưới phủ GND, mang trục 5 V; lớp trên mang tín hiệu (0,3 mm), 3,3 V (0,5 mm) và nhánh 12 V / chốt (1,6 mm). Nhóm tín hiệu sang J2 đi giữa hai hàng chân ESP32, nhóm sang J3 đi dưới ESP32, nên không cần lỗ xuyên.
+
+Cả hai bản do nhóm **vẽ bằng script** (`bao-cao/word/ve-nguyen-ly.py`, `ve-pcb.py`), **chưa nhập KiCad, chưa chạy kiểm tra quy tắc điện (ERC) và thiết kế (DRC), chưa gia công**; khoảng cách hai hàng chân ESP32 (25,4 mm theo bo phổ biến) và kích thước đầu nối phải đo lại trên linh kiện thật. Về phần mềm cho mạch thật, nhánh không có Velxio của firmware (driver ST7735, CPU 80 MHz, `esp_task_wdt_reconfigure`) đã được biên dịch bằng cùng lõi arduino-esp32 3.3.10: 0 lỗi, ảnh 1.034.048 byte, còn 21 % phân vùng app; chạy chính ảnh đó trên QEMU tới hết `setup()` in đúng "CPU 80 MHz" và watchdog đổi cấu hình TWDT có sẵn, rồi dừng ở phép kiểm khối PHY khi bật WiFi vì QEMU không giả lập khối này [BC22]. Phần WiFi, TLS, MQTT của ảnh mạch thật vì vậy chưa chạy ở đâu cả. Thứ tự làm tiếp: lắp breadboard theo Bài 0 và chạy lại trên ESP32 thật các phép thử đã làm trên Velxio; đo xong thì vẽ lại hai bản vẽ trong KiCad, chạy ERC / DRC rồi mới đặt gia công PCB và in hộp.
+
+Báo cáo phân biệt rõ phần đã chạy trên mô phỏng và phần cần mạch thật. Velxio **không mô phỏng**: chân Serial2 sai ở core 3.x, dòng qua tiếp điểm relay, sụt áp khi chốt hút, nhiễu dây nút Exit dài, dây cắm lỏng và tần số CPU (bản Velxio chạy như 240 MHz dù firmware đặt 80 MHz). Vì vậy các kết luận về chức năng ở Chương 4 và 7 chỉ đúng cho firmware chạy trên mô phỏng; các đại lượng trên sẽ đo ở Bài 0, bảng đo ở {#do-mach}.
+
+IMGL: @hinh/so-do-noi-day.png | 21.5 | Sơ đồ nối dây ESP32 DevKit V1 30 chân, dùng khi lắp breadboard (nhóm vẽ) | #noi-day
+
+IMGL: @hinh/nguyen-ly.png | 24 | Sơ đồ nguyên lý của thiết bị (nhóm vẽ bằng script, chưa nhập KiCad, chưa chạy ERC) | #nguyen-ly
+
+IMGL: @hinh/pcb-khoi-trong.png | 24 | Layout sơ bộ PCB 2 lớp cho khối trong, 80 × 60 mm (nhóm vẽ bằng script, chưa chạy DRC, chưa gia công) | #pcb

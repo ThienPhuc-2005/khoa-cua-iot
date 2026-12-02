@@ -1,0 +1,33 @@
+{
+  "schema": "velxio-chip/v1",
+  "name": "RC522 (tu viet)",
+  "author": "Do an khoa cua",
+  "license": "MIT",
+  "description": "MFRC522 RFID qua SPI + 2 the Mifare 1K. Nhan nut noi THE1/THE2 xuong GND de dat the 1,5 giay.",
+  "pins": [
+    "SDA",
+    "SCK",
+    "MOSI",
+    "MISO",
+    "IRQ",
+    "GND",
+    "RST",
+    "3.3V",
+    "THE1",
+    "THE2"
+  ],
+  "attributes": [
+    {
+      "name": "uid1",
+      "label": "UID the 1",
+      "type": "string",
+      "default": "A1:B2:C3:D4"
+    },
+    {
+      "name": "uid2",
+      "label": "UID the 2",
+      "type": "string",
+      "default": "DE:AD:BE:EF"
+    }
+  ]
+}

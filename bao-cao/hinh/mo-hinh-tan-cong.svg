@@ -1,0 +1,90 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1100" height="600" viewBox="0 0 1100 600" role="img" aria-labelledby="tieu-de mo-ta">
+  <title id="tieu-de">Mô hình kẻ tấn công A, B, C và lớp chặn</title>
+  <desc id="mo-ta">Kẻ tấn công A không có mật khẩu bị lớp A (broker: TLS, tài khoản, ACL) chặn. Kẻ tấn công B đã vào được broker bị lớp B (HMAC-SHA256 + nonce + luật phía server) chặn. Kẻ tấn công C đứng tại cửa bị các biện pháp tại chỗ chặn một phần.</desc>
+  <defs>
+    <marker id="mDo" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="8" markerHeight="8" orient="auto"><path d="M0,0 L10,5 L0,10 z" fill="#C62828"/></marker>
+    <marker id="mLuc" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="8" markerHeight="8" orient="auto"><path d="M0,0 L10,5 L0,10 z" fill="#2E7D32"/></marker>
+  </defs>
+  <rect x="0" y="0" width="1100" height="600" fill="#FFFFFF"/>
+  <g font-family="Segoe UI, Arial, Helvetica, sans-serif" fill="#1F2328">
+    <text x="550" y="32" text-anchor="middle" font-size="19" font-weight="700">Mô hình kẻ tấn công A / B / C và hai lớp bảo vệ độc lập</text>
+    <text x="550" y="54" text-anchor="middle" font-size="12.5" fill="#555555">Mất một lớp thì lớp kia vẫn giữ cửa (đúng cho lenh và phanhoi) · số trong ngoặc là mã phép thử trong bằng chứng</text>
+
+    <!-- Lop A -->
+    <rect x="380" y="80" width="150" height="330" rx="8" fill="#FFF4E5" stroke="#E07B00" stroke-width="2"/>
+    <text x="455" y="106" text-anchor="middle" font-size="14" font-weight="700" fill="#9A5200">LỚP A — broker</text>
+    <text x="455" y="128" text-anchor="middle" font-size="12">TLS 1.2 / 1.3</text>
+    <text x="455" y="146" text-anchor="middle" font-size="12">ECDHE + AES-GCM</text>
+    <text x="455" y="164" text-anchor="middle" font-size="12">CA riêng, kiểm SAN</text>
+    <text x="455" y="182" text-anchor="middle" font-size="12">mỗi bên 1 tài khoản</text>
+    <text x="455" y="200" text-anchor="middle" font-size="12">ACL theo %u</text>
+    <text x="455" y="218" text-anchor="middle" font-size="12">cấm ẩn danh</text>
+
+    <!-- Lop B -->
+    <rect x="650" y="80" width="170" height="330" rx="8" fill="#EAF1FB" stroke="#2B5C9E" stroke-width="2"/>
+    <text x="735" y="106" text-anchor="middle" font-size="14" font-weight="700" fill="#1D3F6E">LỚP B — lệnh ký</text>
+    <text x="735" y="128" text-anchor="middle" font-size="12">HMAC-SHA256, K_cua</text>
+    <text x="735" y="146" text-anchor="middle" font-size="12">riêng từng cửa</text>
+    <text x="735" y="164" text-anchor="middle" font-size="12">nonce 64 bit dùng 1 lần</text>
+    <text x="735" y="182" text-anchor="middle" font-size="12">phanhoi có ký</text>
+    <text x="735" y="200" text-anchor="middle" font-size="12">luật phía server 1–10</text>
+    <text x="735" y="218" text-anchor="middle" font-size="12">kiểm 10 bước ở thiết bị</text>
+
+    <!-- Cua -->
+    <rect x="900" y="150" width="170" height="190" rx="10" fill="#E8F5E9" stroke="#2E7D32" stroke-width="2"/>
+    <text x="985" y="182" text-anchor="middle" font-size="15" font-weight="700" fill="#1B5E20">CỬA</text>
+    <text x="985" y="204" text-anchor="middle" font-size="12">relay + chốt G51</text>
+    <text x="985" y="228" text-anchor="middle" font-size="12">chỉ mở khi:</text>
+    <text x="985" y="246" text-anchor="middle" font-size="12">thẻ / vân tay đúng,</text>
+    <text x="985" y="264" text-anchor="middle" font-size="12">nút Exit bên trong,</text>
+    <text x="985" y="282" text-anchor="middle" font-size="12">hoặc lệnh có chữ ký</text>
+    <text x="985" y="300" text-anchor="middle" font-size="12">đúng + nonce đúng</text>
+
+    <!-- Ke A -->
+    <rect x="30" y="250" width="250" height="70" rx="8" fill="#FDECEC" stroke="#C62828" stroke-width="1.6"/>
+    <text x="155" y="273" text-anchor="middle" font-size="14" font-weight="700" fill="#8E1B1B">Kẻ A — người ngoài</text>
+    <text x="155" y="292" text-anchor="middle" font-size="12">không có mật khẩu broker,</text>
+    <text x="155" y="309" text-anchor="middle" font-size="12">biết tên topic, cùng mạng</text>
+    <line x1="280" y1="285" x2="374" y2="285" stroke="#C62828" stroke-width="2.4" marker-end="url(#mDo)"/>
+    <text x="455" y="270" text-anchor="middle" font-size="12" font-weight="700" fill="#8E1B1B">✗ CONNACK 5 / 135</text>
+    <text x="455" y="288" text-anchor="middle" font-size="11.5" fill="#8E1B1B">(TC01–TC04, PT7)</text>
+    <text x="455" y="306" text-anchor="middle" font-size="11.5" fill="#8E1B1B">bắt gói: chỉ thấy TLS</text>
+    <text x="455" y="322" text-anchor="middle" font-size="11.5" fill="#8E1B1B">(PT1, PT2)</text>
+
+    <!-- Ke B -->
+    <rect x="30" y="345" width="250" height="70" rx="8" fill="#FDECEC" stroke="#C62828" stroke-width="1.6"/>
+    <text x="155" y="368" text-anchor="middle" font-size="14" font-weight="700" fill="#8E1B1B">Kẻ B — đã vào broker</text>
+    <text x="155" y="387" text-anchor="middle" font-size="12">lộ tài khoản / broker bị chiếm</text>
+    <text x="155" y="404" text-anchor="middle" font-size="12">(thử bằng tài khoản ke-tan-cong)</text>
+    <path d="M280,380 L560,380" stroke="#C62828" stroke-width="2.4" stroke-dasharray="7 5" fill="none"/>
+    <line x1="560" y1="380" x2="644" y2="380" stroke="#C62828" stroke-width="2.4" marker-end="url(#mDo)"/>
+    <text x="590" y="372" text-anchor="middle" font-size="11" fill="#8E1B1B">đọc trangthai,</text>
+    <text x="590" y="398" text-anchor="middle" font-size="11" fill="#8E1B1B">ghi lenh (TC17, TC18)</text>
+    <text x="735" y="296" text-anchor="middle" font-size="12" font-weight="700" fill="#8E1B1B">✗ tự chế → sai_dinh_dang</text>
+    <text x="735" y="314" text-anchor="middle" font-size="12" font-weight="700" fill="#8E1B1B">✗ sửa 1 ký tự → ky_sai</text>
+    <text x="735" y="332" text-anchor="middle" font-size="12" font-weight="700" fill="#8E1B1B">✗ phát lại → nonce_cu</text>
+    <text x="735" y="350" text-anchor="middle" font-size="11.5" fill="#8E1B1B">(PT5, PT6; firmware</text>
+    <text x="735" y="366" text-anchor="middle" font-size="11.5" fill="#8E1B1B">trên Velxio: 18/18)</text>
+
+    <!-- Duong hop le -->
+    <line x1="820" y1="200" x2="894" y2="200" stroke="#2E7D32" stroke-width="2.4" marker-end="url(#mLuc)"/>
+    <text x="735" y="250" text-anchor="middle" font-size="11.5" fill="#1B5E20">lệnh server ký đúng</text>
+    <text x="735" y="266" text-anchor="middle" font-size="11.5" fill="#1B5E20">→ đi qua cả hai lớp</text>
+
+    <!-- Ke C -->
+    <rect x="30" y="445" width="250" height="70" rx="8" fill="#FDECEC" stroke="#C62828" stroke-width="1.6"/>
+    <text x="155" y="468" text-anchor="middle" font-size="14" font-weight="700" fill="#8E1B1B">Kẻ C — đứng tại cửa</text>
+    <text x="155" y="487" text-anchor="middle" font-size="12">chép thẻ, ngón giả, cạy khối</text>
+    <text x="155" y="504" text-anchor="middle" font-size="12">ngoài, cắt điện, lấy thiết bị</text>
+    <line x1="280" y1="480" x2="644" y2="480" stroke="#C62828" stroke-width="2.4" marker-end="url(#mDo)"/>
+    <rect x="650" y="430" width="420" height="100" rx="8" fill="#FFF8E6" stroke="#B07A00" stroke-width="1.6"/>
+    <text x="860" y="452" text-anchor="middle" font-size="13.5" font-weight="700" fill="#7A5300">Bảo vệ tại cửa (chặn một phần)</text>
+    <text x="668" y="473" font-size="12">chế độ 2 lớp (thẻ + vân tay trong 10 s) · khóa tạm 30 s → 60 s → 5 phút</text>
+    <text x="668" y="491" font-size="12">khối ngoài không có relay, không có bí mật · fail-secure khi mất điện</text>
+    <text x="668" y="509" font-size="12" fill="#8E1B1B">còn hở: chép UID Mifare, vân tay giả, đọc flash (rủi ro 4, 5, 6)</text>
+
+    <!-- Chu thich duoi -->
+    <text x="30" y="560" font-size="12.5"><tspan font-weight="700">Giới hạn đã biết của lớp B:</tspan> trangthai / nhatky / canhbao / ketnoi không ký (chỉ có lớp A); kẻ B vẫn giữ lệnh tối đa 90 s hoặc vứt tin</text>
+    <text x="30" y="580" font-size="12.5">(từ chối dịch vụ) — ghi ở mục rủi ro còn lại. Nguồn: bao-mat/README.md mục 2, 7, 8; bằng chứng trong bao-mat/bang-chung/.</text>
+  </g>
+</svg>

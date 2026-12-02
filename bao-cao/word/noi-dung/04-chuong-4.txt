@@ -1,0 +1,103 @@
+# CHƯƠNG 4: THIẾT KẾ FIRMWARE
+
+## 4.1. Nền tảng phần mềm trên thiết bị
+
+Firmware bản nộp (`firmware-ban-nop/sketch.ino`, khoảng 2.100 dòng) viết bằng Arduino trên nền arduino-esp32 3.3.10 / ESP-IDF 5.5, dùng FreeRTOS có sẵn trong ESP-IDF. Thư viện: MFRC522, Adafruit Fingerprint (AS608), PubSubClient 2.8 (MQTT), ArduinoJson, Adafruit GFX + ST7735, mbedTLS (TLS và HMAC-SHA256). Firmware đi từ Bài 6, giữ mọi tính năng của bài đó và thêm giao thức v2 có bảo mật. FreeRTOS cho chạy nhiều tác vụ song song có độ ưu tiên, trao đổi qua hàng đợi an toàn đa luồng và xử lý ngắt; nhóm dùng đúng ba cơ chế này để vòng lặp cửa không bao giờ phải chờ mạng.
+
+## 4.2. Năm tác vụ theo kiến trúc firmware của khuôn
+
+Slide chương 3 tr.67 mô tả kiến trúc firmware ESP32 gồm năm tác vụ: xử lý sự kiện MQTT, đọc cảm biến, điều khiển cơ cấu chấp hành theo hàng đợi lệnh, publish dữ liệu, publish keep-alive [1]. {#nam-tac-vu} cho biết mỗi tác vụ nằm ở đâu.
+
+TABLE: Năm tác vụ của khuôn ánh xạ sang firmware | 2.4,4.6,5.8 | #nam-tac-vu
+| Tác vụ | Làm gì | Ở đâu trong `sketch.ino` |
+| Thu thập (collect) | Đọc thẻ RFID, vân tay, nút Exit | `docTheMoi`, `quetVanTay`, ngắt `khiNutExitDoi` + `nutVuaNhan`, gọi trong `loop()` |
+| Điều khiển (control) | Mở / khóa chốt, lệnh từ xa, khóa tạm, 2 lớp, quản trị thẻ và vân tay | `moCua` / `khoaCua`, `xuLyLenhTuXa` → `lamLenh`, `vaoKhoaTam`, `xuLyThe` / `xuLyVanTay`, trong `loop()` |
+| Mạng (network) | WiFi + TLS + MQTT, nối lại giãn dần | `tacVuMang` (tác vụ FreeRTOS riêng, stack 16 KB) + `noiMqtt` |
+| Bộ đệm (buffer) | Hàng đợi 30 tin: `loop()` xếp vào, tác vụ mạng rút ra gửi; đầy thì bỏ tin cũ nhất; `trangthai` chỉ giữ một bản | `hangGui` + `xepHang` / `boTrangThaiTrongHang` |
+| Nhịp sống (heartbeat) | Nhịp 60 s: đổi nonce + gửi `trangthai`; keepalive MQTT 30 s + di chúc `ketnoi` | `kiemNhipNonce` (trong `loop()`) + `setKeepAlive` + LWT trong `noiMqtt` |
+NGUON: Nguồn: `firmware-ban-nop/README.md`, mục "Năm tác vụ".
+
+## 4.3. Hai luồng và hai hàng đợi
+
+Firmware chỉ có hai tác vụ chính: `loop()` và `tacVuMang` ({#luu-do-fw}). Chỉ `loop()` đụng tới nonce, danh sách thẻ, vân tay, màn hình và chốt; chỉ `tacVuMang` đụng tới WiFi, TLS, MQTT. Hai bên nối bằng hai hàng đợi FreeRTOS giữ thứ tự: `hangGui` (30 phần tử, mỗi tin tối đa 340 byte) cho tin đi ra, `hangLenh` (6 phần tử) cho lệnh thô và sự kiện "vừa nối MQTT" đi vào.
+
+Lý do tách: `mqtt.connect()` chặn vài giây khi broker không trả lời, cộng khoảng 5 s bắt tay TLS trên mô phỏng; nếu việc đó nằm cùng luồng với cửa, người bên trong bấm Exit đúng lúc ấy sẽ không ra được. `loop()` chỉ bỏ tin vào hàng đợi rồi đi tiếp, nghỉ 5 ms mỗi vòng; RC522 được hỏi mỗi 50 ms, vân tay mỗi 100 ms, nút Exit bắt bằng ngắt. Nối broker hỏng thì tác vụ mạng chờ giãn dần 2, 4, 8… tới tối đa 60 s (cộng phần ngẫu nhiên) rồi thử lại.
+
+IMG: @hinh/luu-do-firmware.png | 12 | Lưu đồ firmware: luồng cửa `loop()` và tác vụ mạng `tacVuMang` nối nhau bằng hai hàng đợi (nhóm vẽ) | #luu-do-fw
+
+## 4.4. Máy trạng thái cửa
+
+Cửa có ba chế độ: **thường**, **quản trị** và **khóa tạm** ({#may-trang-thai}, cuối chương). Quẹt thẻ master đưa cửa vào chế độ quản trị 10 s; quẹt thẻ chưa có thì thêm, thẻ đã có thì xóa (tối đa 20 thẻ). Sai 5 lần liên tiếp thì khóa tạm, mỗi lần khóa bậc tăng một và thời gian tăng dần 30 s → 60 s → 5 phút. Một lần mở đúng bằng thẻ hoặc vân tay đưa số lần sai và bậc khóa về 0; lệnh có ký `huy_khoa_tam` gửi trong lúc còn khóa cũng vậy. Nút Exit mở được ở mọi chế độ, nên khóa tạm không nhốt người trong nhà.
+
+Khóa tạm tăng dần chống dò thẻ, dò vân tay. Bậc khóa và trạng thái đang khóa được ghi vào NVS **ngay** khi vào khóa, nên rút điện hay làm thiết bị khởi động lại cũng không xóa được khóa: bật lại thì firmware báo "Khởi động lại lúc khóa tạm: khóa lại 60 giây (mức 2)" và khóa đủ thời gian (HT10).
+
+## 4.5. Dữ liệu lưu trong NVS
+
+NVS (Non-Volatile Storage) là vùng flash dạng khóa – giá trị, giữ dữ liệu qua mất điện; firmware chỉ ghi khi giá trị đổi ({#nvs}). Mẫu vân tay nằm trong AS608, không trong NVS. `K_cua` và mật khẩu MQTT nằm trong tệp cấu hình `cau-hinh.h` biên dịch vào firmware, do script `tao-cau-hinh.py` sinh từ thư mục bí mật và không đưa vào git.
+
+TABLE: Các khóa NVS của firmware | 2.2,1.6,2.4,6 | #nvs
+| Namespace | Khóa | Kiểu | Nội dung |
+| `khoacua` | `the` | mảng byte | Danh sách thẻ, 4 byte UID mỗi thẻ, tối đa 20 thẻ |
+| `khoacua` | `boot` | số 32 bit | Số lần khởi động; cùng `stt` tạo khóa duy nhất của sự kiện |
+| `khoacua` | `sai`, `muc`, `khoa` | byte | Số lần sai liên tiếp, bậc khóa tạm, đang khóa hay không |
+| `khoacua` | `hailop` | byte | Chế độ 2 lớp đang bật |
+| `khoacua-id` | `cid` | chuỗi 16 hex | Phần ngẫu nhiên của client id MQTT, sinh một lần rồi giữ cố định |
+NGUON: Nguồn: `firmware-ban-nop/sketch.ino` (các lời gọi `Preferences`).
+
+## 4.6. Chế độ 2 lớp và đóng an toàn khi mất cảm biến
+
+Khi bật chế độ 2 lớp (lệnh có ký `che_do_2_lop`), quẹt thẻ hợp lệ chỉ là lớp 1; phải đặt vân tay hợp lệ trong 10 s thì cửa mới mở, quá hạn tính một lần sai. Đây là xác thực hai yếu tố tại cửa: thẻ là "thứ mình có", vân tay là "thứ mình là", giảm rủi ro chép UID thẻ (HT12).
+
+Firmware theo dõi cảm biến lúc chạy: ba lần liền không có gói trả lời thì coi như mất cảm biến, gửi cảnh báo, cứ 30 s thử lại, cắm lại thì tự nhận. Mất cảm biến mà 2 lớp đang bật thì firmware **đóng an toàn**: 2 lớp vẫn bật, thẻ đúng không mở được (không tính sai); người nhà vào bằng nút Exit, lệnh mở có ký, hoặc quản trị tắt 2 lớp từ xa. Nếu firmware tự tắt 2 lớp, kẻ có thẻ lấy cắp chỉ cần giật dây cảm biến (đặt ở mặt ngoài) là cửa hạ xuống "chỉ cần thẻ". Ca này mới **chạy trên một bản thử** của firmware (vá thêm lệnh Serial `rutvt` / `camvt` để giả lập rút và cắm dây, vì Velxio không rút dây được): 12/12 bước đạt [BC4]; bản nộp hiện tại chưa chạy lại ca này.
+
+## 4.7. Xử lý lệnh từ xa: kiểm 10 bước
+
+Mọi tin tới topic `lenh` đi qua đúng 10 bước theo thứ tự cố định ({#muoi-buoc}). Hàm `kiemLenhTho()` của firmware làm bước 1–7 trên chuỗi payload thô, giống hệt bộ kiểm TypeScript của server và bộ kiểm Python sinh vector thử; ba cài đặt khớp nhau từng byte (mục 7.4).
+
+TABLE: Thứ tự kiểm lệnh ở thiết bị | 0.8c,6,4.4,1.6c | #muoi-buoc
+| # | Kiểm | Sai thì | Nonce |
+| 1 | Đọc được JSON, là object, `id` đúng mẫu | phản hồi `id: ""`, `sai_dinh_dang` | giữ |
+| 2 | `id` trùng tin vừa xét (bản gửi lại của QoS 1) | bỏ im lặng | giữ |
+| 3 | `lenh` có trong bảng 8 lệnh | `khong_ho_tro` | giữ |
+| 4 | Không có trường lạ; có `nonce`, `ky` đúng mẫu | `sai_dinh_dang` | giữ |
+| 5 | Tham số đủ, đúng kiểu, đúng dạng chuẩn | `sai_tham_so` | giữ |
+| 6 | Chữ ký HMAC-SHA256, so bằng hàm thời gian hằng định | `ky_sai` | giữ |
+| 7 | `nonce` bằng nonce hiện tại | `nonce_cu` | giữ |
+| 8 | **Hợp lệ**: đổi nonce ngay, xếp `trangthai` mới | | **đổi** |
+| 9 | Tới chưa quá 8 s | `qua_han`, không làm | đã đổi |
+| 10 | Làm lệnh | mã "làm xong" hoặc "không làm được" | đã đổi |
+NGUON: Nguồn: `mqtt/README.md`, mục "Thứ tự kiểm ở thiết bị".
+
+Thứ tự này có lý do bảo mật: chữ ký kiểm **trước** nonce, nếu đảo lại thì một tin giả mang nonce cũ bị ghi nhầm là "tin thật bị phát lại"; bước 4 chỉ **loại trường lạ** vì mọi thứ trong tin phải nằm trong chữ ký; nonce đổi ngay ở bước 8, **trước** khi kiểm hạn 8 s, nếu không kẻ đã ghi được một lệnh hợp lệ bị quá hạn chỉ cần phát lại nó; chữ ký so bằng cách gộp XOR từng byte, không dùng `strcmp` / `memcmp` vốn dừng ở byte khác đầu tiên và để lộ thời gian.
+
+## 4.8. Nonce và nhịp 60 giây
+
+Nonce là số 64 bit từ bộ sinh số ngẫu nhiên phần cứng (`esp_random()` hai lần), viết thành 16 ký tự hex. Thiết bị **đổi nonce ở ba lúc**: (1) mỗi lần nối MQTT, ngay khi có CONNACK, trước khi xét tin nào tới — thiết bị nối bằng phiên sạch, nên lệnh ký trước hoặc trong lúc mất mạng, kể cả tin `retained` ai đó cài vào `lenh`, đều ra `nonce_cu`; (2) khi nonce đủ 60 s tuổi, đồng hồ đếm từ lần **đổi nonce** cuối chứ không từ lần gửi `trangthai`; (3) ngay sau mỗi lệnh hợp lệ, trước khi làm lệnh.
+
+Một nonce vì vậy sống tối đa một nhịp cộng thời gian `loop()` bị chặn (hợp đồng cho phép tối đa 90 s; vòng `loop()` dài nhất đo trên Velxio chỉ 840–850 ms). Theo tài liệu ESP-IDF, RNG phần cứng chỉ ngẫu nhiên thật khi sóng RF đang bật [9]; nonce chỉ sinh sau khi đã nối WiFi nên điều kiện này luôn thỏa. Thử thực tế: 11 lần nối ở các lần chạy khác nhau trên Velxio ra 11 nonce "vừa nối" khác nhau [BC4]. Hàng gửi chỉ giữ **một** `trangthai` (bản mang nonce cũ bị bỏ, không gửi bù), và client id cố định `khoacua-<cửa>-<16 hex ngẫu nhiên>` giữ trong NVS, để di chúc `offline` của phiên cũ không đè `online` của phiên mới sau khi mất điện.
+
+## 4.9. Tiết kiệm năng lượng
+
+Thiết bị dùng điện lưới, mục tiêu là **mát và bền**, không phải kéo dài thời gian pin. Theo datasheet ESP32, phát WiFi khoảng 240 mA, thu 95–100 mA, modem sleep 20–68 mA tùy tần số CPU, light sleep khoảng 0,8 mA [8] ({#tiet-kiem}).
+
+TABLE: Các biện pháp tiết kiệm năng lượng | 3.6,4.6,5.6 | #tiet-kiem
+| Biện pháp | Trạng thái | Vì sao |
+| Modem sleep (WiFi ngủ giữa các beacon, vẫn giữ kết nối) | Có: `WiFi.setSleep(true)` | Vẫn nhận lệnh MQTT, trễ thêm tối đa khoảng một chu kỳ DTIM |
+| Hạ CPU xuống 80 MHz | Có cho mạch thật (`TAN_SO_CPU_MHZ 80`); bản Velxio 240 MHz | Mức thấp nhất WiFi còn chạy; thời gian bắt tay TLS ở 80 MHz phải đo trên ESP32 thật |
+| Tắt đèn nền TFT khi không dùng | Có: sau 30 s | Tải liên tục lớn thứ hai sau ESP32 |
+| Light sleep, deep sleep | **Không dùng**; automatic light sleep **chưa thử** | Deep sleep mất kết nối; light sleep thủ công làm treo `loop()` |
+NGUON: Nguồn: `bao-cao/phan-cung.md` mục 4.5.
+
+Khuôn gợi ý "light sleep or power save mode"; nhóm mới làm power save ở mức modem sleep, vì khóa phải phản hồi ngay khi quẹt thẻ và giữ kết nối nhận lệnh. Lập luận này **chưa đủ** để loại light sleep: ESP-IDF có automatic light sleep (`esp_pm_configure` với `light_sleep_enable = true`, cần tickless idle), chip tự ngủ khi mọi tác vụ rảnh mà vẫn giữ liên kết WiFi theo DTIM [9]. Nhóm chưa thử chế độ này và **chưa có số đo dòng** cho cả ba biện pháp đang dùng; số liệu trên lấy từ datasheet. Trên Velxio, ép 80 MHz cho thời gian bắt tay TLS như ở 240 MHz (5,6–6,2 s so với 5,3–6,2 s), chứng tỏ QEMU không đổi tốc độ theo tần số; kết luận về 80 MHz và về dòng tiêu thụ chỉ có được khi đo trên mạch thật ({#do-mach}).
+
+## 4.10. Watchdog cho vòng lặp cửa
+
+Nếu ESP32 treo đúng lúc chốt đang hút thì relay hút mãi (mục 3.6). Firmware bật **Task Watchdog Timer (TWDT)** của ESP-IDF cho tác vụ chạy `loop()`: `batWatchdog()` cuối `setup()` gọi `esp_task_wdt_add(NULL)`, hạn **10 s**, luôn bật `trigger_panic`; đầu mỗi vòng `loop()` gọi `choAnWatchdog()` và đo khoảng cách lớn nhất giữa hai lần (`vong_max`). Hạn 10 s dài hơn lần chặn `loop()` lâu nhất có thật (bước lưu mẫu vân tay gọi 4 lệnh AS608, mỗi lệnh chờ tối đa 1 s). Velxio có TWDT nhưng không khởi tạo nên firmware gọi `esp_task_wdt_init` (đã chạy); trên mạch thật TWDT đã khởi tạo sẵn nên firmware gọi `esp_task_wdt_reconfigure` — nhánh này đã biên dịch và chạy trên QEMU với cấu hình như mạch thật (đổi cấu hình trả OK, hạn 10 s) [BC22], **chưa chạy trên ESP32 thật**.
+
+Kết quả trên Velxio: chạy thường 249 s và 211 s không khởi động lại oan, vòng `loop()` dài nhất 840 ms và 850 ms; lệnh Serial thử `treo` (hút relay rồi treo `loop()`) làm watchdog khởi động lại thiết bị sau **10,5 s**, `setup()` in lý do "Watchdog (treo)" và gửi sự kiện `khoi_dong` [BC4]. Việc relay nhả sau đó mới suy ra từ thiết kế (jumper H), chưa quan sát trên mạch thật.
+
+## 4.11. Tự kiểm và giới hạn của firmware
+
+Lệnh Serial `tukiem` chạy 52 ca vector thử nhúng trong firmware (10 lệnh hợp lệ, 3 phản hồi, 29 ca sai, 10 tin thô) bằng **chính** bộ đọc JSON và `kiemLenhTho()` của firmware, so mã kết quả lẫn id phản hồi với `mqtt/vector-thu.json` do Python sinh: 52/52 ở mọi lần chạy, kể cả các ca mà bộ đọc JSON dễ lệch nhau (số viết `7.0`, khóa trùng, `NaN`, CRLF). Vì bộ nhớ cố định, firmware có vài giới hạn mà bộ kiểm trên máy tính không có: payload `lenh` quá 512 byte thì từ chối (`sai_dinh_dang`), JSON lồng quá 8 tầng thì không đọc (stack `loop()` không đổi khi gửi tin 8, 9, 32 tầng), hàng lệnh đầy 6 tin thì bỏ tin; chỉ tin rác mới chạm tới các giới hạn này, lệnh do server ký dài khoảng 150 byte. Trong phiên chạy ngâm 32 phút, heap trống 120–125 KB không trôi theo thời gian, stack tác vụ mạng dùng tối đa khoảng 5 KB trên 16 KB, kết nối TLS chiếm khoảng 26,7 KB heap [BC4].
+
+IMGL: @hinh/may-trang-thai.png | 24 | Máy trạng thái cửa của firmware bản nộp (nhóm vẽ) | #may-trang-thai

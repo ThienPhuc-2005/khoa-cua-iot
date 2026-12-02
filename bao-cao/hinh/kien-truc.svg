@@ -1,0 +1,215 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1200" height="830" viewBox="0 0 1200 830" role="img" aria-labelledby="tieu-de mo-ta">
+  <title id="tieu-de">Kiến trúc hệ thống khóa cửa vân tay + RFID</title>
+  <desc id="mo-ta">Ba phần theo khuôn chương 5: thiết bị ESP32, dịch vụ MQTT trên máy chủ (broker TLS + ACL, xác thực, thu thập, điều khiển, keep_alive), web app. Mũi tên đỏ là gửi đi, xanh là nhận về, xám là HTTP nội bộ.</desc>
+  <defs>
+    <marker id="mDo" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto"><path d="M0,0 L10,5 L0,10 z" fill="#C0392B"/></marker>
+    <marker id="mXanh" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto"><path d="M0,0 L10,5 L0,10 z" fill="#1F5FBF"/></marker>
+    <marker id="mXam" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto"><path d="M0,0 L10,5 L0,10 z" fill="#555555"/></marker>
+  </defs>
+  <rect x="0" y="0" width="1200" height="830" fill="#FFFFFF"/>
+  <g font-family="Segoe UI, Arial, Helvetica, sans-serif" fill="#1F2328">
+
+    <!-- Tieu de -->
+    <text x="600" y="32" text-anchor="middle" font-size="20" font-weight="700">Kiến trúc hệ thống khóa cửa vân tay + RFID — 3 phần theo khuôn chương 5</text>
+    <text x="600" y="54" text-anchor="middle" font-size="12.5" fill="#555555">Đỏ: gửi đi (publish) · Xanh: nhận về (subscribe) · Xám: HTTP nội bộ · Mọi kết nối MQTT đều qua TLS, mỗi bên một tài khoản</text>
+
+    <!-- ===================== PHAN 1 ===================== -->
+    <rect x="10" y="70" width="262" height="622" rx="10" fill="#F5F9FF" stroke="#2B5C9E" stroke-width="1.6" stroke-dasharray="7 5"/>
+    <text x="141" y="92" text-anchor="middle" font-size="14.5" font-weight="700" fill="#2B5C9E">PHẦN 1 — THIẾT BỊ</text>
+
+    <rect x="24" y="104" width="234" height="80" rx="6" fill="#FFFFFF" stroke="#2B5C9E"/>
+    <text x="141" y="122" text-anchor="middle" font-size="13" font-weight="700">Đầu vào</text>
+    <text x="36" y="140" font-size="12">RC522: thẻ 13,56 MHz (SPI)</text>
+    <text x="36" y="157" font-size="12">AS608: vân tay (UART2, 57600)</text>
+    <text x="36" y="174" font-size="12">Nút Exit: GPIO32, ngắt</text>
+    <line x1="141" y1="184" x2="141" y2="198" stroke="#555555" stroke-width="1.6" marker-end="url(#mXam)"/>
+
+    <rect x="24" y="200" width="234" height="402" rx="6" fill="#FFFFFF" stroke="#2B5C9E" stroke-width="1.4"/>
+    <text x="141" y="219" text-anchor="middle" font-size="13" font-weight="700">ESP32 DevKit V1 · FreeRTOS</text>
+
+    <rect x="34" y="230" width="214" height="150" rx="5" fill="#EAF1FB" stroke="#9DB7DD"/>
+    <text x="141" y="247" text-anchor="middle" font-size="12" font-weight="700">loop(): luồng cửa</text>
+    <text x="44" y="265" font-size="12">• đọc thẻ, vân tay, nút Exit</text>
+    <text x="44" y="281" font-size="12">• relay, còi, màn TFT</text>
+    <text x="44" y="297" font-size="12">• kiểm lệnh 10 bước</text>
+    <text x="58" y="313" font-size="12">(HMAC-SHA256 + nonce)</text>
+    <text x="44" y="329" font-size="12">• nhịp 60 s: đổi nonce,</text>
+    <text x="58" y="345" font-size="12">gửi trangthai</text>
+    <text x="44" y="361" font-size="12">• khóa tạm, chế độ 2 lớp</text>
+
+    <line x1="74" y1="418" x2="74" y2="384" stroke="#555555" stroke-width="1.4" marker-end="url(#mXam)"/>
+    <line x1="208" y1="382" x2="208" y2="416" stroke="#555555" stroke-width="1.4" marker-end="url(#mXam)"/>
+    <text x="141" y="405" text-anchor="middle" font-size="11" fill="#555555">2 hàng đợi FreeRTOS</text>
+
+    <rect x="34" y="420" width="214" height="114" rx="5" fill="#EAF1FB" stroke="#9DB7DD"/>
+    <text x="141" y="437" text-anchor="middle" font-size="12" font-weight="700">Tác vụ mạng (FreeRTOS)</text>
+    <text x="44" y="455" font-size="12">• WiFi + MQTT qua TLS 1.2</text>
+    <text x="44" y="471" font-size="12">• tự nối lại, phiên sạch</text>
+    <text x="44" y="487" font-size="12">• hàng đợi gửi 30 tin</text>
+    <text x="58" y="503" font-size="12">(mất mạng thì gửi bù)</text>
+    <text x="44" y="519" font-size="12">• lệnh tới → hàng đợi lệnh</text>
+
+    <text x="36" y="553" font-size="11.5" fill="#333333">NVS: thẻ, số boot, bậc khóa tạm</text>
+    <text x="36" y="570" font-size="11.5" fill="#333333">Chỉ giữ K_cua của chính cửa này</text>
+    <text x="36" y="587" font-size="11.5" fill="#333333">Không mở cổng nghe, không OTA</text>
+    <line x1="141" y1="602" x2="141" y2="616" stroke="#555555" stroke-width="1.6" marker-end="url(#mXam)"/>
+
+    <rect x="24" y="618" width="234" height="64" rx="6" fill="#FFFFFF" stroke="#2B5C9E"/>
+    <text x="141" y="636" text-anchor="middle" font-size="13" font-weight="700">Đầu ra</text>
+    <text x="36" y="653" font-size="12">Relay → chốt G51 12 V (mở 4 s)</text>
+    <text x="36" y="670" font-size="12">Còi · màn TFT 1,8 inch</text>
+
+    <!-- ===================== BROKER ===================== -->
+    <rect x="390" y="150" width="220" height="472" rx="10" fill="#FFF7EE" stroke="#C26A12" stroke-width="1.6"/>
+    <text x="500" y="172" text-anchor="middle" font-size="14.5" font-weight="700" fill="#A65A0E">BROKER MQTT RIÊNG</text>
+    <text x="500" y="190" text-anchor="middle" font-size="11.5" fill="#6B4A1F">Mosquitto 2.0.22 · Docker (WSL)</text>
+    <text x="500" y="206" text-anchor="middle" font-size="11.5" fill="#6B4A1F">TLS :8883 · ACL %u · cấm ẩn danh</text>
+
+    <rect x="402" y="222" width="196" height="60" rx="5" fill="#FFFFFF" stroke="#E0A060"/>
+    <text x="500" y="240" text-anchor="middle" font-size="12" font-weight="700">XÁC THỰC</text>
+    <text x="500" y="257" text-anchor="middle" font-size="11.5">CONNECT: tên + mật khẩu</text>
+    <text x="500" y="273" text-anchor="middle" font-size="11.5">CONNACK 0 = PASS · 5 = FAIL</text>
+
+    <rect x="402" y="310" width="196" height="60" rx="5" fill="#FFFFFF" stroke="#E0A060"/>
+    <text x="500" y="328" text-anchor="middle" font-size="12" font-weight="700">THU THẬP</text>
+    <text x="500" y="345" text-anchor="middle" font-size="11.5">nhatky · canhbao</text>
+    <text x="500" y="361" text-anchor="middle" font-size="11.5">trangthai (giữ lại, có nonce)</text>
+
+    <rect x="402" y="400" width="196" height="60" rx="5" fill="#FFFFFF" stroke="#E0A060"/>
+    <text x="500" y="418" text-anchor="middle" font-size="12" font-weight="700">ĐIỀU KHIỂN</text>
+    <text x="500" y="435" text-anchor="middle" font-size="11.5">lenh: ký HMAC + nonce</text>
+    <text x="500" y="451" text-anchor="middle" font-size="11.5">phanhoi: thiết bị ký</text>
+
+    <rect x="402" y="500" width="196" height="60" rx="5" fill="#FFFFFF" stroke="#E0A060"/>
+    <text x="500" y="518" text-anchor="middle" font-size="12" font-weight="700">KEEP_ALIVE</text>
+    <text x="500" y="535" text-anchor="middle" font-size="11.5">ketnoi: di chúc LWT</text>
+    <text x="500" y="551" text-anchor="middle" font-size="11.5">keepalive MQTT · nhịp 60 s</text>
+
+    <text x="500" y="586" text-anchor="middle" font-size="11" fill="#6B4A1F">Kiểm thử broker: 36/36 + 9/9 (45/45) đạt</text>
+    <text x="500" y="603" text-anchor="middle" font-size="11" fill="#6B4A1F">không WebSocket, không $SYS</text>
+
+    <!-- Mui ten P1 <-> broker -->
+    <line x1="260" y1="244" x2="400" y2="244" stroke="#C0392B" stroke-width="1.8" marker-end="url(#mDo)"/>
+    <text x="330" y="238" text-anchor="middle" font-size="11" fill="#C0392B">(1a) tên + mật khẩu</text>
+    <line x1="400" y1="262" x2="260" y2="262" stroke="#1F5FBF" stroke-width="1.8" marker-end="url(#mXanh)"/>
+    <text x="330" y="278" text-anchor="middle" font-size="11" fill="#1F5FBF">(1b) CONNACK</text>
+
+    <line x1="260" y1="340" x2="400" y2="340" stroke="#C0392B" stroke-width="1.8" marker-end="url(#mDo)"/>
+    <text x="330" y="334" text-anchor="middle" font-size="11" fill="#C0392B">(2a) gửi sự kiện</text>
+
+    <line x1="400" y1="422" x2="260" y2="422" stroke="#1F5FBF" stroke-width="1.8" marker-end="url(#mXanh)"/>
+    <text x="330" y="416" text-anchor="middle" font-size="11" fill="#1F5FBF">(3b) nhận lenh</text>
+    <line x1="260" y1="440" x2="400" y2="440" stroke="#C0392B" stroke-width="1.8" marker-end="url(#mDo)"/>
+    <text x="330" y="456" text-anchor="middle" font-size="11" fill="#C0392B">(3c) phanhoi có ký</text>
+
+    <line x1="260" y1="530" x2="400" y2="530" stroke="#C0392B" stroke-width="1.8" marker-end="url(#mDo)"/>
+    <text x="330" y="524" text-anchor="middle" font-size="11" fill="#C0392B">(4a) LWT · nhịp 60 s</text>
+
+    <!-- Mui ten broker <-> P2 -->
+    <line x1="730" y1="244" x2="600" y2="244" stroke="#C0392B" stroke-width="1.8" marker-end="url(#mDo)"/>
+    <text x="665" y="238" text-anchor="middle" font-size="11" fill="#C0392B">(1c) CONNECT</text>
+    <line x1="600" y1="262" x2="730" y2="262" stroke="#1F5FBF" stroke-width="1.8" marker-end="url(#mXanh)"/>
+    <text x="665" y="278" text-anchor="middle" font-size="11" fill="#1F5FBF">CONNACK</text>
+
+    <line x1="600" y1="340" x2="730" y2="340" stroke="#1F5FBF" stroke-width="1.8" marker-end="url(#mXanh)"/>
+    <text x="665" y="334" text-anchor="middle" font-size="11" fill="#1F5FBF">(2b) nhận tin</text>
+
+    <line x1="730" y1="422" x2="600" y2="422" stroke="#C0392B" stroke-width="1.8" marker-end="url(#mDo)"/>
+    <text x="665" y="416" text-anchor="middle" font-size="11" fill="#C0392B">(3a) lenh đã ký</text>
+    <line x1="600" y1="440" x2="730" y2="440" stroke="#1F5FBF" stroke-width="1.8" marker-end="url(#mXanh)"/>
+    <text x="665" y="456" text-anchor="middle" font-size="11" fill="#1F5FBF">(3d) phanhoi</text>
+
+    <line x1="600" y1="530" x2="730" y2="530" stroke="#1F5FBF" stroke-width="1.8" marker-end="url(#mXanh)"/>
+    <text x="665" y="524" text-anchor="middle" font-size="11" fill="#1F5FBF">(4b) ketnoi, nhịp</text>
+
+    <!-- ===================== PHAN 2 ===================== -->
+    <rect x="720" y="150" width="220" height="542" rx="10" fill="#F2FAF4" stroke="#2E7D46" stroke-width="1.6" stroke-dasharray="7 5"/>
+    <text x="830" y="172" text-anchor="middle" font-size="14.5" font-weight="700" fill="#2E7D46">PHẦN 2 — DỊCH VỤ MQTT</text>
+    <text x="830" y="190" text-anchor="middle" font-size="11.5" fill="#24563A">server Node · tài khoản may-chu</text>
+    <text x="830" y="206" text-anchor="middle" font-size="11.5" fill="#24563A">trên máy chủ (laptop)</text>
+
+    <rect x="732" y="222" width="196" height="60" rx="5" fill="#FFFFFF" stroke="#7DBB8F"/>
+    <text x="830" y="240" text-anchor="middle" font-size="12" font-weight="700">Xác thực</text>
+    <text x="830" y="257" text-anchor="middle" font-size="11.5">broker kiểm tài khoản + ACL</text>
+    <text x="830" y="273" text-anchor="middle" font-size="11.5">sai → CONNACK 5, ghi log</text>
+
+    <rect x="732" y="310" width="196" height="60" rx="5" fill="#FFFFFF" stroke="#7DBB8F"/>
+    <text x="830" y="328" text-anchor="middle" font-size="12" font-weight="700">Thu thập (máy ghi)</text>
+    <text x="830" y="345" text-anchor="middle" font-size="11.5">nhatky, canhbao → SQLite</text>
+    <text x="830" y="361" text-anchor="middle" font-size="11.5">ghi cả khi đóng trình duyệt</text>
+
+    <rect x="732" y="400" width="196" height="60" rx="5" fill="#FFFFFF" stroke="#7DBB8F"/>
+    <text x="830" y="418" text-anchor="middle" font-size="12" font-weight="700">Điều khiển</text>
+    <text x="830" y="435" text-anchor="middle" font-size="11.5">ký lệnh HMAC-SHA256</text>
+    <text x="830" y="451" text-anchor="middle" font-size="11.5">sổ nonce, kiểm phanhoi</text>
+
+    <rect x="732" y="500" width="196" height="60" rx="5" fill="#FFFFFF" stroke="#7DBB8F"/>
+    <text x="830" y="518" text-anchor="middle" font-size="12" font-weight="700">Keep_alive</text>
+    <text x="830" y="535" text-anchor="middle" font-size="11.5">online/offline theo LWT</text>
+    <text x="830" y="551" text-anchor="middle" font-size="11.5">quá 120 s im lặng = treo</text>
+
+    <line x1="830" y1="562" x2="830" y2="594" stroke="#555555" stroke-width="1.6" marker-end="url(#mXam)"/>
+    <text x="840" y="583" font-size="11" fill="#555555">đọc/ghi SQL</text>
+    <path d="M770,606 L770,656 A60,10 0 0 0 890,656 L890,606" fill="#FFFFFF" stroke="#2E7D46" stroke-width="1.4"/>
+    <ellipse cx="830" cy="606" rx="60" ry="10" fill="#E7F4EA" stroke="#2E7D46" stroke-width="1.4"/>
+    <text x="830" y="636" text-anchor="middle" font-size="12" font-weight="700">SQLite</text>
+    <text x="830" y="652" text-anchor="middle" font-size="11">nhat-ky.sqlite</text>
+
+    <!-- Mui ten P2 <-> P3 (HTTP) -->
+    <line x1="942" y1="284" x2="1018" y2="284" stroke="#555555" stroke-width="1.8" marker-end="url(#mXam)"/>
+    <text x="980" y="278" text-anchor="middle" font-size="11" fill="#555555">SSE</text>
+    <line x1="1018" y1="422" x2="942" y2="422" stroke="#555555" stroke-width="1.8" marker-end="url(#mXam)"/>
+    <text x="980" y="416" text-anchor="middle" font-size="11" fill="#555555">lệnh</text>
+    <line x1="1018" y1="560" x2="942" y2="560" stroke="#555555" stroke-width="1.8" marker-end="url(#mXam)"/>
+    <text x="980" y="554" text-anchor="middle" font-size="11" fill="#555555">truy vấn</text>
+
+    <!-- ===================== PHAN 3 ===================== -->
+    <rect x="1010" y="150" width="180" height="542" rx="10" fill="#F8F3FC" stroke="#6B3FA0" stroke-width="1.6" stroke-dasharray="7 5"/>
+    <text x="1100" y="172" text-anchor="middle" font-size="14.5" font-weight="700" fill="#6B3FA0">PHẦN 3 — WEB APP</text>
+    <text x="1100" y="190" text-anchor="middle" font-size="11.5" fill="#4E2D78">trình duyệt (React)</text>
+    <text x="1100" y="206" text-anchor="middle" font-size="11.5" fill="#4E2D78">chỉ nói chuyện với server</text>
+
+    <rect x="1020" y="218" width="160" height="40" rx="5" fill="#FFFFFF" stroke="#B79AD6"/>
+    <text x="1100" y="242" text-anchor="middle" font-size="12">Đăng nhập</text>
+    <rect x="1020" y="264" width="160" height="40" rx="5" fill="#FFFFFF" stroke="#B79AD6"/>
+    <text x="1100" y="288" text-anchor="middle" font-size="12">Nhật ký trực tiếp</text>
+    <rect x="1020" y="310" width="160" height="40" rx="5" fill="#FFFFFF" stroke="#B79AD6"/>
+    <text x="1100" y="334" text-anchor="middle" font-size="12">Biểu đồ, thống kê</text>
+    <rect x="1020" y="356" width="160" height="40" rx="5" fill="#FFFFFF" stroke="#B79AD6"/>
+    <text x="1100" y="380" text-anchor="middle" font-size="12">Phân tích dữ liệu</text>
+    <rect x="1020" y="402" width="160" height="40" rx="5" fill="#FFFFFF" stroke="#B79AD6"/>
+    <text x="1100" y="426" text-anchor="middle" font-size="12">Điều khiển cửa</text>
+    <rect x="1020" y="448" width="160" height="40" rx="5" fill="#FFFFFF" stroke="#B79AD6"/>
+    <text x="1100" y="472" text-anchor="middle" font-size="12">Quản lý thẻ, vân tay</text>
+    <rect x="1020" y="494" width="160" height="40" rx="5" fill="#FFFFFF" stroke="#B79AD6"/>
+    <text x="1100" y="518" text-anchor="middle" font-size="12">Cảnh báo bảo mật</text>
+    <rect x="1020" y="540" width="160" height="40" rx="5" fill="#FFFFFF" stroke="#B79AD6"/>
+    <text x="1100" y="564" text-anchor="middle" font-size="12">Truy vấn CSDL, CSV</text>
+
+    <text x="1100" y="612" text-anchor="middle" font-size="11" fill="#555555">Không nối broker,</text>
+    <text x="1100" y="628" text-anchor="middle" font-size="11" fill="#555555">không giữ khóa HMAC</text>
+    <text x="1100" y="644" text-anchor="middle" font-size="11" fill="#555555">hay mật khẩu MQTT</text>
+
+    <!-- ===================== CHAN TRANG: doi chieu khuon ===================== -->
+    <rect x="10" y="708" width="380" height="110" rx="8" fill="#F5F9FF" stroke="#2B5C9E"/>
+    <text x="22" y="728" font-size="12.5" font-weight="700" fill="#2B5C9E">Khuôn Part 1 → nhóm làm</text>
+    <text x="22" y="747" font-size="11.5">1) Firmware: task thu thập + điều khiển (loop()),</text>
+    <text x="40" y="763" font-size="11.5">task mạng FreeRTOS; tiết kiệm điện: modem sleep</text>
+    <text x="22" y="779" font-size="11.5">2) Phần cứng: sơ đồ khối, nối dây, nguồn, BOM,</text>
+    <text x="40" y="795" font-size="11.5">ngân sách dòng, hộp (xem phan-cung.md)</text>
+
+    <rect x="410" y="708" width="380" height="110" rx="8" fill="#F2FAF4" stroke="#2E7D46"/>
+    <text x="422" y="728" font-size="12.5" font-weight="700" fill="#2E7D46">Khuôn Part 2 → nhóm làm</text>
+    <text x="422" y="747" font-size="11.5">1) Xác thực: tài khoản broker trong TLS (CONNACK)</text>
+    <text x="422" y="763" font-size="11.5">2) Thu thập: máy ghi nhatky → SQLite</text>
+    <text x="422" y="779" font-size="11.5">3) Điều khiển: server ký HMAC-SHA256 + nonce</text>
+    <text x="422" y="795" font-size="11.5">4) Keep_alive: di chúc LWT + trangthai 60 s</text>
+
+    <rect x="810" y="708" width="380" height="110" rx="8" fill="#F8F3FC" stroke="#6B3FA0"/>
+    <text x="822" y="728" font-size="12.5" font-weight="700" fill="#6B3FA0">Khuôn Part 3 → nhóm làm</text>
+    <text x="822" y="747" font-size="11.5">1) Hiển thị, biểu đồ (SSE, thống kê)</text>
+    <text x="822" y="763" font-size="11.5">2) Quản lý dữ liệu: truy vấn SQL, xuất CSV</text>
+    <text x="822" y="779" font-size="11.5">3) GUI điều khiển: lệnh được ký ở server</text>
+    <text x="822" y="795" font-size="11.5">4) Phân tích + thêm: đăng nhập, quản lý thẻ</text>
+  </g>
+</svg>

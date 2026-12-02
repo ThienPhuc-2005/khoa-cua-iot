@@ -1,0 +1,237 @@
+# KẾT QUẢ ĐẠT ĐƯỢC
+
+Chương này trình bày những kết quả và phép thử mà nhóm đã làm ra. Mọi phép thử trên thiết bị đều chạy trên mô phỏng Velxio, trong đó ESP32 chạy bằng QEMU, còn RC522 và AS608 là hai chip mô phỏng do nhóm tự viết. Nhóm có một thiết bị giả viết bằng TypeScript chạy trong server, dùng làm cửa thứ hai và làm đường dự phòng khi demo. Broker MQTT và giao diện web thì chạy thật trên laptop của nhóm.
+
+## Sản phẩm đã làm được
+
+Sản phẩm gồm 3 phần: Phần 1 là thiết bị, Phần 2 là dịch vụ MQTT có xác thực, Phần 3 là ứng dụng web. Nhóm đã làm cả 3 phần, mỗi phần dưới đây sẽ ghi lại nó làm được gì và làm tới mức nào.
+
+### Phần 1 Thiết bị khóa cửa dùng ESP32
+
+Thiết bị khóa cửa dùng ESP32 làm bộ điều khiển chính. ESP32 kiểm tra người đứng ở cửa có được phép vào hay không, sau đó điều khiển relay để đóng mở chốt khóa điện. Tình trạng của cửa được hiện lên một màn hình nhỏ đặt ngay tại cửa để người dùng biết cửa đang khóa hay đang mở.
+
+Người dùng có 4 cách để mở cửa: quẹt thẻ RFID, đặt vân tay, bấm nút Exit ở phía trong nhà, mở từ xa qua web. Muốn thêm thẻ mới thì quẹt thẻ master trước, sau đó quẹt thẻ mới, thẻ mới sẽ được đưa vào danh sách được phép mở cửa. Nếu quẹt thẻ hoặc đặt vân tay sai 5 lần liên tiếp thì cửa sẽ bị khóa tạm. Thời gian khóa tăng dần, lần đầu là 30 giây, lần sau là 60 giây, rồi lên 5 phút. Mức khóa này được lưu vào bộ nhớ của ESP32, mất điện cũng không bị xóa, nên rút điện rồi cắm lại cũng không thoát được. Trong lúc cửa đang bị khóa tạm, người ở trong nhà vẫn bấm nút Exit để ra ngoài được, không bị nhốt bên trong. Thiết bị còn có chế độ hai lớp, khi bật chế độ này người dùng phải quẹt thẻ rồi đặt vân tay trong vòng 10 giây thì cửa mới mở được.
+
+Thiết bị nói chuyện với server qua broker MQTT. Đường truyền giữa thiết bị và broker được mã hóa bằng TLS, và thiết bị chỉ chấp nhận broker có chứng chỉ do nhóm cấp, nên broker giả mạo không kết nối được. Mỗi lệnh gửi từ web xuống đều phải có chữ ký HMAC-SHA256 kèm một con số dùng một lần gọi là nonce. Con số này do chính thiết bị tạo ra và đổi mới sau mỗi lệnh, nên nếu ai đó ghi lại một lệnh cũ rồi gửi lại thì lệnh đó sẽ bị từ chối. Thiết bị chỉ làm theo lệnh khi chữ ký và nonce đều đúng, và câu trả lời gửi về server cũng được ký như vậy.
+
+Bằng các lệnh có ký này, quản trị viên có thể thêm hoặc xóa thẻ, đăng ký hoặc xóa vân tay, bật tắt chế độ hai lớp và hủy khóa tạm ngay trên web. Mỗi khi có người ra vào hoặc có chuyện bất thường, thiết bị gửi nhật ký và cảnh báo lên server, còn trạng thái của cửa thì gửi đều đặn 60 giây một lần. Khi thiết bị mất kết nối đột ngột, broker tự báo cho server biết thiết bị đã offline nhờ cơ chế Last Will and Testament của MQTT, thường gọi tắt là LWT. Nếu mất mạng, cửa vẫn mở bằng thẻ, vân tay và nút Exit như bình thường, các sự kiện được giữ lại trong hàng chờ và gửi bù lên server khi có mạng lại.
+
+Chương trình trên ESP32 được chia thành 5 tác vụ chạy song song trên FreeRTOS, mỗi tác vụ lo một việc là đọc thẻ và vân tay, điều khiển cửa, kết nối mạng, gửi hàng chờ và gửi trạng thái định kỳ. Nhờ chia như vậy nên khi mạng chậm thì việc mở cửa tại chỗ không bị ảnh hưởng. Thiết bị còn có watchdog, nếu chương trình bị treo quá 10 giây thì ESP32 tự khởi động lại và cửa trở về trạng thái khóa.
+
+Trên Velxio, nhóm cho firmware tự kiểm tra bộ ký lệnh bằng 52 trường hợp thử soạn sẵn, kết quả đạt cả 52. Bộ nhớ RAM còn trống khoảng 120 KB, lúc thấp nhất vẫn còn 108 KB, nên không có nguy cơ thiếu bộ nhớ. Nhóm cũng đã chuẩn bị sẵn một bản firmware cho mạch thật, dùng màn hình ST7735 và cho CPU chạy ở 80 MHz để tiết kiệm điện. Bản này đã biên dịch được, không có lỗi, và chạy trên QEMU tới hết phần khởi động, nhưng chưa được nạp lên ESP32 thật.
+
+Phần cứng hiện mới dừng ở bản vẽ. Nhóm đã vẽ sơ đồ khối, sơ đồ nối dây, sơ đồ nguyên lý, bản mạch in PCB hai lớp sơ bộ, sơ đồ cấp nguồn kèm bảng tính dòng điện cho từng linh kiện và bản vẽ hộp. Nhóm chưa hàn mạch, chưa đặt làm PCB và chưa làm hộp.
+
+HINH: ../anh/03-mo-phong.png | Firmware chạy trên Velxio, màn hình của cửa đang hiện chữ DANG MO
+
+### Phần 2 Dịch vụ MQTT có xác thực
+
+Nhóm không dùng broker công cộng mà tự dựng broker Mosquitto chạy trong Docker trên laptop. Broker chỉ mở một cổng 8883 có mã hóa TLS, cổng 1883 không mã hóa đã được tắt hẳn. Broker không cho kết nối ẩn danh, mỗi cửa và server đều có tài khoản riêng với mật khẩu ngẫu nhiên. Nhóm dùng thêm danh sách phân quyền ACL để mỗi cửa chỉ được đọc và ghi các topic của chính nó, không đụng được tới topic của cửa khác.
+
+Môn học yêu cầu dịch vụ MQTT phải có 4 chức năng và broker của nhóm có đủ cả 4. Xác thực được làm bằng tài khoản riêng đi kèm TLS. Thu thập dữ liệu do server lo, server có một chương trình ghi lại mọi tin nhắn vào cơ sở dữ liệu SQLite kể cả khi không có ai mở web. Điều khiển được làm bằng lệnh có chữ ký và nonce như ở Phần 1. Giữ kết nối được làm bằng LWT cùng bản tin trạng thái gửi 60 giây một lần.
+
+Để chắc broker chặn đúng những gì cần chặn, nhóm viết 45 trường hợp thử. Phần lớn là các cách vào trái phép phải bị từ chối, một số ít kiểm tra người có quyền thì vẫn vào được bình thường. Lần chạy cuối ngày 12/10/2026 đạt cả 45/45, kết quả theo từng nhóm ở Bảng 1.
+
+BANG: Kết quả kiểm thử broker theo từng nhóm trường hợp
+| Nhóm trường hợp | Kiểm tra gì | Kết quả |
+| Xác thực, 6 trường hợp | Kết nối ẩn danh, sai mật khẩu, tài khoản không tồn tại đều bị từ chối. Đúng mật khẩu thì vào được. Cổng 1883 từ chối cả khi đúng mật khẩu | 6/6 |
+| Quyền ghi, 7 trường hợp | Cửa tự gửi lệnh cho chính mình, giả trạng thái của server, ghi sang topic của cửa khác hoặc nhà khác. Tất cả đều bị chặn | 7/7 |
+| Quyền đọc, 8 trường hợp | Cửa đọc lệnh của cửa khác, đăng ký nghe toàn bộ topic, đọc topic hệ thống của broker, đặt LWT giả cho cửa khác. Tất cả đều bị chặn | 8/8 |
+| TLS, 8 trường hợp | Chứng chỉ của CA khác, sai tên máy, TLS 1.1 và bộ mã cũ không có forward secrecy đều bị từ chối. TLS 1.2 và 1.3 được nhận. Broker giả mạo bị phát hiện | 8/8 |
+| Cổng và container, 7 trường hợp | Chỉ cổng 8883 được mở và chỉ nghe trên chính laptop. Velxio vào được cổng 8883 nhưng không vào được 1883. Container của broker không chạy bằng root, hệ thống tệp chỉ đọc. Mỗi lần chặn đều được ghi log | 7/7 |
+| Thử từ Windows, 9 trường hợp | Thư viện paho và mqtt.js kết nối được qua cổng 8883. Sai mật khẩu, CA khác, sai tên máy đều bị từ chối. Cổng 1883 và địa chỉ IP của WSL đều đóng | 9/9 |
+| Tổng |  | 45/45 |
+NGUON: Nguồn: kết quả kiểm thử broker của nhóm ngày 12/10/2026.
+
+### Phần 3 Ứng dụng web
+
+Ứng dụng web gồm một server viết bằng Node.js và giao diện viết bằng React. Trình duyệt không kết nối thẳng tới broker và không giữ khóa bí mật nào. Mọi lệnh đều đi qua server, server ký lệnh rồi mới gửi lên broker. Dữ liệu mới từ thiết bị được server đẩy xuống trình duyệt ngay bằng SSE nên người dùng không cần tải lại trang. Nhật ký ra vào được lưu trong cơ sở dữ liệu SQLite.
+
+Mật khẩu của người dùng không lưu dạng chữ thường mà được băm bằng scrypt. Web có hai loại tài khoản là quản trị và chỉ xem. Nếu đăng nhập sai 5 lần thì tài khoản bị khóa 5 phút. Toàn bộ hệ thống gồm broker, mô phỏng, server và cửa sổ ứng dụng được bật chỉ bằng một file Khoa-Cua.exe. Giao diện có 8 tab, chức năng từng tab được ghi trong Bảng 2.
+
+BANG: Các tab của ứng dụng web
+| Tab | Chức năng |
+| Điều khiển | Xem trạng thái từng cửa như đang online hay offline, thời gian khóa tạm còn lại. Có nút Mở phải bấm hai lần để tránh bấm nhầm, nút hủy khóa tạm và nhật ký ra vào cập nhật ngay |
+| Mô phỏng | Hiện mạch ESP32 đang chạy trên Velxio ngay trong ứng dụng, dùng khi demo |
+| Thiết bị giả | Bật tắt cửa thứ hai chạy bằng phần mềm và bấm thử các thao tác tại cửa như quẹt thẻ đúng, thẻ lạ, ngón đúng, ngón lạ, nút Exit, khởi động lại, mất mạng |
+| Thống kê và phân tích | Số liệu được tính bằng câu lệnh SQL trên cơ sở dữ liệu thật. Có biểu đồ theo giờ và theo ngày, nhận xét tự động về giờ cao điểm, tỉ lệ bị từ chối, mở cửa ngoài giờ, và xuất được file CSV. Dữ liệu mô phỏng được gắn nhãn riêng, không trộn với dữ liệu thật |
+| Người dùng và thẻ | Đặt tên cho thẻ và vân tay, thêm hoặc xóa thẻ, đăng ký vân tay, bật chế độ hai lớp |
+| Bảo mật | Xem tình trạng các lớp bảo vệ, cảnh báo bảo mật của server và các lệnh bị thiết bị từ chối |
+| Tài liệu | Đọc tài liệu của đồ án ngay trong ứng dụng |
+| Cài đặt | Danh sách cửa, thu hồi hoặc khôi phục một cửa, đổi mật khẩu quản trị, tạo tài khoản chỉ xem, bật thông báo trên trình duyệt |
+
+HINH: ../word/anh-in/02-dieu-khien.png | Tab Điều khiển với hai cửa đang online, phía dưới là nhật ký ra vào
+
+HINH: ../word/anh-in/thong-ke-ghep.png | Tab Thống kê, số liệu trong hình là dữ liệu mẫu được gắn nhãn MÔ PHỎNG
+
+## Kết quả kiểm thử chức năng
+
+### Kiểm thử toàn hệ thống
+
+Ngày 12/10/2026, nhóm chạy bộ kịch bản kiểm thử đặt mã từ HT01 tới HT28, đi theo đúng đường của người dùng thật. Một script đóng vai trình duyệt gửi yêu cầu tới server, server ký lệnh, lệnh đi qua broker tới thiết bị. Script không tự ký và không kết nối thẳng tới broker, nên kết quả giống hệt như khi bấm nút trên web. Các kịch bản tại cửa được chạy trên cả hai thiết bị là firmware trên Velxio và thiết bị giả. Kết quả cuối cùng đạt 44/44 lần chạy, tóm tắt ở Bảng 3. Lần chạy đầu tiên chỉ đạt 43/44 vì lộ ra hai lỗi thật, được trình bày ở mục sau.
+
+BANG: Tóm tắt kiểm thử toàn hệ thống
+| Nhóm kịch bản | Nội dung | Số lần chạy | Đạt |
+| HT01 tới HT14, tại cửa, chạy trên cả 2 thiết bị | Thẻ lạ, thẻ master, thẻ đúng, vân tay đúng và lạ, nút Exit, khóa tạm 30 giây rồi 60 giây, khóa tạm vẫn giữ sau khi khởi động lại, hủy khóa từ web, chế độ hai lớp, mở từ web có phản hồi được ký, thêm và xóa thẻ từ xa | 28 | 28 |
+| HT15 tới HT18b, kết nối | Bản tin trạng thái 60 giây trên 2 thiết bị, LWT khi thiết bị tắt đột ngột, mất mạng rồi gửi bù trên thiết bị giả, firmware rớt mạng ngắn và rớt mạng dài | 6 | 6 |
+| HT19 tới HT28, web | Thống kê bằng SQL, xuất CSV, khóa đăng nhập, tài khoản chỉ xem, tab Tài liệu, hiện Velxio trong ứng dụng, nút Mở bấm hai lần, lớp kiểm tra yêu cầu của server, đếm ngược khóa tạm, phát hiện tin bị mất | 10 | 10 |
+| Tổng |  | 44 | 44 |
+NGUON: Nguồn: kết quả kiểm thử của nhóm ngày 12/10/2026.
+
+Bảng 4 là một số kịch bản có kèm số đo, để xem hệ thống chạy sát với thông số thiết kế tới đâu.
+
+BANG: Một số kết quả đo trong kiểm thử toàn hệ thống
+| Mã | Phép thử | Kết quả trên Velxio / thiết bị giả |
+| HT03 | Thẻ đúng mở cửa, cửa tự khóa lại sau 4 giây | Tự khóa sau 4,2 giây / 4,0 giây |
+| HT07 | Sai 5 lần thì khóa tạm 30 giây | Hết khóa sau 31,6 giây / 30,0 giây |
+| HT10 | Khởi động lại khi đang khóa tạm 60 giây | Khởi động xong vẫn khóa đủ 60 giây, kết nối lại broker sau 13,4 giây |
+| HT12 | Chế độ hai lớp, quẹt thẻ mà không đặt vân tay | Từ chối sau 10,7 giây / 10,0 giây |
+| HT13 | Mở từ web và kiểm tra chữ ký của phản hồi | Xong sau 206 mili giây / 63 mili giây, chữ ký hợp lệ |
+| HT15 | Bản tin trạng thái 60 giây | 63,1 giây / 60,0 giây |
+| HT16 | Thiết bị giả bị tắt đột ngột | Web thấy offline sau 0,01 giây nhờ LWT |
+| HT21 | Đăng nhập sai 5 lần | Lần thứ 5 bị trả mã 429, nhập đúng mật khẩu cũng bị chặn 300 giây |
+| HT22 | Tài khoản chỉ xem thử gửi lệnh | Mọi yêu cầu gửi lệnh đều bị trả mã 403 |
+NGUON: Nguồn: kết quả kiểm thử của nhóm ngày 12/10/2026.
+
+Trên Velxio có hai số bị lệch so với thiết kế là 31,6 giây thay vì 30 giây và 63,1 giây thay vì 60 giây. Nguyên nhân là ESP32 trên Velxio là chip giả lập, đồng hồ của nó chạy chậm hơn giờ thật khoảng 5%. Firmware vẫn đếm đủ thời gian theo đồng hồ của nó. Trên thiết bị giả dùng giờ của laptop thì các số đều khớp với thiết kế.
+
+### Lỗi tìm ra trong lúc kiểm thử
+
+Lỗi đầu tiên là mất tin khi thiết bị rớt mạng trong thời gian ngắn, ở kịch bản HT18. Nhóm ngắt mạng của Velxio khoảng 50 giây, ngay sau khi ngắt thì bấm nút Exit và đặt vân tay. Cửa vẫn mở bình thường nhưng hai sự kiện này không bao giờ tới được server, thử 3 lần thì cả 3 lần đều mất.
+
+Nguyên nhân nằm ở hàm publish của thư viện PubSubClient. Với mức QoS 0, hàm này báo gửi thành công ngay khi tin được đưa vào bộ đệm của kết nối TCP, lúc đó tin chưa chắc đã tới broker. Trong khi đó firmware phải chờ hết thời gian keepalive, đo được từ 35 tới 61 giây, mới biết đường truyền đã chết. Mọi tin gửi trong khoảng thời gian này đều bị mất mà firmware không hề hay biết.
+
+Nhóm sửa bằng cách cho firmware giữ lại bản sao của 16 tin gần nhất. Khi phát hiện mất kết nối, firmware gửi lại các tin của 75 giây cuối sau khi kết nối lại, còn server bỏ đi những tin bị trùng. Chạy lại 3 lần với bản firmware đã sửa, không lần nào mất tin và mỗi sự kiện chỉ được ghi một lần. Nhóm thử thêm kịch bản HT28, bấm 20 lần trong lúc mất mạng, nhiều hơn 16 tin mà firmware giữ được. Kết quả server nhận lại được 16 tin và báo đúng 4 tin cũ nhất bị thiếu, nên người quản lý vẫn biết là có tin bị mất.
+
+Lỗi thứ hai nằm ở giao diện web, ở kịch bản HT27. Do đồng hồ của ESP32 trên Velxio chạy chậm dần, bản đầu của giao diện tính thời gian khóa tạm còn lại theo giờ của thiết bị, nên vừa bị khóa đã hiện còn 0 giây. Nhóm sửa lại cho giao diện tính theo thời điểm server nhận được tin. Chạy lại khi đồng hồ Velxio đã lệch 30,2 giây, ô đếm ngược vẫn hiện đúng.
+
+HINH: ../word/anh-in/ht18-ht28-gui-lai.png | Nhật ký trên web sau khi sửa lỗi HT18, các sự kiện lúc mất mạng được gửi lại khi có mạng, chỉ 4 tin vượt quá số tin firmware giữ được bị báo thiếu
+
+### Kiểm thử tự động và kiểm thử firmware
+
+Phần server, thiết bị giả, thống kê và giao diện có 162 bài kiểm thử tự động, chạy bằng lệnh npm test. Lần chạy ngày 13/10/2026 đạt cả 162/162. Bộ ký lệnh được viết riêng ba lần bằng ba ngôn ngữ là Python, TypeScript và C++ trong firmware. Nhóm cho cả ba bản chạy chung một bộ dữ liệu kiểm thử, kết quả ba bản khớp nhau tới từng byte, nghĩa là server và thiết bị hiểu lệnh theo đúng một cách.
+
+Firmware trên Velxio được thử thêm bằng nhiều cách khác, kết quả ở Bảng 5.
+
+BANG: Kiểm thử firmware bản nộp trên Velxio
+| Cách thử | Nội dung | Kết quả |
+| Tự kiểm tra | Firmware tự chạy 52 trường hợp thử của bộ ký lệnh | 52/52 |
+| Thử toàn đường | Lệnh ký đúng, ký sai, gửi lại lệnh cũ, lệnh kiểu cũ không ký, khóa tạm qua khởi động lại, hủy khóa từ xa, thêm thẻ, chế độ hai lớp, đăng ký vân tay từ xa, bản tin 60 giây | 18/18 |
+| Chạy liên tục 32 phút | Bấm Exit mỗi 25 giây, gửi lệnh có ký mỗi 40 giây, cố ý cắt kết nối mỗi 6 phút | Không lần nào bị sập. 75/75 sự kiện Exit tới server. 44/47 lệnh làm xong, 3 lệnh còn lại gửi đúng lúc kết nối bị cắt |
+| Watchdog | Chạy bình thường 249 giây và 211 giây, sau đó dùng lệnh thử cho chương trình bị treo | Lúc chạy bình thường không tự khởi động lại oan. Khi bị treo thì tự khởi động lại sau 10,5 giây |
+| TLS | 6 lần chạy chương trình thử kết nối TLS trên ESP32 | 22/22 lần kết nối TLS 1.2 thành công, thời gian bắt tay trung vị 3,7 giây. 15/15 lần thử kết nối sai đều bị từ chối |
+| Velxio trong trình duyệt | Chạy 3 lần, mỗi lần 10 phút, giống lúc demo | Mô phỏng không bị sập lần nào, cả 5 nút đều hoạt động |
+NGUON: Nguồn: kết quả kiểm thử của nhóm ngày 12 và 13/10/2026. Hai dòng Thử toàn đường và Chạy liên tục 32 phút được đo trên các bản firmware trước bản cuối, chưa chạy lại trên bản cuối.
+
+## Kết quả đo độ trễ
+
+Nhóm đo thời gian từ lúc bấm nút Mở trên web tới lúc nhận được phản hồi đã kiểm tra chữ ký. Lệnh phải đi đủ đường: server ký lệnh, gửi qua broker, thiết bị kiểm tra rồi mở cửa, ký phản hồi gửi về, server kiểm tra chữ ký rồi báo kết quả. Mỗi thiết bị được đo 20 lần, giữa hai lần chờ cửa tự khóa lại rồi nghỉ thêm nửa giây, giống như người bấm thật. Cả 20 lần trên mỗi thiết bị đều thành công.
+
+Trong Bảng 6, dòng phía web là thời gian người bấm phải chờ, dòng phía server tính từ lúc server gửi lệnh tới lúc kiểm tra xong phản hồi. Trung vị là số đứng giữa khi xếp 20 lần đo từ nhỏ tới lớn. p95 là mức mà 95% số lần đo nằm dưới nó, tức là gần như lần nào cũng nhanh hơn số này.
+
+BANG: Thời gian từ lúc bấm Mở tới lúc có phản hồi, mỗi thiết bị đo 20 lần, đơn vị mili giây
+| Thiết bị | Đo ở | Trung vị | p95 | Nhỏ nhất | Lớn nhất | Trung bình |
+| Firmware trên Velxio | Phía web | 152,5 | 188,4 | 124,0 | 195,8 | 153,0 |
+|  | Phía server | 144,5 | 183,0 | 120,0 | 191,0 | 147,7 |
+| Thiết bị giả | Phía web | 99,2 | 112,1 | 91,7 | 114,4 | 100,7 |
+|  | Phía server | 94,5 | 109,0 | 86,0 | 109,0 | 95,4 |
+NGUON: Nguồn: kết quả đo của nhóm ngày 12/10/2026.
+
+Số đo phía web và phía server chỉ chênh nhau khoảng 5 tới 8 mili giây, tức là đoạn đường từ trình duyệt tới server rất nhanh, phần lớn thời gian nằm ở thiết bị. Cả hai thiết bị đều phản hồi dưới 200 mili giây, nhanh hơn nhiều so với yêu cầu đặt ra là dưới 1 giây. Tuy vậy số đo của firmware chưa đại diện cho mạch thật, vì Velxio không mô phỏng đúng tốc độ CPU và Wi-Fi ảo không có độ trễ của sóng thật. Khi có mạch thật, nhóm phải đo lại.
+
+Nhóm cũng đo thời gian hệ thống phản ứng khi mất kết nối, kết quả ở Bảng 7.
+
+BANG: Thời gian phản ứng khi mất kết nối
+| Tình huống | Đo cái gì | Kết quả |
+| Thiết bị giả bị tắt đột ngột | Từ lúc tắt tới lúc web báo offline | 0,01 giây |
+| Thiết bị giả mất mạng 60 giây | Từ lúc có mạng lại tới lúc online và gửi bù | Online lại sau 60,1 giây, gửi bù 3 tin với đúng giờ xảy ra |
+| Firmware trên Velxio mất mạng | Từ lúc ngắt mạng tới lúc web báo offline | 45,5 tới 46,2 giây trong 6 lần, có 1 lần 30,1 giây |
+|  | Từ lúc ngắt mạng tới lúc firmware tự phát hiện | 35,6 tới 46,0 giây trong 4 lần |
+|  | Mất mạng 35 tới 67 giây, tính từ lúc có mạng tới lúc online | 6,0 tới 7,4 giây trong 5 lần, trong đó bắt tay TLS mất 4,6 tới 4,9 giây |
+|  | Mất mạng 171 giây, tính từ lúc có mạng tới lúc online | 37,2 giây, vì thời gian chờ giữa các lần thử kết nối lại đã tăng lên 32 giây |
+| Firmware khởi động lại | Từ lúc ra lệnh khởi động lại tới lúc server nhận trạng thái mới | 13,4 giây |
+NGUON: Nguồn: kết quả đo của nhóm ngày 12/10/2026.
+
+Khi firmware mất mạng, web phải mất khoảng 46 giây mới báo offline. Lý do là broker chỉ coi thiết bị là mất kết nối sau 1,5 lần thời gian keepalive, tức 45 giây, tính từ gói tin cuối cùng nhận được. Muốn phát hiện nhanh hơn thì phải giảm keepalive, đổi lại thiết bị sẽ tốn băng thông và tốn điện hơn. Còn khi thiết bị giả bị tắt hẳn thì kết nối bị đóng ngay, broker biết liền nên web chỉ mất 0,01 giây để báo offline.
+
+## Kết quả kiểm thử bảo mật
+
+Phần bảo mật có hai lớp độc lập với nhau. Lớp thứ nhất là broker với TLS, tài khoản và ACL, dùng để chặn người ngoài. Lớp thứ hai là chữ ký HMAC kèm nonce trên mỗi lệnh, để kể cả khi kẻ tấn công đã vào được broker thì vẫn không mở được cửa.
+
+### TLS và bắt gói tin trước, sau khi mã hóa
+
+Để thấy TLS bảo vệ được gì, nhóm bắt gói tin trên mạng của broker trong hai trường hợp. Trường hợp thứ nhất dùng cổng 1883 không mã hóa, chạy trên một broker thử với tài khoản dùng một lần rồi xóa. Trong gói CONNECT đọc được ngay tên đăng nhập và mật khẩu, trong gói PUBLISH đọc được tên topic, toàn bộ nội dung lệnh mở cửa và cả mã thẻ trong nhật ký. Trường hợp thứ hai dùng cổng 8883 có TLS với cùng dữ liệu đó, lúc này chỉ thấy các gói đã mã hóa, không đọc được gì. Lần thử này dùng dữ liệu do script tạo ra, chưa có ESP32 tham gia.
+
+Vì lần thử trên chưa có ESP32, nhóm bắt thêm lưu lượng thật của firmware bản cuối trong lúc quẹt thẻ, đặt vân tay, nhận lệnh mở có ký và kết nối lại sau khi mất mạng. Tổng cộng bắt được 154 gói tin, tất cả đều là TLS 1.2, không thấy topic, nội dung lệnh, nonce hay mật khẩu nào. Nhóm cũng dựng một broker giả chiếm đúng địa chỉ của broker thật. Firmware từ chối kết nối cả 3 lần khi broker giả dùng chứng chỉ của CA lạ, và cả 3 lần khi dùng đúng CA nhưng sai tên máy, nên mật khẩu không bị gửi cho broker giả.
+
+HINH: ../word/hinh-png/bat-goi-giai-ma.png | Bắt gói tin trên cổng 1883 đọc được mật khẩu, topic và lệnh, còn trên cổng 8883 có TLS chỉ thấy dữ liệu đã mã hóa. Mật khẩu thử trong hình đã được che
+
+### Xác thực và phân quyền ACL
+
+Kết quả 45/45 ở Bảng 1 cho thấy broker từ chối kết nối ẩn danh, sai mật khẩu, chứng chỉ của CA lạ và TLS phiên bản cũ. Mỗi tài khoản chỉ đọc và ghi được đúng topic của mình. Có hai trường hợp nhóm muốn nói thêm. Trường hợp thứ nhất là broker kiểm tra quyền cả với tin LWT, nên một thiết bị không thể đặt tin offline giả cho cửa khác. Trường hợp thứ hai là khi dựng broker giả có chứng chỉ do CA khác ký, chương trình kết nối của nhóm từ chối ngay với lỗi certificate verify failed và không gửi mật khẩu đi.
+
+### Thử tấn công khi kẻ tấn công đã có tài khoản trên broker
+
+Nhóm giả định trường hợp xấu là kẻ tấn công đã lấy được một tài khoản trên broker, được đọc và ghi vào topic lệnh. Nhóm tạo một tài khoản thử tên ke-tan-cong, chỉ bật khi demo và không có trong bản nộp, rồi gửi ba loại lệnh giả tới firmware trên Velxio. Lệnh tự chế không có chữ ký bị từ chối vì sai định dạng. Lệnh mở cửa thật bị ghi lại rồi gửi lại thì bị từ chối vì nonce đã cũ. Lệnh bị sửa một ký tự trong chữ ký thì bị từ chối vì chữ ký sai. Cả ba lần cửa vẫn khóa, server ghi lại 6 cảnh báo. Các luật an toàn phía server cũng có bài kiểm thử tự động riêng.
+
+HINH: ../word/anh-in/11-bao-mat-tan-cong.png | Tab Bảo mật sau khi firmware chặn ba lệnh giả, phía trên là cảnh báo của server, phía dưới là các phản hồi từ chối của thiết bị
+
+### Các kiểu tấn công đã thử
+
+Bảng 8 so sáu kiểu tấn công trong slide chương 4 của môn học với những gì nhóm đã thử. Cột Mức ghi Đã thử khi có phép thử chạy thật, Một phần khi mới thử được một phần, Thiết kế khi mới chặn bằng thiết kế mà chưa có phép thử.
+
+BANG: Sáu kiểu tấn công và kết quả thử
+| Kiểu tấn công | Đã thử thế nào | Kết quả | Mức |
+| Giả mạo máy chủ điều khiển | Dựng broker giả có CA khác hoặc sai tên máy, thử với chương trình Python, chương trình thử TLS trên ESP32 và firmware bản nộp | Bị từ chối kết nối, không gửi mật khẩu. 15/15 lần với chương trình thử, 3/3 và 3/3 lần với firmware | Đã thử |
+| Tấn công cổng mở trên thiết bị | Firmware không chạy web server, không có cập nhật qua mạng, không có mDNS. Chưa quét cổng trên ESP32 thật | Thiết bị chỉ chủ động kết nối ra broker, không mở cổng nào | Thiết kế |
+| Tấn công cổng mở trên máy chủ | Liệt kê các cổng đang mở, quét đủ 65.535 cổng bằng nmap từ máy ảo WSL2, thử lớp kiểm tra yêu cầu của web | Các cổng của đồ án chỉ nghe trên chính laptop, nmap chỉ thấy cổng 8883 của broker, yêu cầu có Host hoặc Origin lạ đều bị trả 403. Chưa quét từ một máy khác cùng Wi-Fi | Một phần |
+| Trộm thông tin đăng nhập | Thử sai mật khẩu broker, dùng tài khoản bị lộ để gửi lệnh, đăng nhập web sai 5 lần | Bị từ chối. Lệnh giả bị chặn vì chữ ký sai hoặc nonce cũ. Web khóa đăng nhập 300 giây | Đã thử |
+| Đưa cấu hình hoặc firmware độc vào thiết bị | Cho firmware tự kiểm tra 29 kiểu tin sai dạng và 10 tin thô. Thiết bị không có cập nhật qua mạng | Tự kiểm tra đạt 52/52. Nếu kẻ gian mở được hộp và nạp qua cổng USB thì chưa chặn được | Đã thử ở mức giao thức |
+| Nghe lén mạng nội bộ | Bắt gói tin trước và sau TLS, bắt lưu lượng thật của firmware | Có TLS thì không đọc được nội dung. Chưa bắt trên sóng Wi-Fi của ESP32 thật | Đã thử |
+NGUON: Nguồn: kết quả kiểm thử bảo mật của nhóm.
+
+### Đối chiếu OWASP IoT Top 10
+
+Bảng 9 đối chiếu những gì nhóm đã làm với danh sách 10 lỗ hổng hay gặp ở thiết bị IoT theo OWASP IoT Top 10 bản 2014.
+
+BANG: Kết quả theo OWASP IoT Top 10 bản 2014
+| Mục | Nhóm đã làm | Trạng thái |
+| I1 Giao diện web không an toàn | Không có mật khẩu mặc định, mật khẩu băm bằng scrypt, khóa sau 5 lần sai. Chặn CSRF và DNS rebinding. Câu lệnh SQL dùng tham số | Đã thử ở HT21, HT23, HT26 |
+| I2 Xác thực và phân quyền yếu | Mật khẩu broker ngẫu nhiên, ACL theo từng tài khoản. Web có vai trò quản trị và chỉ xem. Tại cửa có chế độ hai lớp thẻ cộng vân tay | Đã thử ở 21 trường hợp xác thực và ACL của broker, HT12, HT22. Web chưa có xác thực hai yếu tố |
+| I3 Dịch vụ mạng không an toàn | Broker chỉ mở một cổng TLS trên chính laptop, không dùng UPnP, ESP32 không mở cổng | Một phần, chưa quét từ máy khác |
+| I4 Thiếu mã hóa và kiểm tra toàn vẹn | Mọi chặng MQTT dùng TLS 1.2 trở lên. Lệnh và phản hồi có chữ ký HMAC | Một phần, tin từ thiết bị gửi lên như nhật ký và trạng thái chưa có chữ ký |
+| I5 Quyền riêng tư | Chỉ thu mã thẻ, số thứ tự vân tay và thời gian. Mẫu vân tay không rời khỏi cảm biến. Dữ liệu không đưa lên cloud | Thiết kế, riêng quyền đọc ACL đã thử |
+| I6 Giao diện cloud | Không dùng cloud | Không áp dụng |
+| I7 Giao diện di động | Không có ứng dụng di động | Không áp dụng |
+| I8 Cấu hình bảo mật | Có log của broker, bảng nhật ký bảo mật trên server, cảnh báo trên web. Đổi mật khẩu và tạo lại chứng chỉ bằng script | Đã thử |
+| I9 Phần mềm và firmware | Không có cập nhật qua mạng nên không có máy chủ cập nhật để tấn công. Chưa có Secure Boot, firmware chưa được ký | Thiết kế, còn rủi ro |
+| I10 Bảo mật vật lý | ESP32 và relay đặt ở phía trong cửa, phần bên ngoài không chứa bí mật nào | Thiết kế, chưa làm hộp thật |
+NGUON: Nguồn: tài liệu đánh giá bảo mật của nhóm.
+
+## Đối chiếu mục tiêu ban đầu với kết quả
+
+Bảng 10 so các mục tiêu nhóm đặt ra từ đầu với kết quả đạt được.
+
+BANG: Đối chiếu mục tiêu và kết quả
+| Mục tiêu ban đầu | Kết quả | Mức độ |
+| Mở cửa bằng thẻ, vân tay, nút Exit luôn mở được | Kịch bản HT01 tới HT08 đạt trên cả firmware chạy Velxio và thiết bị giả | Đạt trên mô phỏng |
+| Mở cửa từ xa bằng lệnh được xác thực, có phản hồi | Lệnh có chữ ký HMAC-SHA256 và nonce, phản hồi cũng có chữ ký. Thời gian phản hồi trung vị 152,5 mili giây | Đạt trên mô phỏng |
+| Nhật ký, cảnh báo, phát hiện bất thường | Server ghi mọi tin vào SQLite, có kênh cảnh báo và nhật ký bảo mật, gửi lại tin khi rớt mạng, phát hiện tin bị thiếu | Một phần, tin từ thiết bị gửi lên chưa có chữ ký |
+| Quản lý thẻ và vân tay tại cửa và từ xa | Thẻ master thêm thẻ tại cửa. Lệnh có ký để thêm, xóa thẻ, đăng ký, xóa vân tay từ web | Đạt trên mô phỏng |
+| Thống kê và phân tích | Tính bằng SQL trên dữ liệu thật, có nhận xét tự động, xuất CSV, tách riêng dữ liệu mô phỏng | Đạt |
+| Bảo mật theo chương 4 | Hai lớp bảo vệ độc lập, 45/45 trường hợp thử broker đạt, chặn được tấn công khi kẻ gian đã có tài khoản broker, đối chiếu đủ OWASP I1 tới I10 | Đạt, riêng I3 và I4 mới một phần |
+| Hoạt động khi mất mạng | Cửa vẫn chạy tại chỗ, gửi bù và gửi lại tin khi có mạng | Đạt trên mô phỏng |
+| Khóa khi mất điện | Đã chọn chốt và relay theo kiểu mất điện thì cửa khóa | Chưa, mới có thiết kế, chưa thử trên mạch |
+| Chạy trên một máy, không cần Internet | Broker, server, cơ sở dữ liệu và mô phỏng đều chạy trên laptop, bật bằng một biểu tượng | Đạt |
+| Phần cứng theo yêu cầu của môn gồm mạch, PCB, hộp | Có sơ đồ khối, sơ đồ nối dây, sơ đồ nguyên lý, PCB sơ bộ, bảng tính dòng điện, bản vẽ hộp | Chưa, chưa lắp mạch, chưa có PCB và hộp thật |
+| Tiết kiệm năng lượng | Cho Wi-Fi ngủ khi rảnh, CPU chạy 80 MHz trên mạch thật, tắt đèn màn hình sau 30 giây | Một phần, đã có trong code nhưng chưa đo dòng điện |
+
+## Hạn chế
+
+Hạn chế lớn nhất là nhóm chưa có mạch thật. Mọi kết quả của phần thiết bị đều đến từ mô phỏng, mà Velxio không thể hiện được một số thứ của mạch thật như dòng điện qua relay, điện áp bị sụt khi chốt khóa hút, tốc độ thật của CPU và độ trễ của sóng Wi-Fi. Số liệu dòng điện trong phần thiết kế mới lấy từ datasheet, chưa đo thật. Bản firmware cho mạch thật mới chạy trên QEMU tới hết phần khởi động, phần kết nối mạng của nó chưa được chạy.
+
+Về bảo mật, các tin từ thiết bị gửi lên như nhật ký, cảnh báo và trạng thái chưa có chữ ký, chỉ được bảo vệ bằng TLS. Nếu kẻ tấn công đã vào được broker thì có thể chèn nhật ký giả hoặc báo sai trạng thái online, offline, làm sai số liệu thống kê. Đây cũng là lý do mục I4 chỉ đạt một phần. Khi thu hồi một cửa trên web thì mới chặn ở server, tài khoản broker của cửa đó phải gỡ riêng. Việc bắt gói tin và quét nmap cũng mới làm trên laptop và máy ảo WSL2, chưa làm trên sóng Wi-Fi thật hay từ một máy khác.
+
+Có một lỗi nhóm chưa tìm ra nguyên nhân. Thỉnh thoảng Velxio bị sập sau khi khởi động lại bằng lệnh reset, lúc đó bộ nhớ heap đã bị hỏng từ trước. Lỗi này có thể do bản thân mô phỏng, nhưng nhóm cũng chưa loại trừ được khả năng firmware ghi tràn bộ nhớ, cần chạy thử lâu trên ESP32 thật mới kết luận được. Chương trình ghi dữ liệu của server cũng chỉ chạy khi laptop bật, và dữ liệu thống kê hiện có chỉ là dữ liệu của các lần kiểm thử.
+
+Cả ba phần thiết bị, dịch vụ MQTT và ứng dụng web đều đã chạy được cùng nhau, kết luận nào trong chương này cũng có phép thử đi kèm, trong đó phần bảo mật được thử kỹ nhất. Việc quan trọng nhất còn lại là lắp mạch thật, nạp firmware và đo lại những thứ mà mô phỏng không thể hiện được.

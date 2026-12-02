@@ -1,0 +1,44 @@
+# ACL mẫu của broker khóa cửa. chay-broker.sh thay {{NHA}} bằng mã nhà (mặc định nhom3-a7f2,
+# đổi bằng biến môi trường NHA) rồi chép thành /mosquitto/config/acl trong volume.
+#
+# Luật đọc của Mosquitto:
+#   - Mặc định là CẤM. Chỉ những gì liệt kê dưới đây mới được phép.
+#   - Không có dòng "topic" nào trước dòng "user" đầu tiên => client ẩn danh không có quyền gì
+#     (và allow_anonymous false đã chặn ẩn danh từ lúc CONNECT).
+#   - "pattern" áp cho MỌI tài khoản, %u = tên tài khoản đang nối.
+#   - "topic deny" thắng mọi dòng cho phép (Mosquitto xét các dòng cấm trước).
+#   - Dấu + khớp đúng một tầng topic, # khớp mọi tầng còn lại.
+#
+# Cây topic: khoacua/<nha>/<cua>/{ketnoi,trangthai,nhatky,canhbao,lenh,phanhoi}
+# Tên tài khoản của một cửa CHÍNH LÀ tên cửa (cua-chinh, cua-sau, cua-gia...).
+
+# ---- Thiết bị (mọi cửa): chỉ ghi các kênh "đi ra" của chính mình, chỉ đọc lệnh của chính mình ----
+pattern write khoacua/{{NHA}}/%u/ketnoi
+pattern write khoacua/{{NHA}}/%u/trangthai
+pattern write khoacua/{{NHA}}/%u/nhatky
+pattern write khoacua/{{NHA}}/%u/canhbao
+pattern write khoacua/{{NHA}}/%u/phanhoi
+pattern read  khoacua/{{NHA}}/%u/lenh
+
+# ---- Cổng server (máy ghi + API ký lệnh): đọc toàn bộ nhà, chỉ ghi vào kênh lệnh ----------------
+user may-chu
+topic read  khoacua/{{NHA}}/#
+topic write khoacua/{{NHA}}/+/lenh
+# Các dòng pattern ở trên cũng áp cho may-chu => cấm hẳn nhánh mang tên chính nó,
+# để không ai giả được một "cửa" tên may-chu.
+topic deny  khoacua/{{NHA}}/may-chu/#
+
+# ---- Tài khoản thử nghiệm "mô hình B" (kẻ tấn công đã vào được broker) — CHỈ BẬT KHI DEMO -----------
+# Mặc định (bản nộp) KHÔNG có tài khoản ke-tan-cong: tao-tai-khoan.sh không tạo, chay-broker.sh XÓA hai dòng
+# "#DEMO_TAN_CONG#" bên dưới. Bật cho buổi demo kịch bản B (cảnh 4) / thu-dau-cuoi.ts:
+#     DEMO_TAN_CONG=1 bash chay-broker.sh      (tạo tài khoản + bỏ tiền tố "#DEMO_TAN_CONG# " => 2 dòng có hiệu lực)
+#     DEMO_TAN_CONG=0 bash chay-broker.sh      (gỡ: xóa tài khoản khỏi tai-khoan.json + passwd, bỏ 2 dòng)
+# Lựa chọn được nhớ ở bi-mat/demo-tan-cong.txt, nên launcher (gọi chay-broker.sh không cờ) không lật ngầm.
+# Khi bật: cố ý cho đọc trạng thái (thấy nonce) + đọc/ghi kênh lệnh (bắt lệnh thật để phát lại, hoặc tự chế
+# lệnh). Broker KHÔNG chặn được kẻ này — dùng để chứng minh lớp HMAC + nonce trên thiết bị vẫn chặn.
+# Dòng "user" + "topic deny" LUÔN giữ: nếu tài khoản còn sót ở đâu đó, các dòng pattern %u ở trên cũng không cho
+# nó giả một "cửa" tên ke-tan-cong (ghi khoacua/<nha>/ke-tan-cong/nhatky...).
+user ke-tan-cong
+#DEMO_TAN_CONG# topic read      khoacua/{{NHA}}/+/trangthai
+#DEMO_TAN_CONG# topic readwrite khoacua/{{NHA}}/+/lenh
+topic deny      khoacua/{{NHA}}/ke-tan-cong/#

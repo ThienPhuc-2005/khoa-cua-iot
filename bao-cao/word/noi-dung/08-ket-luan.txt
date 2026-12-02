@@ -1,0 +1,67 @@
+# KẾT LUẬN
+
+## 1. Kết quả đạt được
+
+Đồ án đã xây dựng đủ ba phần theo khuôn của môn học: firmware ESP32 cho khóa cửa vân tay và RFID, dịch vụ MQTT có xác thực trên broker riêng, và ứng dụng web giám sát, điều khiển, thống kê.
+
+Về mặt học thuật, đồ án đi đúng con đường mà slide chương 4 mô tả: từ một giao thức không bảo mật (v1) lên TLS và mật khẩu, rồi chữ ký và nonce, rồi các luật phía server, mỗi bước chặn một kiểu tấn công cụ thể và có phép thử chứng minh.
+
+## 2. Đánh giá kết quả
+
+{#ket-qua} (mục 7.10) đối chiếu từng mục tiêu đặt ra ở phần Mở đầu với kết quả có bằng chứng. Trong mười mục tiêu, sáu mục đạt (mở từ xa có xác thực và hỗ trợ VPS HTTPS, nhật ký và cảnh báo có ký hai chiều v2.4, quản lý thẻ và vân tay, thống kê và phân tích, bảo mật theo chương 4 — trong đó OWASP I4 đã đạt, chỉ còn I3 một phần — và chế độ chạy 1 máy không cần Internet khi demo); hai mục đạt trên mô phỏng (mở cửa tại chỗ, hoạt động khi mất mạng); một mục đạt một phần (bằng chứng cho mọi kết luận, do thiếu phần mạch thật và quét mạng từ máy thứ hai); một mục chưa đạt là nguyên mẫu phần cứng (mạch thật, PCB, hộp).
+
+Hệ thống đáp ứng các chức năng của một khóa cửa IoT và đặt nặng an toàn bảo mật theo chương 4: hai lớp bảo vệ độc lập hai chiều (broker TLS + ACL, ký HMAC-SHA256 + nonce cho lệnh/phản hồi và ký HMAC-SHA256 v2.4 cho `nhatky`/`canhbao`/`trangthai`), 2FA TOTP, mười luật phía server, và hai chế độ chạy song song (demo offline 1 máy + triển khai VPS HTTPS `https://khoa.thienphuc.tech`). Mọi kết luận dựa trên phép thử chạy thật trên mô phỏng và VPS, có tệp bằng chứng đi kèm; những gì chưa làm được (nguyên mẫu phần cứng, PCB và hộp thật) được ghi rõ cùng hướng xử lý. Bước tiếp theo quan trọng nhất là lắp mạch thật và đo lại các đại lượng mà mô phỏng không thể hiện.
+
+## 3. Hạn chế
+
+### 3.1. Hạn chế về kiểm chứng
+
+- **Chưa có nguyên mẫu phần cứng.** Chưa lắp mạch, chưa gia công PCB, chưa làm hộp; nguyên lý và PCB mới là bản vẽ sơ bộ bằng script. Velxio không mô phỏng chân Serial2 sai ở core 3.x, dòng qua relay, sụt áp khi chốt hút và tần số CPU; nhánh mạch thật (`nop-2.4`) mới biên dịch không lỗi (1.042.912 byte) và bản trước chạy tới hết `setup()` trên QEMU, phần mạng của nó chưa chạy trên mạch thật; relay nhả khi watchdog khởi động lại mới suy ra từ thiết kế.
+- **Số liệu dòng điện lấy từ datasheet và trang bán**, chưa đo; bảng đo mạch thật chưa có số đo. Tiết kiệm năng lượng chưa có số đo nào và automatic light sleep chưa được thử (mục 4.9).
+- **Velxio đôi khi panic sau lệnh `reset`**, heap đã hỏng từ trước và chưa loại trừ được một lỗi ghi tràn trong firmware (rủi ro 23).
+- **Bằng chứng bảo mật đường truyền tại chỗ vẫn trong mạng ảo**: bắt gói lưu lượng firmware làm trong mạng docker trên laptop, chưa trên sóng Wi-Fi của ESP32 thật; quét cổng laptop bằng nmap làm từ máy ảo WSL2 trên chính laptop, chưa từ máy khác cùng Wi-Fi (mục 5.5). Trên VPS `khoa.thienphuc.tech`, cần mở thêm quy tắc cổng TCP 8883 trên tường lửa nhà cung cấp cloud khi kết nối ESP32 thật từ nhà (HTTPS 443 đã hoạt động công khai). Ca "2 lớp + mất cảm biến" mới chạy trên một bản thử của firmware (mục 4.6).
+- **Dữ liệu thống kê thật** mới là dữ liệu của các đợt kiểm thử (chưa có dữ liệu sinh hoạt dài ngày trên mạch thật).
+- **Demo mới được tập do máy lái**, chưa tập với ba thành viên, chưa có video dự phòng; lỗi nút vân tay và mô phỏng mạch sập trên Velxio trong trình duyệt [BC19] đã sửa [BC24], nhưng cách sửa dựa vào Velxio bản 2026-09, chưa chạy liền hàng giờ.
+
+### 3.2. Lỗi đã biết và việc chưa làm
+
+- **Di chúc `ketnoi` (LWT)** vẫn là chuỗi tĩnh do broker phát thay thiết bị nên không gắn được chữ ký HMAC (toàn bộ `nhatky`, `canhbao`, `trangthai` đã được ký từ v2.4, đóng rủi ro 1).
+- **Thu hồi thiết bị mới chặn ở server**: cửa bị thu hồi trên web bị server bỏ tin và từ chối lệnh (PT14), nhưng vẫn nối được broker cho tới khi gỡ tài khoản broker của nó theo quy trình 5 bước.
+- Giờ sự kiện là giờ thiết bị, trên Velxio trễ theo đồng hồ ảo; màn TFT không có dấu tiếng Việt; tối đa 20 thẻ UID 4 byte.
+
+### 3.3. Rủi ro bảo mật còn lại
+
+Bảng đủ 23 rủi ro (trong đó các rủi ro #1, #7, #13, #14, #19, #20 đã xử lý) cùng biện pháp giảm nhẹ ở {#rui-ro}. Các rủi ro chính còn lại, xếp theo mức nên lo trước:
+
+- **Rủi ro 4 — chép UID thẻ Mifare**: đang giảm nhẹ bằng chế độ 2 lớp và khóa tạm tăng dần. Hướng xử lý: thẻ có xác thực mật mã (DESFire EV2/EV3, AES).
+- **Rủi ro 6 — flash ESP32 không mã hóa, không Secure Boot**: K_cua chỉ ký được cho đúng cửa đó. Hướng xử lý: flash encryption + Secure Boot V2, tắt JTAG.
+- **Rủi ro 2 — kẻ đọc và ghi được `lenh` giữ lệnh tối đa 90 s, hoặc vứt tin**: server báo "lệnh bị trễ". Hướng xử lý: gỡ `ke-tan-cong` ngay sau demo; giữ máy chủ an toàn.
+- **Rủi ro 23 — heap hỏng chưa rõ nguyên nhân sau `reset` trên Velxio**: chỉ gặp sau `reset` mềm. Hướng xử lý: chạy ngâm có `reset` trên ESP32 thật, bật kiểm heap đầy đủ.
+
+## 4. Hướng phát triển
+
+- **Mạch thật** (việc quan trọng nhất): lắp theo Bài 0, điền bảng đo, nạp firmware `nop-2.4` trỏ về broker VPS (`khoa.thienphuc.tech:8883`, mở TCP 8883 trên Security List Oracle Cloud), chạy lại `tukiem`, 18 ca đầu-cuối, bài ngâm có `reset`, thử treo để thấy relay nhả, đo dòng ở ba chế độ tiết kiệm năng lượng; rồi vẽ lại nguyên lý và PCB trong KiCad theo số đo, chạy ERC / DRC, gia công PCB và in hộp hai khối.
+- **Bảo mật**: thu hồi thiết bị gỡ luôn tài khoản broker; chứng chỉ client (mTLS) cho từng ESP32; flash encryption, Secure Boot V2, OTA có ký; thẻ DESFire EV2/EV3.
+- **Bằng chứng và bảo vệ**: quét nmap từ máy khác cùng Wi-Fi; bắt gói trên sóng Wi-Fi khi có ESP32 thật; chạy lại ca "2 lớp + mất cảm biến" trên firmware bản nộp; quay video dự phòng và tập demo với ba thành viên.
+
+# TÀI LIỆU THAM KHẢO
+
+1. Bài giảng *Internet of Things* (IT4735), Khoa Công nghệ Thông tin, Trường Đại học Công Thương TP. Hồ Chí Minh, chương 1–5.
+2. OWASP, *Internet of Things Top 10*, 2014.
+3. OASIS, *MQTT Version 3.1.1*, OASIS Standard, 2014.
+4. OASIS, *MQTT Version 5.0*, OASIS Standard, 2019.
+5. H. Krawczyk, M. Bellare, R. Canetti, "HMAC: Keyed-Hashing for Message Authentication", RFC 2104, IETF, 1997.
+6. T. Dierks, E. Rescorla, "The Transport Layer Security (TLS) Protocol Version 1.2", RFC 5246, IETF, 2008.
+7. E. Rescorla, "The Transport Layer Security (TLS) Protocol Version 1.3", RFC 8446, IETF, 2018.
+8. Espressif Systems, *ESP32 Series Datasheet*.
+9. Espressif Systems, *ESP-IDF Programming Guide* (các mục Random Number Generation, Power Management, Task Watchdog Timer, Flash Encryption, Secure Boot V2).
+10. Espressif Systems, *ESP32 Hardware Design Guidelines*.
+11. NXP Semiconductors, *MFRC522 — Standard performance MIFARE and NTAG frontend*, Product data sheet, Rev. 3.9.
+12. Texas Instruments, *LM2596 SIMPLE SWITCHER Power Converter 150-kHz 3-A Step-Down Voltage Regulator*, datasheet.
+13. Eclipse Foundation, *Eclipse Mosquitto documentation* (mosquitto.conf, mosquitto_passwd, ACL).
+14. SQLite documentation; Node.js documentation (mô-đun `node:sqlite`, `crypto`).
+15. WHATWG, *HTML Living Standard*, mục Server-sent events.
+16. A. Barth, "HTTP State Management Mechanism", RFC 6265, IETF, 2011.
+17. Tài liệu các thư viện và công cụ: PubSubClient, MFRC522, Adafruit Fingerprint Sensor Library, Adafruit GFX và ST7735, ArduinoJson; Velxio; Wokwi.
+18. Samsung SDS, *Samsung Smart Lock Catalogue* (bản tiếng Anh, 08/2020); trang bán lẻ SHP-DP609 của JIB Computer Group (jib.co.th), truy cập 12/10/2026.
+19. HomeKit News, "Aqara Smart Lock U100 review", 14/06/2023, homekitnews.com, truy cập 12/10/2026.

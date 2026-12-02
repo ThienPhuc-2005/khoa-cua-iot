@@ -1,0 +1,148 @@
+BẰNG CHỨNG — QUÉT CỔNG LAPTOP (kiểu tấn công 3 "Attack on server open ports", bao-mat/README.md mục 5; I3) — mục D: nmap (vòng sửa 2)
+Chạy lại 2026-10-12 ~21:13 (+07), SAU vòng sửa 1: listener 1883 đã tắt, container Velxio tạo lại với
+-p 127.0.0.1:3080:80 (wokwi/tao-lai-velxio.sh). IP LAN của máy: 192.168.100.242 (Wi-Fi). File KHÔNG chứa mật khẩu / khóa.
+Trạng thái lúc quét: broker thật (khoacua-broker) + Velxio đang chạy; server dashboard chạy (vite preview, node, [::1]:5320);
+một lần chạy firmware trên Velxio kèm cổng điều khiển (python, 127.0.0.1:8799).
+Lần quét đầu (12/10 ~15:50, trước khi sửa) thấy hai chỗ hở: 1883 mở trong mạng docker + từ host WSL (rủi ro 19), Velxio
+publish 0.0.0.0:3080 trong WSL, tới được qua IP WSL 172.17.46.204:3080 (rủi ro 21). Cả hai đã đóng (mục C).
+================================================================================================================
+
+A. CỔNG ĐANG MỞ TRÊN WINDOWS — Get-NetTCPConnection -State Listen (tên tiến trình)
+
+  Địa chỉ nghe            Cổng  Tiến trình  Giải thích
+  ----------------------  ----  ----------  -------------------------------------------------------------------
+  ::1:5320                5320  node        SERVER DASHBOARD (vite preview). CHỈ nghe IPv6 loopback ::1. Lớp gác
+                                            /api/* còn kiểm Host + Origin.
+  127.0.0.1:8883          8883  wslrelay    BROKER MQTT TLS. WSL chuyển cổng 127.0.0.1(WSL):8883 ra 127.0.0.1
+                                            (Windows). CHỈ loopback. (Broker trong docker, xem mục C.)
+  127.0.0.1:3080          3080  wslrelay    VELXIO (trình mô phỏng). CHỈ loopback. Trước khi sửa còn nghe cả [::1]:3080
+                                            (do WSL publish 0.0.0.0 + [::]); nay chỉ 127.0.0.1. Trình duyệt vào
+                                            http://localhost:3080 vẫn được (thử ::1 bị từ chối thì tự sang 127.0.0.1).
+  127.0.0.1:8799          8799  python      Cổng điều khiển của wokwi/chay-velxio.py (--dieu-khien): CHỈ loopback, chỉ
+                                            sống khi đang chạy firmware; từ vòng sửa 1 còn chặn yêu cầu từ trang web
+                                            (Host lạ / có Origin / POST không phải JSON -> 403).
+  0.0.0.0:135, :::135     135   svchost     Windows RPC Endpoint Mapper — dịch vụ hệ điều hành, KHÔNG của đồ án.
+  :::445                  445   System      Windows SMB — dịch vụ hệ điều hành, KHÔNG của đồ án.
+  192.168.100.242:139     139   System      Windows NetBIOS (cả 192.168.255.1, 172.17.32.1, 169.254.x) — dịch vụ hệ
+                                            điều hành, KHÔNG của đồ án.
+  (Không có tiến trình nào nghe 1883.)
+
+  => Mọi cổng CỦA ĐỒ ÁN (5320, 8883, 3080, 8799) chỉ nghe loopback trên Windows. Các cổng mở ra LAN (135, 445,
+     139) đều là dịch vụ sẵn có của Windows, không phải thành phần đồ án (khuyến nghị tường lửa / tắt SMB-NetBIOS
+     nếu máy đặt ở mạng lạ).
+
+B. LAPTOP TỰ NỐI TỚI IP LAN CỦA CHÍNH NÓ 192.168.100.242 (TcpClient, chờ 1,5 s)
+
+  192.168.100.242:8883   -> HẾT GIỜ
+  192.168.100.242:1883   -> HẾT GIỜ
+  192.168.100.242:5320   -> HẾT GIỜ
+  192.168.100.242:3080   -> HẾT GIỜ
+  192.168.100.242:8799   -> HẾT GIỜ
+  192.168.100.242:139    -> MỞ (NetBIOS của Windows — như mục A)
+
+  Đối chứng loopback (cùng công cụ): 127.0.0.1:8883 MỞ · 127.0.0.1:3080 MỞ · 127.0.0.1:8799 MỞ · 127.0.0.1:1883 không
+  nối được (hết giờ, không có gì nghe).
+  Giới hạn: đây là laptop tự nối tới IP của chính nó, gói không đi qua Wi-Fi; chưa thay được một lần quét nmap từ máy khác.
+
+C. CỔNG TRONG WSL — ss -ltn (host namespace của WSL), docker ps, và trong mạng docker
+
+  WSL host (ss -ltn):
+    127.0.0.1:3080              docker-proxy  VELXIO, nay publish 127.0.0.1:3080->80 (trước: 0.0.0.0:3080 + [::]:3080).
+    127.0.0.1:8883              docker-proxy  Broker TLS publish ra loopback WSL (rồi wslrelay đưa sang Windows).
+    127.0.0.1:43237             dockerd       API cục bộ của Docker Engine (loopback WSL) — hạ tầng, không của đồ án.
+    127.0.0.53:53 / 127.0.0.54:53 / 10.255.255.254:53   systemd-resolved (DNS nội bộ WSL) — hạ tầng.
+
+  docker ps:
+    khoacua-broker: 1883/tcp, 127.0.0.1:8883->8883/tcp   ("1883/tcp" chỉ là EXPOSE ghi sẵn trong image eclipse-mosquitto,
+                                                          không publish, không có gì nghe — xem dòng dưới)
+    velxio: 127.0.0.1:3080->80/tcp
+
+  Cổng LISTEN bên trong container broker (/proc/net/tcp + tcp6, trạng thái 0A):
+    8883     mosquitto (listener duy nhất)
+    38829    bộ phân giải DNS nhúng của Docker (127.0.0.11) trong network namespace của container, không phải mosquitto
+
+  Thử từ WSL host (python socket, chờ 1,2 s):
+    10.89.0.10:1883       -> TỪ CHỐI  (trước khi sửa: MỞ — rủi ro 19)
+    10.89.0.10:8883       -> MỞ       (broker TLS trong mạng docker)
+    127.0.0.1:8883        -> MỞ       (broker TLS loopback WSL)
+    127.0.0.1:3080        -> MỞ       (Velxio loopback WSL — app dùng đường này)
+    172.17.46.204:3080    -> TỪ CHỐI  (Velxio qua IP WSL; trước khi sửa: MỞ — rủi ro 21)
+    172.17.46.204:8883    -> TỪ CHỐI  (broker qua IP WSL)
+    172.18.0.1:3080       -> TỪ CHỐI  (Velxio qua docker0)
+    10.89.0.1:3080        -> TỪ CHỐI  (Velxio qua gateway mạng khoacua — container lạ trong mạng docker không tới được)
+
+  Thử từ MỘT CONTAINER KHÁC trong mạng docker khoacua (nc -z, chờ 2 s):
+    10.89.0.10:1883       -> ĐÓNG
+    10.89.0.10:8883       -> MỞ (TLS, vẫn cần mật khẩu + ACL)
+  (Từ chính container Velxio: kiem-tra-broker.sh TC33 — 1883 ConnectionRefusedError; TC32 — 8883 TLS CONNACK 0.)
+
+  => Không còn cổng MQTT không TLS ở bất kỳ đâu. Velxio chỉ còn tới được từ loopback của WSL / Windows. Phần còn lại
+     của rủi ro 21: editor + API biên dịch của Velxio không xác thực, nên phần mềm trên chính laptop vẫn gọi được.
+
+D. QUÉT BẰNG NMAP TỪ MÁY ẢO WSL2 (vòng sửa 2, 12/10/2026 23:11–23:25 +07)
+
+  Máy quét: máy ảo WSL2 Ubuntu 24.04 trên chính laptop này (nmap 7.94SVN, card ảo eth0 172.17.46.204, NAT qua
+  vEthernet 172.17.32.1 của Hyper-V). Đây là MỘT MÁY KHÁC về mặt ngăn xếp mạng (gói đi qua card mạng ảo, tường lửa
+  Windows xử lý như gói tới từ ngoài vào giao diện vEthernet), nhưng KHÔNG đi qua sóng Wi-Fi và không phải điện thoại /
+  máy thứ hai cùng Wi-Fi — phần "quét từ máy khác cùng Wi-Fi" vẫn chưa làm. Không có quyền root trong WSL nên dùng
+  -sT (connect scan) thay -sS; -sV để dò dịch vụ.
+
+  D1. nmap -sT -sV -Pn -p- -T4 --min-rate 1500 --max-retries 1 192.168.100.242   (IP Wi-Fi của laptop, cả 65535 cổng)
+    2026-10-12T16:11:03+00:00
+    Starting Nmap 7.94SVN ( https://nmap.org ) at 2026-10-12 16:11 UTC
+    Nmap scan report for 192.168.100.242
+    Host is up (0.00095s latency).
+    Not shown: 65534 filtered tcp ports (no-response)
+    PORT      STATE SERVICE VERSION
+    12177/tcp open  unknown
+    
+    Service detection performed. Please report any incorrect results at https://nmap.org/submit/ .
+    Nmap done: 1 IP address (1 host up) scanned in 271.14 seconds
+    2026-10-12T16:15:34+00:00
+    => Chỉ 1 cổng mở: 12177/tcp, tiến trình ArmouryCrate.UserSessionHelper (phần mềm của hãng máy ASUS, nghe 0.0.0.0;
+       Get-NetTCPConnection -LocalPort 12177) — KHÔNG thuộc đồ án. 5320, 8883, 1883, 3080, 8799 không mở (filtered).
+       135/139/445 của Windows cũng filtered khi nhìn từ phía WSL (tường lửa chặn trên giao diện vEthernet).
+
+  D2. nmap -sT -sV -Pn -p <14 cổng> 172.17.32.1   (địa chỉ của laptop nhìn từ máy ảo WSL)
+    Starting Nmap 7.94SVN ( https://nmap.org ) at 2026-10-12 16:15 UTC
+    Nmap scan report for phuc.mshome.net (172.17.32.1)
+    Host is up.
+    
+    PORT     STATE    SERVICE      VERSION
+    22/tcp   filtered ssh
+    80/tcp   filtered http
+    135/tcp  filtered msrpc
+    139/tcp  filtered netbios-ssn
+    443/tcp  filtered https
+    445/tcp  filtered microsoft-ds
+    1883/tcp filtered mqtt
+    3080/tcp filtered stm_pproc
+    5173/tcp filtered unknown
+    5320/tcp filtered bsfserver-zn
+    8080/tcp filtered http-proxy
+    8799/tcp filtered unknown
+    8883/tcp filtered secure-mqtt
+    9001/tcp filtered tor-orport
+    
+    Service detection performed. Please report any incorrect results at https://nmap.org/submit/ .
+    Nmap done: 1 IP address (1 host up) scanned in 5.20 seconds
+
+  D3. nmap -sT -sV -Pn -p- -T4 10.89.0.10   (broker trong mạng docker, quét từ host WSL — vị trí của một container lạ)
+    Starting Nmap 7.94SVN ( https://nmap.org ) at 2026-10-12 16:24 UTC
+    Nmap scan report for 10.89.0.10
+    Host is up (0.000099s latency).
+    Not shown: 65534 closed tcp ports (conn-refused)
+    PORT     STATE SERVICE  VERSION
+    8883/tcp open  ssl/mqtt
+    
+    Service detection performed. Please report any incorrect results at https://nmap.org/submit/ .
+    Nmap done: 1 IP address (1 host up) scanned in 13.70 seconds
+    => Broker chỉ còn đúng 8883 (TLS, nmap nhận ra ssl/mqtt); 1883 đóng (conn-refused); không cổng nào khác.
+
+CÁCH CHẠY LẠI
+- nmap (mục D): trong WSL — nmap -sT -sV -Pn -p- -T4 --min-rate 1500 --max-retries 1 <IP Wi-Fi của laptop>;
+  nmap -sT -sV -Pn -p- 10.89.0.10. Quét từ máy thứ hai cùng Wi-Fi: nmap -sS -sV -p- <IP Wi-Fi> (cần root).
+- Windows (PowerShell): Get-NetTCPConnection -State Listen ; thử LAN bằng System.Net.Sockets.TcpClient.BeginConnect tới
+  <IP LAN>:<cổng>, chờ 1,5 s. Một phần đã tự động: python broker/kiem-tra-windows.py (W07, W08, W09).
+- WSL: ss -ltn ; docker ps ; /proc/net/tcp trong container broker ; thử bằng python socket tới 10.89.0.10:1883 / :8883,
+  <IP WSL>:3080. Một phần đã tự động: bash broker/kiem-tra-broker.sh (TC30, TC31, TC33).

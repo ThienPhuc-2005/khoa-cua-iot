@@ -1,0 +1,318 @@
+# PHỤ LỤC
+
+## Phụ lục A. Kiểm thử chi tiết
+
+### A.1. Số test tự động theo tệp
+
+TABLE: Số test tự động theo tệp (`npm test`, đếm ngày {=ngay-test}) | 4.4,1.3c,7.2 | #npm-test | nho
+| Tệp test | Số test | Nội dung chính |
+| `ky-lenh.test.ts` | {=test:ky-lenh.test.ts} | Bộ ký khớp vector Python; tin giả / phát lại / sai dạng bị từ chối; tin thô; luật phía server |
+| `gui-lenh.test.ts` | {=test:gui-lenh.test.ts} | Gửi lệnh, kết luận, cảnh báo trễ, quyền ký |
+| `luat-cua.test.ts` | {=test:luat-cua.test.ts} | Luật cửa của thiết bị giả (cùng bộ kiểm với server) |
+| `kho.test.ts` | {=test:kho.test.ts} | Kho dữ liệu giao diện: gộp cảnh báo, báo thiếu tin, đổi boot, bản gửi lại (HT18), tuổi trạng thái khi đồng hồ thiết bị lệch (HT27) |
+| `giao-dien.test.ts` | {=test:giao-dien.test.ts} | Các phần giao diện |
+| `dang-nhap.test.ts`, `totp.test.ts`, `gac-api.test.ts` | {=test:dang-nhap.test.ts} + {=test:totp.test.ts} + {=test:gac-api.test.ts} | scrypt, 2FA TOTP RFC 6238 + chống phát lại, khóa 5 lần sai (IP/toàn cục); lớp gác Host / Origin (`origin_tu_xa` HTTPS) / header |
+| `cong-mqtt.test.ts`, `may-ghi.test.ts` | {=test:cong-mqtt.test.ts} + {=test:may-ghi.test.ts} | Client MQTT; bỏ bản gửi lại trùng trước máy ghi và SSE; sổ ghi, CSV |
+| `may-chu`, `thong-ke`, `su-kien` | {=test:may-chu.test.ts} + {=test:thong-ke.test.ts} + {=test:su-kien.test.ts} | K_goc không lộ qua `/api` và SSE; SQL thống kê; SSE |
+| `velxio-tai-lieu`, `so-ghi-nang-cap`, `thiet-bi-gia`, `plugin-vite` | {=test:velxio-tai-lieu.test.ts} + {=test:so-ghi-nang-cap.test.ts} + {=test:thiet-bi-gia.test.ts} + {=test:plugin-vite.test.ts} | Nhúng Velxio, tài liệu; nâng cấp CSDL; tiến trình thiết bị giả; khởi động lại của Vite |
+| **Tổng** | **{=so-test}** | {=so-test-dat} đạt |
+NGUON: Nguồn: `bao-cao/word/so-lieu-test.json`, do `bao-cao/word/dem-test.mjs` chạy thật từng tệp `dashboard/tests/*.test.ts`.
+
+### A.2. Thời gian phản ứng khi mất kết nối
+
+TABLE: Thời gian phản ứng khi mất kết nối | 4,4.6,4.8 | #phan-ung
+| Tình huống | Đại lượng | Đo được |
+| Thiết bị giả bị kill (HT16) | ngắt → web thấy `offline` | 0,01 s (socket đóng nên broker phát di chúc ngay) |
+| Thiết bị giả mất mạng 60 s (HT17) | ngắt → `offline`; có mạng → `online` | 0,04 s; online lại sau 60,1 s, gửi bù 3 tin |
+| Velxio mất mạng (ngắt mạng docker) | ngắt → web thấy `offline` | 45,3–47,1 s ở phần lớn các lần; 30,1 s, 32,7 s, 33,8 s ở ba lần (broker chờ 1,5 × keepalive kể từ gói cuối) |
+|  | ngắt → firmware tự biết | khoảng 32–61 s |
+|  | nối lại → `online` (mất mạng 35–67 s) | 5,5–7,4 s khi bắt tay bắt đầu sau lúc có mạng; 9,2–20,9 s khi lần bắt tay bắt đầu lúc mạng còn đứt (bắt tay kéo dài hoặc hỏng rồi thử lại) |
+|  | nối lại → `online` (mất mạng 171 s) | 37,2 s: đã lùi tới bậc chờ nối lại 32 s |
+| Firmware khởi động lại (`reset`, HT10) | lệnh reset → `trangthai` mới tới server | 13,4 s |
+| Nhịp sống | hai `trangthai` đổi nonce liên tiếp | 60,0 s (thiết bị giả); 63,1 s (Velxio, đồng hồ ảo chậm khoảng 5 %) |
+NGUON: Nguồn: `bao-cao/do-tre.md` mục 2, 3; `bao-cao/bang-test.md` (HT18 chạy lại); [BC19] mục D.
+
+NGANG_BAT
+
+### A.3. Kiểm thử chức năng đầu-cuối (HT01–HT28)
+
+Chạy ngày 12/10/2026, 15:41–16:28, qua server `:5320`, broker TLS và hai thiết bị: `cua-chinh` là firmware bản nộp trên Velxio, `cua-gia` là thiết bị giả; HT18 và HT28 chạy lại lúc 22:55–23:00 với firmware đã sửa (`nop-2.3`). Nút trên Velxio: `DAT THE 1` là thẻ master A1:B2:C3:D4, `DAT THE 2` là thẻ DE:AD:BE:EF, `NGON 1` là vân tay ID 1, `NGON 2` là ngón lạ (UID là giá trị giả lập của chip mô phỏng). Bằng chứng: [BC14] theo mã ca, [BC15] nhật ký mọi lần chạy ({#ht-chi-tiet}). Danh sách 45 ca kiểm thử broker (TC01–TC36, W01–W09) ở `bao-cao/bang-test.md` và [BC1].
+
+TABLE: Bảng kiểm thử hệ thống HT01–HT28 | 1.3c,3,4.3,4.1,9.2,1.9c | #ht-chi-tiet | nho
+| Mã | Mục đích | Bước | Kỳ vọng | Kết quả thực tế: `cua-chinh` (Velxio) / `cua-gia` | Đạt |
+| HT01 | Thẻ lạ bị từ chối | Quẹt thẻ chưa có | `tu_choi`, cách `the`, sai + 1 | `tu_choi` "The khong co trong danh sach", sai = 1 / như vậy | Đạt / Đạt |
+| HT02 | Thẻ master thêm thẻ | Quẹt master → trong 10 s quẹt thẻ mới | `quan_tri` rồi `them_the`, số thẻ + 1 | `quan_tri` → `them_the` DE:AD:BE:EF, số thẻ 0 → 1 / 2 → 3 | Đạt / Đạt |
+| HT03 | Thẻ đúng mở cửa | Quẹt thẻ vừa thêm | `mo`, cách `the`; tự khóa sau 4 s | `mo` "The hop le"; `cua = khoa` sau 4,2 s / 4,0 s | Đạt / Đạt |
+| HT04 | Vân tay đúng mở cửa | Đặt `NGON 1` | `mo`, cách `van_tay`, mã 1 | `mo` "Van tay hop le", mã 1 / như vậy | Đạt / Đạt |
+| HT05 | Vân tay lạ bị từ chối | Đặt `NGON 2` | `tu_choi`, sai + 1 | `tu_choi` "Van tay khong co trong kho", sai = 1 / như vậy | Đạt / Đạt |
+| HT06 | Nút Exit | Bấm `EXIT` | `mo`, cách `nut` | `mo` "Nut Exit ben trong" / như vậy | Đạt / Đạt |
+| HT07 | Sai 5 lần → khóa tạm 30 s | 5 lần ngón lạ; chờ hết khóa | `khoa_tam` mức 1 + `canhbao`; tự hết sau 30 s | "Sai 5 lan lien tiep, khoa 30 giay (muc 1)", có `canhbao`; hết khóa sau 31,6 s / 30,0 s | Đạt / Đạt |
+| HT08 | Khóa tạm không nhốt người trong nhà | Trong lúc khóa: quẹt thẻ đúng, bấm Exit | Thẻ bị từ chối, không cộng sai; Exit vẫn mở | Thẻ `tu_choi` "Dang khoa tam"; Exit `mo`; vẫn khóa tạm / như vậy | Đạt / Đạt |
+| HT09 | Khóa tăng dần | Hết khóa, không ai hủy, sai 5 lần nữa | `khoa_tam` mức 2, 60 s | "khoa 60 giay (muc 2)", `con_lai` = 60 / như vậy | Đạt / Đạt |
+| HT10 | Reset không xóa được khóa | Trong khóa 60 s: lệnh `reset` | Khởi động xong (boot + 1) vẫn khóa đủ 60 s, mức 2 | boot 1 → 2: "Khoi dong lai luc khoa tam: khoa lai 60 giay (muc 2)", nối lại broker sau 13,4 s / 0,06 s | Đạt / Đạt |
+| HT11 | Hủy khóa tạm từ web | `POST /api/lenh huy_khoa_tam` | `xong` / `da_huy_khoa_tam`; bậc khóa về 0 | Xong sau 196 ms / 96 ms; `het_khoa_tam` cách `tu_xa`; `muc_khoa` = 0 | Đạt / Đạt |
+| HT12 | Chế độ 2 lớp | Bật 2 lớp; (a) thẻ rồi vân tay; (b) chỉ thẻ; (c) chỉ vân tay; tắt | (a) mở; (b) quá 10 s từ chối; (c) từ chối | (a) `mo` "Hai lop: the + van tay"; (b) từ chối sau 10,7 s / 10,0 s; (c) "Hai lop: quet the truoc"; bật / tắt `da_doi_che_do` | Đạt / Đạt |
+| HT13 | Mở từ web, phản hồi có chữ ký | `POST /api/lenh mo` | `xong` / `da_mo`, nhật ký `mo` / `tu_xa`, phản hồi `hop_le` | Xong sau 206 ms / 63 ms; "Mo tu xa (lenh ky)"; phản hồi cùng id: kiểm `hop_le` | Đạt / Đạt |
+| HT14 | Thêm / xóa thẻ từ xa | `xoa_the` → quẹt → `them_the` → quẹt lại | Xóa xong thì bị từ chối; thêm lại thì mở | `da_xoa_the` → từ chối → `da_them_the` → `mo` / như vậy | Đạt / Đạt |
+| HT15 | Nhịp sống 60 s | Không gửi lệnh, đo hai `trangthai` đổi nonce | Cách nhau ≈ 60 s, nonce mới | `cua-gia` 60,0 s; `cua-chinh` 63,1 s (đồng hồ Velxio chậm ≈ 5 %) | Đạt / Đạt |
+| HT16 | Di chúc khi chết đột ngột | Tắt thiết bị giả (kill, không DISCONNECT) | Broker đăng `offline`, web thấy | Web nhận `offline` sau 0,01 s; bật lại online sau 0,6 s | Đạt |
+| HT17 | Mất mạng → gửi bù (thiết bị giả) | Mất mạng 60 s; quẹt thẻ, Exit, ngón lạ | Thao tác vẫn chạy; gửi bù đúng giờ gốc, không thiếu `stt` | Offline sau 0,04 s; online lại sau 60,1 s; 3 sự kiện tới sau khi online với giờ lúc bấm; `stt` liền | Đạt |
+| HT18 | Mất mạng ngắn → gửi bù (firmware) | Ngắt mạng docker của Velxio ~50 s; Exit + `NGON 1` 3–8 s sau khi ngắt (trong khoảng mù); nối lại; lặp 3 lần | Như HT17, không mất tin, không trùng | Lần đầu (`nop-2.2`): mất 2/2 sự kiện ở cả 3 lần. Chạy lại (`nop-2.3`): **3/3 lần không mất tin**; offline sau 46,3–47,1 s, online 15,3–20,9 s sau khi nối; sự kiện tới với `gui_lai: true`, giờ gốc; mỗi `stt` đúng một lần trên SSE và SQLite | Đạt (sau sửa) |
+| HT18b | Mất mạng dài → gửi bù (firmware) | Ngắt mạng; chờ firmware tự biết; Exit + `NGON 1`; nối lại sau 67 s | Xếp hàng, gửi bù, `stt` nối tiếp | Firmware tự biết sau 35,6 s; online 6,3 s sau khi nối; 2 sự kiện gửi bù, `stt` 31, 32 nối tiếp 30 | Đạt |
+| HT19 | Thống kê + nhận xét (SQL thật) | `GET /api/thong-ke`; tab Thống kê | Số liệu từ SQLite, có nhận xét, có SQL | Hôm nay: 145 sự kiện, 81 lần mở, 39 từ chối, 7 khóa tạm; 5 nhận xét; 2 biểu đồ | Đạt |
+| HT20 | Xuất CSV | `GET /api/lich-su.csv` | `text/csv`, có BOM, đủ cột | HTTP 200, có BOM, 890 dòng, đủ cột | Đạt |
+| HT21 | Đăng nhập sai 5 lần → khóa | 5 lần sai rồi mật khẩu đúng; phiên cũ gọi API | Lần 5 bị khóa; mật khẩu đúng cũng bị từ chối; phiên cũ vẫn dùng được | 401 × 4, 429; mật khẩu đúng → 429, còn 300 s; phiên đang mở → 200 | Đạt |
+| HT22 | Tài khoản xem không gửi lệnh được | Đăng nhập tài khoản xem; GET; POST lệnh, thiết bị giả, cấu hình | GET được; mọi POST 403 | GET 200; POST đều 403 "chi_xem" | Đạt |
+| HT23 | Tab Tài liệu | Mở tài liệu; thử id dạng đường dẫn tới thư mục bí mật | Có nội dung; không đọc được tệp ngoài bảng | 12 tài liệu; id `..%2F..%2Fbi-mat%2Ftai-khoan.json` → 404 | Đạt |
+| HT24 | Nhúng Velxio | Đọc header của Velxio; mở tab Mô phỏng | Velxio cho phép khung từ 5320; dashboard không cho ai nhúng | Velxio: `frame-ancestors` chỉ 5320; dashboard: `X-Frame-Options: DENY`, `frame-ancestors 'none'` | Đạt |
+| HT25 | Nút Mở cần 2 lần bấm | Bấm 1 lần; chờ 4 s; bấm – dừng 1 s – bấm | Lần 1 chỉ đổi nút; quá 3 s về như cũ; lần 2 gửi lệnh | Đúng cả ba; nhấp đúp bị bỏ qua; lệnh `xong` sau 154 ms, phản hồi `hop_le` | Đạt |
+| HT26 | Lớp gác `/api` | Không cookie; Origin lạ; thiếu `X-Khoa-Cua`; sai Content-Type; `Sec-Fetch-Site: same-site` | 401 / 403 | 401; 403; 403; 403; 403 | Đạt |
+| HT27 | Đếm ngược khóa tạm, tuổi nhịp sống | Khóa tạm `cua-chinh`, xem ô cửa | Đếm ngược từ 30 s; nhịp sống < 60 s | Lần đầu: "còn 0 s" ngay và "thiết bị treo?". Sau khi sửa (đồng hồ chậm 30,2 s): "còn 29 s" → 16 s → 4 s đúng giờ máy | Đạt (sau sửa) |
+| HT28 | Phát hiện mất tin | Chạy lại sau khi sửa HT18: bấm Exit 20 lần trong khoảng mù (vượt 16 ô vòng đệm gửi lại); nối lại; xem nhật ký | Mất đúng các tin cũ nhất vượt vòng đệm; server báo chỗ thiếu `stt` | 16 bản gửi lại (stt 53–68) tới; báo "Thiếu tin nhật ký stt 49–52", đúng 4 tin cũ nhất. Lần đầu (`nop-2.2`): 3 dòng thiếu 14–15 / 20–21 / 27–28 | Đạt |
+NGUON: Nguồn: `bao-cao/bang-test.md`.
+
+NGANG_TAT
+
+## Phụ lục B. Thiết kế phần cứng chi tiết và bảng đo mạch thật
+
+### B.1. Ngân sách dòng
+
+Mỗi tải lấy dòng lớn khi làm việc, cộng như thể mọi tải cùng lớn một lúc ({#ngan-sach}). Riêng ESP32, 240 mA là dòng phát WiFi điển hình, chưa phải đỉnh của cả module; trường hợp xấu nhất lấy ESP32 bằng 500 mA theo khuyến nghị nguồn của Espressif [10] và RC522 bằng 100 mA [11].
+
+TABLE: Dòng lớn của từng tải | 3.6,1.6c,1.4r,3.2,4.6,1.4c | #ngan-sach | nho
+| Tải | Nhánh | Dòng lớn | Lúc nào | Số liệu từ | Đo thật |
+| ESP32 (WiFi đang phát) | 3,3 V | 240 mA | lúc phát gói WiFi (xung vài ms) | datasheet ESP32 | chưa đo |
+| AS608 | 3,3 V | 120 mA | lúc quét ngón | thông số module phổ biến | chưa đo |
+| TFT 1,8" + đèn nền | 3,3 V | 40 mA | đèn nền bật | ước theo module | chưa đo |
+| Còi | 3,3 V | 30 mA | đang kêu | ước theo module | chưa đo |
+| RC522 | 3,3 V | 26 mA | lúc phát sóng đọc thẻ | trang bán; datasheet: 60 mA điển hình, 100 mA tối đa | chưa đo |
+| LED nguồn, CH340 | 3,3 / 5 V | ~10 mA | luôn | ước | chưa đo |
+| Cuộn relay + LED | 5 V | 70 mA | relay hút (4 s mỗi lần mở) | cuộn 5 V ~0,36 W | chưa đo |
+| Chốt G51 | 12 V | 600 mA | chốt mở (4 s mỗi lần) | trang bán | chưa đo |
+NGUON: Nguồn: `bao-cao/phan-cung.md` mục 4.4.
+
+Cộng dồn với ESP32 240 mA: nhánh 3,3 V ≈ 466 mA; nhánh 5 V ≈ 0,54 A (2,7 W); LM2596 lấy từ 12 V ≈ 2,7 W ÷ 0,8 ÷ 12 V ≈ 0,28 A; nhánh 12 V tổng ≈ 0,88 A (10,6 W). Trường hợp xấu nhất: 3,3 V ≈ 0,80 A, 5 V ≈ 0,87 A, 12 V tổng ≈ 1,05 A ({#du-phong}).
+
+TABLE: Hệ số dự phòng của các linh kiện nguồn | 2.6,2.8,1.6c,1.6c,2.4c,5.4 | #du-phong | nho
+| Linh kiện | Khả năng | Điển hình | Xấu nhất | Tỉ lệ dùng | Nhận xét |
+| Adapter 12 V 2 A | 2 A | 0,88 A | 1,05 A | 44 % / 53 % | Dư 2,3 lần (xấu nhất 1,9 lần); chốt khởi động gấp 1,5 lần danh định thì ≈ 1,18–1,35 A, vẫn dư |
+| LM2596 | 3 A (không tản nhiệt ≤ 2 A) | 0,54 A | 0,87 A | 18 % / 29 % | Thoải mái |
+| AMS1117 trên bo | ~1 A | 0,47 A | 0,80 A | 47 % / 80 % | **Điểm sát nhất**; tỏa ≈ 0,8 W, xấu nhất ≈ 1,36 W; nóng thì tách AS608, TFT sang ổn áp 3,3 V riêng |
+| Tiếp điểm relay | 10 A / 30 VDC | 0,6 A | 0,6 A | 6 % | Thừa |
+| Diode 1N5406 | 3 A liên tục, xung 200 A | 0,6 A | 0,6 A | 20 % | Dư nhiều |
+NGUON: Nguồn: `bao-cao/phan-cung.md` mục 4.4.
+
+### B.2. Bảng đo mạch thật
+
+**Mạch chưa được lắp, nên bảng dưới đây chưa có số đo nào và chưa có ảnh chụp mạch.** Bảng liệt kê đúng những đại lượng nhóm sẽ đo khi lắp theo `lap-mach/README.md` (Bài 0) và những phép thử firmware phải chạy lại trên ESP32 thật; cột "Giá trị đo" ghi "chưa đo" để không ai nhầm là đã có số ({#do-mach}).
+
+TABLE: Bảng đo mạch thật (chưa đo, linh kiện chưa về) | 1.4c,7.6,3,1.4c | #do-mach | nho
+| Bước Bài 0 | Đại lượng hoặc phép thử | Giá trị đo | Đạt? |
+| 2 | Điện áp ra adapter (không tải); ngõ ra LM2596 sau khi chỉnh (4,9–5,1 V) | chưa đo | — |
+| 2 | VIN khi ESP32 chạy / chân 3V3 | chưa đo | — |
+| 4 | VIN đúng lúc chốt hút (≥ ~4,7 V); ESP32 không khởi động lại khi chốt hút / nhả | chưa đo | — |
+| 5 | RC522 `Firmware Version`; khoảng cách đọc thẻ | chưa đo | — |
+| 6 | AS608 trả lời `verifyPassword()`, số mẫu; Serial2 ở chân 16/17 | chưa thử | — |
+| 7 | Loại tab màn ST7735 (BLACKTAB / GREENTAB / REDTAB) | chưa thử | — |
+| — | Dòng 12 V lúc chờ / lúc chốt hút; dòng 5 V lúc chờ / lúc WiFi gửi | chưa đo | — |
+| — | Dòng trung bình ở ba chế độ: không tiết kiệm, modem sleep, automatic light sleep | chưa đo | — |
+| — | Dòng chân LED của màn (nối thẳng D21 hay qua P-MOSFET) | chưa đo | — |
+| — | Bắt tay TLS ở 80 MHz; thời gian vẽ màn | chưa đo | — |
+| — | `tukiem` (56 ca, `nop-2.4`) và 18 ca đầu-cuối trên ESP32 thật; `vong_max` sau một buổi dùng; lệnh `treo` thấy relay nhả | chưa chạy | — |
+| — | Bài ngâm có `reset` (rủi ro 23); quét cổng ESP32 thật | chưa chạy | — |
+| 9 | Rút 12 V khi đang khóa: chốt vẫn khóa; mở 10 lần liền: không reset, chốt không nóng | chưa thử | — |
+| — | Khoảng cách hai hàng chân ESP32, kích thước module để vẽ lại PCB và hộp trong KiCad | chưa đo | — |
+| — | Biên dịch nhánh mạch thật của firmware `nop-2.4` (ST7735, CPU 80 MHz, watchdog đổi cấu hình TWDT có sẵn), không phải trên mạch | 0 lỗi, ảnh 1.042.912 byte (20 % phân vùng trống); bản trước chạy trên QEMU tới hết `setup()` [BC22], [BC25] | Đạt phần biên dịch |
+| — | Ảnh chụp mạch đã lắp | chưa có | — |
+NGUON: Nguồn: `bao-cao/phan-cung.md` mục 9; `lap-mach/README.md`; các hạn chế ở mục 8.2.1.
+
+## Phụ lục C. Bổ sung về giao thức và rủi ro
+
+### C.1. Mười luật phía server
+
+TABLE: Mười luật phía server khi gửi lệnh và nhận phản hồi | 0.7c,5.4,6.6 | #luat-server | nho
+| # | Luật | Chặn được gì |
+| 1 | Một lệnh đang chờ cho mỗi cửa, chờ phản hồi tối đa 10 s | Không có hai lệnh cùng bay để kẻ giữ tin chọn |
+| 2 | Mỗi nonce ký tối đa một lệnh; nhớ **cả tập** 256 nonce đã ký gần nhất của mỗi cửa | Chuỗi N1 → N_giả → N1: kẻ giữ broker đưa lại một nonce thật đã ký |
+| 3 | Chỉ lấy `nonce_moi` từ phản hồi đã kiểm chữ ký **và** mang id của lệnh đang chờ | Phản hồi thật cũ đem phát lại không đưa được nonce cũ cho server |
+| 4 | Kết luận bằng `ketLuanPhanHoi()`; **không bao giờ tự ký lại** | Tin rác trùng id không đóng được lệnh thật; gặp `nonce_cu` không làm cửa mở lần hai |
+| 5 | Phản hồi tới sau khi hết giờ chờ thành cảnh báo "lệnh bị trễ — nghi có kẻ giữ tin" | Phát hiện kẻ giữ lệnh rồi thả muộn |
+| 6 | Không bao giờ gửi `lenh` với cờ retained | Cửa tự mở mỗi lần nối lại |
+| 7 | Tính tuổi nonce bằng đồng hồ đơn điệu của tiến trình | Chỉnh giờ máy làm sai tuổi nonce |
+| 8 | 100 s đầu sau khi server khởi động không ký lệnh nào | Server khởi động lại mất sổ nonce trong RAM |
+| 9 | Không ký với nonce đã thấy từ ≥ 100 s; gặp lại nonce quá tuổi thì báo động | Lộ lỗi firmware không đổi nonce, hoặc `trangthai` cũ bị phát lại |
+| 10 | Chỉ một tiến trình giữ quyền ký (tệp khóa `may-ky.lock`), hỏi lại ngay trước mỗi lần ký | Hai server là hai sổ nonce, có thể ký hai lệnh trên cùng một nonce |
+NGUON: Nguồn: `mqtt/README.md`, mục "Luật phía server khi gửi lệnh và nhận phanhoi".
+
+### C.2. Rủi ro bảo mật còn lại
+
+TABLE: Rủi ro bảo mật còn lại | 0.6c,4.4,4.8,4.4 | #rui-ro | nho
+| # | Rủi ro | Đang giảm nhẹ bằng | Hướng xử lý |
+| 1 | **Đã xử lý (v2.4).** `trangthai`, `nhatky`, `canhbao` từng không ký | Firmware `nop-2.4` và `gia-ts-2.4` ký HMAC-SHA256 bằng `K_cua`; server bỏ tin thiếu / sai chữ ký và ghi `bao_mat` (PT15 [BC25]) | Chỉ còn di chúc `ketnoi` LWT tĩnh của broker |
+| 2 | Kẻ đọc và ghi được `lenh` giữ lệnh tối đa 90 s, hoặc vứt tin | Server báo "lệnh bị trễ"; lệnh sống tối đa một nhịp | Gỡ `ke-tan-cong` ngay sau demo; giữ máy chủ an toàn |
+| 3 | Server không biết chắc lệnh đã làm khi phản hồi bị vứt | Không bao giờ tự ký lại; báo người dùng xem cửa | — |
+| 4 | Chép UID thẻ Mifare | Chế độ 2 lớp; khóa tạm tăng dần | Thẻ có xác thực mật mã (DESFire EV2/EV3, AES) |
+| 5 | Vân tay giả (AS608 không phát hiện ngón sống) | Chế độ 2 lớp; khóa tạm | Cảm biến có phát hiện ngón sống |
+| 6 | Flash ESP32 không mã hóa, không Secure Boot | K_cua chỉ ký được cho đúng cửa đó; ACL giới hạn tài khoản cửa | Flash encryption + Secure Boot V2, tắt JTAG |
+| 7 | **Đã xử lý.** Tài khoản `ke-tan-cong` từng luôn bật | Chỉ bật khi demo bằng `DEMO_TAN_CONG=1`, gỡ bằng `DEMO_TAN_CONG=0` (PT9) | Nhớ gỡ ngay sau buổi demo |
+| 8 | Lộ K_goc là mất hết; khóa CA nằm trên ổ Windows | Thư mục bí mật ngoài git, không vào trình duyệt, không in ra log | Cất khóa CA ngoại tuyến |
+| 9 | Client id không gắn tài khoản: tài khoản hợp lệ đá được thiết bị khác | Không đọc / ghi thêm được gì ngoài ACL | `use_username_as_clientid` |
+| 10 | Chưa dùng chứng chỉ client (mTLS); PBKDF2 của `mosquitto_passwd` chỉ 101 vòng | Mật khẩu ngẫu nhiên 192 bit nên dò từ điển vô ích | Mỗi ESP32 một chứng chỉ client |
+| 11 | ESP32 trên Velxio không kiểm hạn chứng chỉ; không có thu hồi chứng chỉ | Vẫn kiểm chữ ký CA và tên trong SAN | ESP32 thật lấy giờ NTP; lộ khóa thì làm lại chứng chỉ |
+| 12 | Phá sóng WiFi, gói deauth | Cửa vẫn chạy tại chỗ; LWT báo offline | Router bật WPA3 / PMF |
+| 13 | **Đã xử lý.** Đăng nhập web từng chưa có hai yếu tố | Đã thêm 2FA TOTP chuẩn RFC 6238 (`totp.ts`), mã QR sinh nội bộ, chống phát lại cùng khung 30 s (PT16) | Khuyến nghị quản trị bật trong Cài đặt khi chạy trên VPS |
+| 14 | **Đã xử lý (chế độ VPS).** Máy ghi chỉ ghi khi laptop bật (ở bản demo 1 máy) | Triển khai trọn bộ Mosquitto TLS + `chay-doc-lap.ts` + SQLite 24/7 trên Oracle Cloud VPS (`https://khoa.thienphuc.tech`, PT17 [BC26]) | Bản demo offline trên laptop vẫn giữ nguyên theo N07 |
+| 15 | Luật "một tiến trình ký" không ép được giữa nhiều máy | Khóa `may-ky.lock` trên một máy | Không chép K_goc sang máy khác |
+| 16 | Mất điện mà không có lẫy cơ khí thì người bên trong bị nhốt | Ghi rõ yêu cầu lẫy cơ khí khi lắp cửa thật | — |
+| 17 | Nonce chỉ tốt khi RNG ngẫu nhiên thật | Nonce chỉ sinh sau khi đã nối WiFi (RF bật); 11 lần nối ra 11 nonce khác nhau | — |
+| 18 | ESP32 treo đúng lúc đang mở: cửa mở thêm tới khoảng 10 s | Watchdog `loop()` 10 s; relay jumper H | Đo `vong_max` thật, hạ hạn nếu chốt không chịu được |
+| 19 | **Đã xử lý.** Cổng 1883 không TLS từng mở trong mạng docker | Bản nộp đã tắt listener 1883 (TC02, TC06, TC30, TC33) | — |
+| 20 | **Đã xử lý.** Nhật ký ra vào từng xóa được từ web mà không để lại dấu vết | `DELETE /api/lich-su` khóa đúng nhà đang chạy và ghi sự kiện `xoa_lich_su` (kèm số bản ghi, IP) vào bảng `bao_mat` + phát SSE | Sao lưu định kỳ `nhat-ky.sqlite` |
+| 21 | Velxio không xác thực; cổng 3080 đã chỉ còn `127.0.0.1` | Launcher tự kiểm mỗi lần bật (W09); chỉ bật khi demo | Tắt Velxio khi không demo |
+| 22 | Không có kênh cập nhật firmware từ xa | Không có máy chủ cập nhật để tấn công | OTA có ký: Secure Boot V2, ảnh có chữ ký, chống hạ phiên bản |
+| 23 | Heap hỏng chưa rõ nguyên nhân trong các lần panic sau `reset` trên Velxio | Chỉ gặp sau `reset` mềm, chưa gặp khi chạy không reset | Chạy ngâm có `reset` trên ESP32 thật; bật kiểm heap đầy đủ |
+NGUON: Nguồn: `bao-mat/README.md` mục 8.
+
+## Phụ lục D. Mã nguồn và bằng chứng
+
+Mã nguồn nằm trong thư mục `khoa-cua/` của kho mã https://github.com/ThienPhuc-2005/iot-hoc, nhánh `khoa-cua-wokwi-velxio`. Thư mục `bi-mat/` (CA, khóa, mật khẩu, K_goc) và tệp `cau-hinh.h` bị loại khỏi git và không đưa vào báo cáo.
+
+TABLE: Cây thư mục chính của mã nguồn | 3,9.4 | #cay-thu-muc
+| Thư mục | Nội dung |
+| `firmware-ban-nop/` | Firmware nộp `sketch.ino`; `tao-cau-hinh.py` sinh `cau-hinh.h` (chỉ K_cua của cửa này); `vector-nhung.h` cho `tukiem`; `thu-dau-cuoi.ts` (18 ca) |
+| `broker/` | `chay-broker.sh`, `mosquitto.conf`, `acl.mau`, `tao-chung-chi.sh`, `tao-tai-khoan.sh`, `kiem-tra-broker.sh`, `kiem-tra-windows.py` |
+| `dashboard/` | Server `may-chu/` (Vite plugin + `chay-doc-lap.ts`, 2FA TOTP, kiểm ký v2.4), giao diện Home Assistant `src/` (rail 4+1, 8 route), `tests/` ({=so-test} test) |
+| `trien-khai-vps/` | Bộ triển khai VPS riêng: `cai-dat-vps.sh`, `nginx-khoa.conf`, `khoacua-web.service`, `README.md` (`https://khoa.thienphuc.tech`) |
+| `mqtt/` | Hợp đồng giao thức `README.md` (v1 + v2), `vector-thu.json` + `tao-vector-thu.py` |
+| `bao-mat/` | Phân tích bảo mật `README.md`; `bang-chung/` ({=so-tep-bang-chung} tệp bằng chứng và thư mục ảnh kiểm thử) |
+| `bao-cao/` | Nguồn báo cáo (`word/`), slide (`slide/`), hình `hinh/*.svg`, ảnh giao diện `anh/*.png`, kịch bản demo |
+| `kiem-thu/` | Kiểm thử cả hệ thống qua server: `thu-he-thong.mjs`, `do-tre.mjs`, `tap-kich-ban.mjs`, `tan-cong-b.mjs` |
+| `wokwi/`, `chip-tu-viet/` | Bài 1–6; `chay-velxio.py`, `sang-velxio.py`; chip RC522 và AS608 tự viết (C → WASM) cho Velxio |
+| `lap-mach/`, `launcher/` | Bài 0 lắp mạch thật; launcher `Khoa-Cua.exe` |
+NGUON: Nguồn: `HANDOFF.md`, mục "Thư mục".
+
+Thân bài dẫn bằng chứng bằng mã [BCn] thay cho tên tệp; {#ma-bang-chung} sinh tự động từ thư mục `bao-mat/bang-chung/` lúc dựng báo cáo, nên số tệp luôn khớp thư mục.
+
+BANG_MA_BANG_CHUNG
+
+NGUON: Nguồn: thư mục `bao-mat/bang-chung/` (đếm lúc dựng báo cáo: {=so-tep-bang-chung} tệp, {=so-anh-kiem-thu} ảnh kiểm thử).
+
+**Trích đoạn 1 — kiểm chữ ký và nonce trong firmware** (bước 6–7 của `kiemLenhTho()`, `firmware-ban-nop/sketch.ino`):
+
+```
+// 6. chữ ký: HMAC-SHA256(K_cua, "v1|<nha>|<cua>|<id>|<lenh>|<nonce>|<thamso>"),
+//    so thời gian hằng định
+int m = snprintf(kq.chuoiChuan, sizeof(kq.chuoiChuan), "v1|%s|%s|%s|%s|%s|%s",
+                 nc.nha, nc.cua, kq.id, BANG_LENH[L].ten, nonce->chuoi, thamSoChuan);
+uint8_t mac[32];
+char hex[65];
+// Không tính được HMAC (hết heap) = không kiểm được chữ ký -> từ chối (ĐÓNG an toàn)
+if (m < 0 || m >= (int)sizeof(kq.chuoiChuan) ||
+    hmacSha256(nc.kCua, 32, kq.chuoiChuan, m, mac) != 0) {
+  tuChoi(kq, kq.id, "ky_sai");
+  return;
+}
+raHex(mac, 32, hex);
+if (!cungChuKy(hex, ky->chuoi)) { tuChoi(kq, kq.id, "ky_sai"); return; }
+// 7. nonce: chữ ký đúng mà nonce khác = tin thật bị phát lại / nonce đã đổi
+if (!nc.nonce || strcmp(nonce->chuoi, nc.nonce) != 0) { tuChoi(kq, kq.id, "nonce_cu"); return; }
+kq.loai = KQ_HOP_LE;
+```
+
+**Trích đoạn 2 — so chữ ký thời gian hằng định và đổi nonce trong firmware** (rút gọn):
+
+```
+// Gộp XOR từng byte bằng OR, KHÔNG dừng ở byte khác đầu tiên (strcmp / memcmp dừng sớm)
+bool cungChuKy(const char* a, const char* b) {
+  uint8_t khac = 0;
+  for (int i = 0; i < 64; i++) khac |= (uint8_t)(a[i] ^ b[i]);
+  return khac == 0;
+}
+
+// Nonce 64 bit từ RNG phần cứng; chỉ sinh sau khi đã nối WiFi + MQTT (RF đang chạy)
+void doiNonce(const char* viSao) {
+  uint32_t a = esp_random(), b = esp_random();
+  snprintf(nonceHienTai, sizeof(nonceHienTai), "%08lx%08lx",
+           (unsigned long)a, (unsigned long)b);
+  coNonce = true;
+  lucDoiNonce = millis();       // nhịp đếm từ lần ĐỔI NONCE cuối, không từ lần gửi trangthai
+  theHeNonce = theHeNonce + 1;  // trangthai cũ còn trong hàng -> tác vụ mạng bỏ, không gửi
+  canGuiTrangThai = true;       // nonce mới luôn tới server bằng một trangthai MỚI
+}
+```
+
+**Trích đoạn 3 — dẫn xuất K_cua và ký lệnh phía server** (`dashboard/may-chu/ky-lenh.ts`, rút gọn định dạng):
+
+```
+export function khoaCua(kGocHex: string, nha: string, cua: string): Buffer {
+  kiemTen("nha", nha);
+  kiemTen("cua", cua);
+  return createHmac("sha256", khoaTuHex(kGocHex)).update(`cua|${nha}|${cua}`, "utf8").digest();
+}
+
+/** ky = hex(HMAC-SHA256(K_cua, chuỗi chuẩn)), chữ thường. */
+export function kyLenh(kCua: Buffer, nha: string, cua: string, lenh: LenhChuaKy): string {
+  kiemKhoa(kCua);
+  return hmacHex(kCua, chuoiLenh(nha, cua, lenh));
+}
+```
+
+## Phụ lục E. Hướng dẫn chạy hệ thống
+
+**Chạy cả hệ thống (cách dùng hằng ngày).**
+
+1. Bấm đúp icon "Khoa Cua" (`Khoa-Cua.exe`). Launcher tự chờ Docker, bật Velxio, chạy broker, build (nếu mã mới hơn bản build) và chạy server ở cổng 5320, rồi mở cửa sổ app.
+2. Lần đầu: tạo mật khẩu quản trị (tối thiểu 10 ký tự). Các lần sau: đăng nhập. Server vừa bật phải chờ 100 s mới ký được lệnh đầu tiên (luật 8).
+3. Tắt toàn bộ: bấm đúp `tat-khoa-cua.bat`. Sau mỗi lần cập nhật mã nguồn: chạy `tao-shortcut.bat` để build lại launcher.
+
+**Chạy từng phần khi phát triển.**
+
+```
+# Broker (chạy lại bao nhiêu lần cũng được), từ Git Bash; rồi kiểm 36 ca + 9 ca (khi server dashboard đang tắt):
+MSYS_NO_PATHCONV=1 wsl -d Ubuntu --cd 'C:\dev\iot-hoc\khoa-cua\broker' -- bash chay-broker.sh
+MSYS_NO_PATHCONV=1 wsl -d Ubuntu --cd 'C:\dev\iot-hoc\khoa-cua\broker' -- bash kiem-tra-broker.sh
+python khoa-cua/broker/kiem-tra-windows.py
+
+# Server + giao diện (chỉ MỘT server ký tại một lúc):
+cd khoa-cua/dashboard && npm install && npm run build && npm run preview     # cổng 5320
+npm test && npm run typecheck
+
+# Firmware trên Velxio không cần trình duyệt, và 18 ca đầu-cuối:
+cd khoa-cua/wokwi && python chay-velxio.py ../firmware-ban-nop --giay 1500 --dieu-khien 8799
+cd khoa-cua/dashboard
+npx tsx ../firmware-ban-nop/thu-dau-cuoi.ts --dieu-khien http://127.0.0.1:8799
+
+# Kiểm thử cả hệ thống qua server đang chạy:
+node kiem-thu/thu-he-thong.mjs
+node kiem-thu/do-tre.mjs --cua cua-chinh --n 20
+```
+
+**Nạp mạch thật.** Lắp và đo theo `lap-mach/README.md` (9 bước). Chạy `python tao-cau-hinh.py --may <IP LAN của máy chạy broker>` để sinh `cau-hinh.h`, thêm IP đó vào SAN chứng chỉ (`THEM_SAN="IP:<IP LAN>" bash tao-chung-chi.sh` rồi `chay-broker.sh`), sửa tên và mật khẩu WiFi 2,4 GHz trong `sketch.ino`, mở bằng Arduino IDE với core **esp32 by Espressif Systems 3.x** (core 2.x vẫn biên dịch được nhưng bỏ mất watchdog), chọn board ESP32 Dev Module, cài thư viện trong `libraries.txt` rồi Upload. Không nạp ảnh flash do Velxio biên dịch vào mạch thật.
+
+**Sau buổi demo.** Gỡ tài khoản `ke-tan-cong`: `DEMO_TAN_CONG=0 bash broker/chay-broker.sh` (trong WSL); xóa thư mục build bền của Velxio vì nó còn giữ bản sketch đã chèn cấu hình bí mật.
+
+## Phụ lục F. Phân công và đóng góp
+
+Thứ tự trình bày khớp bộ slide bảo vệ `bao-cao/Slide-bao-ve.pptx` (22 slide), khoảng 13 phút nói và 7 phút demo ({#trinh-bay}); kịch bản demo chi tiết ở `bao-cao/kich-ban-demo.md`.
+
+TABLE: Thứ tự trình bày | 0.8c,1.4c,1.1c,8,1.5c | #trinh-bay
+| Thứ tự | Người | Slide | Nội dung | Thời lượng |
+| 1 | TV1 | 1–3 | Bìa; vấn đề, mục tiêu; kiến trúc 3 phần theo khuôn, đề tài thuộc P2 Smart Home (Door Locks) | 1,5 phút |
+| 2 | TV1 | 4–8 | Phần cứng (sơ đồ khối, BOM), nguồn, fail-secure; firmware 5 tác vụ / 2 luồng; máy trạng thái cửa; tiết kiệm năng lượng | 3 phút |
+| 3 | TV2 | 9–11 | Broker riêng: TLS, tài khoản, ACL `%u`, cây topic; kẻ tấn công A/B/C và hai lớp; lệnh ký HMAC + nonce | 2,5 phút |
+| 4 | TV2 | 12–14 | Bắt gói trước / sau TLS; OWASP I1–I10; kết quả thử tấn công thật trên firmware | 2 phút |
+| 5 | TV3 | 15–18 | Web app chuẩn Home Assistant (rail 4+1, 8 route, SSE, server ký lệnh); đăng nhập 2FA TOTP và lớp gác; thống kê SQL; quản lý thẻ / vân tay | 2 phút |
+| 6 | TV3 | 19 | Kiểm thử và đo trễ | 45 giây |
+| 7 | Cả nhóm | 20 | Demo: mở tại chỗ; khóa tạm; mở từ web có ký; tấn công mô hình B; rớt mạng và gửi bù; thống kê | 7 phút |
+| 8 | TV3 | 21–22 | Hạn chế và hướng phát triển, kết luận; mời hội đồng hỏi | 1 phút |
+NGUON: Nguồn: `bao-cao/phan-cong.md` mục 2, 3.
+
+Họ tên, MSSV và tỉ lệ đóng góp lấy từ tệp `bao-cao/thong-tin-nhom.json`; cả nhóm ký xác nhận trên bản in ({#dong-gop}).
+
+TABLE: Bảng đóng góp của thành viên | 3,2,5.4,1.8c,2.2 | #dong-gop
+| Thành viên | MSSV | Việc chính | Đóng góp (%) | Ký xác nhận |
+| {=tv1-ho-ten} | {=tv1-mssv} | Part 1: thiết bị, phần cứng, firmware | {=tv1-dong-gop} | |
+| {=tv2-ho-ten} | {=tv2-mssv} | Part 2: MQTT, broker, bảo mật | {=tv2-dong-gop} | |
+| {=tv3-ho-ten} | {=tv3-mssv} | Part 3: web app, CSDL, launcher | {=tv3-dong-gop} | |
+| **Tổng** | | | **100 %** | |
+NGUON: Nguồn: `bao-cao/phan-cong.md` mục 5; `bao-cao/thong-tin-nhom.json`.

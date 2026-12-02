@@ -1,0 +1,166 @@
+BẰNG CHỨNG — BẬT / GỠ TÀI KHOẢN ke-tan-cong BẰNG CỜ DEMO_TAN_CONG (bao-mat/README.md mục 2), 2026-10-12 ~21:00 (+07)
+Từ vòng sửa 1, cấu hình bản nộp KHÔNG có ke-tan-cong; bật cho buổi demo bằng DEMO_TAN_CONG=1 bash broker/chay-broker.sh,
+gỡ bằng DEMO_TAN_CONG=0 (lựa chọn nhớ ở bi-mat/demo-tan-cong.txt). Không in mật khẩu. CONNACK 5 = not authorised
+(MQTT 3.1.1). Giờ trong log broker là UTC.
+
+PHẦN 1 — BROKER THẬT (khoacua-broker): gỡ ke-tan-cong lần đầu bằng chay-broker.sh mới (không cờ = tắt demo), rồi
+bước 5 của quy trình cũ: nối bằng ke-tan-cong + mật khẩu CŨ (chép tạm vào /tmp quyền 700, xóa khi xong).
+Sau đó bật demo (DEMO_TAN_CONG=1) để chạy kiem-tra-broker.sh chế độ demo, rồi DEMO_TAN_CONG=0 trả về bản nộp.
+--------------------------------------------------------------------------------------------------------------
+== Truoc khi go: ke-tan-cong trong tai-khoan.json: True
+  ke-tan-cong: CONNACK 0 (TLSv1.3)
+
+== chay-broker.sh (khong co: mac dinh ban nop = tat demo)
+== Tai khoan ke-tan-cong con trong khi che do demo TAT -> go (tao-tai-khoan.sh)
+   tai-khoan.json: nha=nhom3-a7f2; tao moi 0 (-); giu 4 (cua-chinh, cua-sau, cua-gia, may-chu); go ke-tan-cong
+   ke-tan-cong (demo kich ban B): tat
+   passwd: 4 tai khoan, bam PBKDF2-SHA512 ($7$) -> /mnt/c/dev/iot-hoc/khoa-cua/bi-mat/passwd
+Cau hinh doi (bam 378751581a21fa50 -> e6d5ea87073855e1): tao lai container
+Da bat broker khoacua-broker (nha=nhom3-a7f2, bam e6d5ea87073855e1)
+Velxio da noi mang khoacua
+Container : khoacua-broker  Up Less than a second  eclipse-mosquitto:2.0.22
+Cong      : 8883/tcp -> 127.0.0.1:8883 
+IP        : khoacua=10.89.0.10 
+Velxio    : bridge=172.18.0.2 khoacua=10.89.0.20 
+Ket noi:
+  Windows / WSL : mqtts://127.0.0.1:8883   (dung 127.0.0.1, KHONG dung localhost)
+  Mang docker   : mqtts://10.89.0.10:8883 hoac mqtts://khoacua-broker:8883
+  Khong TLS     : khong co (listener 1883 da tat)
+  CA            : /mnt/c/dev/iot-hoc/khoa-cua/bi-mat/ca.crt
+  Tai khoan     : /mnt/c/dev/iot-hoc/khoa-cua/bi-mat/tai-khoan.json
+  ke-tan-cong   : tat (cau hinh ban nop). Bat cho buoi demo: DEMO_TAN_CONG=1 bash chay-broker.sh
+
+== Sau khi go
+  tai-khoan.json co ke-tan-cong: False
+  passwd (trong broker) dong ke-tan-cong: 0
+  ACL co hieu luc cua ke-tan-cong:
+    user ke-tan-cong
+    topic deny      khoacua/nhom3-a7f2/ke-tan-cong/#
+  ke-tan-cong: CONNACK 5 (TLSv1.3)
+  cua-chinh: CONNACK 0 (TLSv1.3)
+  cua-gia: CONNACK 0 (TLSv1.3)
+  may-chu: CONNACK 0 (TLSv1.3)
+  log broker:
+    2026-10-12T13:59:26: Sending CONNACK to go-ktc-ke-tan-cong-13566 (0, 5)
+    2026-10-12T13:59:26: Client go-ktc-ke-tan-cong-13566 disconnected, not authorised.
+== Xong (xoa file mat khau tam)
+
+-- bật demo, chạy lại không cờ (như launcher):
+== Tai khoan ke-tan-cong chua co ma che do demo dang BAT -> tao (tao-tai-khoan.sh)
+   tai-khoan.json: nha=nhom3-a7f2; tao moi 1 (ke-tan-cong); giu 4 (cua-chinh, cua-sau, cua-gia, may-chu)
+   ke-tan-cong (demo kich ban B): BAT
+   passwd: 5 tai khoan, bam PBKDF2-SHA512 ($7$) -> /mnt/c/dev/iot-hoc/khoa-cua/bi-mat/passwd
+Cau hinh doi (bam e6d5ea87073855e1 -> d85b3105cf0c0969): tao lai container
+Da bat broker khoacua-broker (nha=nhom3-a7f2, bam d85b3105cf0c0969)
+  ke-tan-cong   : BAT (che do demo kich ban B). Sau buoi demo go: DEMO_TAN_CONG=0 bash chay-broker.sh
+-rwxrwxrwx00 ../bi-mat/demo-tan-cong.txt
+1
+--- chay lai khong co (nhu launcher):
+Broker khoacua-broker dang chay, cau hinh khong doi (bam d85b3105cf0c0969) -> giu nguyen
+  ke-tan-cong   : BAT (che do demo kich ban B). Sau buoi demo go: DEMO_TAN_CONG=0 bash chay-broker.sh
+
+-- tắt demo (trạng thái để lại trên máy):
+== Tai khoan ke-tan-cong con trong khi che do demo TAT -> go (tao-tai-khoan.sh)
+   tai-khoan.json: nha=nhom3-a7f2; tao moi 0 (-); giu 4 (cua-chinh, cua-sau, cua-gia, may-chu); go ke-tan-cong
+   ke-tan-cong (demo kich ban B): tat
+   passwd: 4 tai khoan, bam PBKDF2-SHA512 ($7$) -> /mnt/c/dev/iot-hoc/khoa-cua/bi-mat/passwd
+Cau hinh doi (bam d85b3105cf0c0969 -> d87ad114ba21c6a2): tao lai container
+Da bat broker khoacua-broker (nha=nhom3-a7f2, bam d87ad114ba21c6a2)
+  ke-tan-cong   : tat (cau hinh ban nop). Bat cho buoi demo: DEMO_TAN_CONG=1 bash chay-broker.sh
+ls: cannot access '../bi-mat/demo-tan-cong.txt': No such file or directory
+
+PHẦN 2 — BẢN SAO (broker/thu-go-ke-tan-cong.sh): /tmp của WSL + broker thử riêng (khoacua-broker-sb, 127.0.0.1:18883,
+volume riêng), không đụng broker thật / bi-mat thật; bản sao, container, volume thử đã xóa khi xong.
+Lệnh: MSYS_NO_PATHCONV=1 wsl -d Ubuntu --cd 'C:\dev\iot-hoc\khoa-cua\broker' -- bash thu-go-ke-tan-cong.sh
+--------------------------------------------------------------------------------------------------------------
+== 0. Ban sao bat dau o cau hinh ban nop (khong co demo-tan-cong.txt)
+     Da bat broker khoacua-broker-sb (nha=nhom3-a7f2, bam 687bda7f71cd49ce)
+       ke-tan-cong   : tat (cau hinh ban nop). Bat cho buoi demo: DEMO_TAN_CONG=1 bash chay-broker.sh
+     tai-khoan.json co ke-tan-cong: 0; passwd trong broker: 0 dong ke-tan-cong
+     ACL co hieu luc cua ke-tan-cong trong broker:
+        user ke-tan-cong
+        topic deny      khoacua/nhom3-a7f2/ke-tan-cong/#
+  cua-chinh: CONNACK 0
+
+== A. Bat demo: DEMO_TAN_CONG=1 bash chay-broker.sh
+     == Tai khoan ke-tan-cong chua co ma che do demo dang BAT -> tao (tao-tai-khoan.sh)
+        tai-khoan.json: nha=nhom3-a7f2; tao moi 1 (ke-tan-cong); giu 4 (cua-chinh, cua-sau, cua-gia, may-chu)
+        ke-tan-cong (demo kich ban B): BAT
+        passwd: 5 tai khoan, bam PBKDF2-SHA512 ($7$) -> /tmp/go-ktc.V6BDL5/khoa-cua/bi-mat/passwd
+     Cau hinh doi (bam 687bda7f71cd49ce -> e57ada5a2fbde93a): tao lai container
+     Da bat broker khoacua-broker-sb (nha=nhom3-a7f2, bam e57ada5a2fbde93a)
+       ke-tan-cong   : BAT (che do demo kich ban B). Sau buoi demo go: DEMO_TAN_CONG=0 bash chay-broker.sh
+     tai-khoan.json co ke-tan-cong: 1; passwd trong broker: 1 dong ke-tan-cong
+     ACL co hieu luc cua ke-tan-cong trong broker:
+        user ke-tan-cong
+        topic read      khoacua/nhom3-a7f2/+/trangthai
+        topic readwrite khoacua/nhom3-a7f2/+/lenh
+        topic deny      khoacua/nhom3-a7f2/ke-tan-cong/#
+  ke-tan-cong: CONNACK 0
+
+== B. Chay lai chay-broker.sh KHONG co (nhu launcher): lua chon duoc nho
+     Broker khoacua-broker-sb dang chay, cau hinh khong doi (bam e57ada5a2fbde93a) -> giu nguyen
+       ke-tan-cong   : BAT (che do demo kich ban B). Sau buoi demo go: DEMO_TAN_CONG=0 bash chay-broker.sh
+     tai-khoan.json co ke-tan-cong: 1; passwd trong broker: 1 dong ke-tan-cong
+     ACL co hieu luc cua ke-tan-cong trong broker:
+        user ke-tan-cong
+        topic read      khoacua/nhom3-a7f2/+/trangthai
+        topic readwrite khoacua/nhom3-a7f2/+/lenh
+        topic deny      khoacua/nhom3-a7f2/ke-tan-cong/#
+  ke-tan-cong: CONNACK 0
+
+== C. Go: DEMO_TAN_CONG=0 bash chay-broker.sh
+     == Tai khoan ke-tan-cong con trong khi che do demo TAT -> go (tao-tai-khoan.sh)
+        tai-khoan.json: nha=nhom3-a7f2; tao moi 0 (-); giu 4 (cua-chinh, cua-sau, cua-gia, may-chu); go ke-tan-cong
+        ke-tan-cong (demo kich ban B): tat
+        passwd: 4 tai khoan, bam PBKDF2-SHA512 ($7$) -> /tmp/go-ktc.V6BDL5/khoa-cua/bi-mat/passwd
+     Cau hinh doi (bam e57ada5a2fbde93a -> 80c1e433db4c6e81): tao lai container
+     Da bat broker khoacua-broker-sb (nha=nhom3-a7f2, bam 80c1e433db4c6e81)
+       ke-tan-cong   : tat (cau hinh ban nop). Bat cho buoi demo: DEMO_TAN_CONG=1 bash chay-broker.sh
+     tai-khoan.json co ke-tan-cong: 0; passwd trong broker: 0 dong ke-tan-cong
+     ACL co hieu luc cua ke-tan-cong trong broker:
+        user ke-tan-cong
+        topic deny      khoacua/nhom3-a7f2/ke-tan-cong/#
+  ke-tan-cong: CONNACK 5
+  cua-chinh: CONNACK 0
+  may-chu: CONNACK 0
+  log broker:
+    2026-10-12T14:01:29: Sending CONNACK to thu-go-ke-tan-cong-89800 (0, 5)
+    2026-10-12T14:01:29: Client thu-go-ke-tan-cong-89800 disconnected, not authorised.
+
+== D. Chay lai tao-tai-khoan.sh roi chay-broker.sh khong co: ke-tan-cong KHONG quay lai
+     tai-khoan.json: nha=nhom3-a7f2; tao moi 0 (-); giu 4 (cua-chinh, cua-sau, cua-gia, may-chu)
+     ke-tan-cong (demo kich ban B): tat
+     passwd: tai khoan khong doi, giu nguyen /tmp/go-ktc.V6BDL5/khoa-cua/bi-mat/passwd
+     Broker khoacua-broker-sb dang chay, cau hinh khong doi (bam 80c1e433db4c6e81) -> giu nguyen
+       ke-tan-cong   : tat (cau hinh ban nop). Bat cho buoi demo: DEMO_TAN_CONG=1 bash chay-broker.sh
+     tai-khoan.json co ke-tan-cong: 0; passwd trong broker: 0 dong ke-tan-cong
+     ACL co hieu luc cua ke-tan-cong trong broker:
+        user ke-tan-cong
+        topic deny      khoacua/nhom3-a7f2/ke-tan-cong/#
+  ke-tan-cong: CONNACK 5
+== Xong (don broker thu + ban sao)
+
+PHẦN 3 — broker-thu.sh khi shell còn export BI_MAT (lỗi cũ: bản chép tao-tai-khoan.sh ghi đè thư mục đó)
+Dấu SHA-256 (16 ký tự đầu) của tai-khoan.json, passwd, khoa-hmac.txt THẬT trước / sau: không đổi.
+--------------------------------------------------------------------------------------------------------------
+dau bi-mat that TRUOC: 62f2aee6af9f5ed5 4f963093e6d540c5 50ed91970ff6a050 
+== 1. BI_MAT=<thu muc nhu> export, broker-thu.sh bat
+  tai-khoan.json: nha=nhom3-a7f2; tao moi 4 (cua-chinh, cua-sau, cua-gia, may-chu); giu 0 (-)
+  passwd: 4 tai khoan, bam PBKDF2-SHA512 ($7$) -> /tmp/khoacua-broker-thu/khoa-cua/bi-mat/passwd
+  khoa-hmac.txt: da tao K_goc 32 byte ngau nhien
+  Da bat broker khoacua-broker-thu (nha=nhom3-a7f2, bam ad34119450c41557)
+  khac broker that: 5 dong chay-broker.sh, 4 dong mosquitto.conf; acl.mau giong het: co
+Broker thu: khoacua-broker-thu, 10.89.0.72 (mang khoacua), TLS 127.0.0.1:18885; ban sao /tmp/khoacua-broker-thu
+   thu muc nhu sau khi bat: 0 file
+   listener trong ban sao conf: 2 (listener 8883;listener 1883 10.89.0.72;)
+   cong LISTEN trong broker thu: 1883 8883 33421 
+Da xoa broker thu khoacua-broker-thu, volume, ban sao /tmp/khoacua-broker-thu
+== 2. BI_MAT=<bi-mat THAT> export, broker-thu.sh bat (truoc khi sua: se ghi de bi-mat that)
+  khac broker that: 5 dong chay-broker.sh, 4 dong mosquitto.conf; acl.mau giong het: co
+Broker thu: khoacua-broker-thu, 10.89.0.72 (mang khoacua), TLS 127.0.0.1:18885; ban sao /tmp/khoacua-broker-thu
+Da xoa broker thu khoacua-broker-thu, volume, ban sao /tmp/khoacua-broker-thu
+dau bi-mat that SAU  : 62f2aee6af9f5ed5 4f963093e6d540c5 50ed91970ff6a050 
+
+Lần chạy cũ (quy trình gỡ bằng tay 5 bước, 12/10 15:21) thay bằng bản này: cơ chế cờ làm đúng 5 bước đó tự động
+(bỏ khỏi tai-khoan.json + băm lại passwd, xóa 2 dòng quyền ACL nhưng giữ user + topic deny, tạo lại container).

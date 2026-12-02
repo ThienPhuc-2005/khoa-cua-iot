@@ -1,0 +1,77 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="820" height="700" viewBox="0 0 820 700" role="img" aria-labelledby="tieu-de mo-ta">
+  <title id="tieu-de">Sơ đồ use-case của hệ thống khóa cửa</title>
+  <desc id="mo-ta">Ba tác nhân hợp lệ: người dùng tại cửa mở bằng thẻ, vân tay, 2 lớp, nút Exit; quản trị dùng thẻ master tại cửa và mọi ca trên web; người xem chỉ đăng nhập và xem.</desc>
+  <rect x="0" y="0" width="820" height="700" fill="#FFFFFF"/>
+  <g font-family="Segoe UI, Arial, Helvetica, sans-serif" fill="#1F2328">
+    <text x="410" y="30" text-anchor="middle" font-size="20" font-weight="700">Use-case của ba tác nhân hợp lệ</text>
+    <text x="410" y="53" text-anchor="middle" font-size="15" fill="#555555">Kẻ tấn công A / B / C ở Bảng 2.1 và Chương 5, không vẽ ở đây</text>
+
+    <!-- ranh giới hệ thống -->
+    <rect x="235" y="70" width="570" height="615" rx="8" fill="#FAFBFC" stroke="#5B6573" stroke-width="1.6"/>
+    <text x="250" y="94" font-size="16" font-weight="700" fill="#5B6573">Hệ thống khóa cửa</text>
+    <!-- nhóm tại cửa -->
+    <rect x="255" y="105" width="530" height="292" rx="6" fill="#EEF4FC" stroke="#2B5C9E" stroke-dasharray="6 4"/>
+    <text x="270" y="128" font-size="15.5" font-weight="700" fill="#2B5C9E">Tại cửa — ESP32 kiểm tại chỗ, không cần mạng</text>
+    <!-- nhóm web -->
+    <rect x="255" y="410" width="530" height="262" rx="6" fill="#F4EFFA" stroke="#6B3FA0" stroke-dasharray="6 4"/>
+    <text x="270" y="433" font-size="15.5" font-weight="700" fill="#6B3FA0">Qua web — server kiểm phiên, ký mọi lệnh</text>
+
+    <g font-size="16" text-anchor="middle">
+      <ellipse cx="520" cy="166" rx="215" ry="22" fill="#FFFFFF" stroke="#2B5C9E" stroke-width="1.4"/>
+      <text x="520" y="171">Mở bằng thẻ RFID</text>
+      <ellipse cx="520" cy="214" rx="215" ry="22" fill="#FFFFFF" stroke="#2B5C9E" stroke-width="1.4"/>
+      <text x="520" y="219">Mở bằng vân tay</text>
+      <ellipse cx="520" cy="262" rx="215" ry="22" fill="#FFFFFF" stroke="#2B5C9E" stroke-width="1.4"/>
+      <text x="520" y="267">Mở bằng thẻ + vân tay (chế độ 2 lớp)</text>
+      <ellipse cx="520" cy="310" rx="215" ry="22" fill="#FFFFFF" stroke="#2B5C9E" stroke-width="1.4"/>
+      <text x="520" y="315">Mở bằng nút Exit ở mặt trong</text>
+      <ellipse cx="520" cy="362" rx="215" ry="22" fill="#FFFFFF" stroke="#2B5C9E" stroke-width="1.4"/>
+      <text x="520" y="367">Thêm / xóa thẻ bằng thẻ master</text>
+
+      <ellipse cx="520" cy="468" rx="215" ry="21" fill="#FFFFFF" stroke="#6B3FA0" stroke-width="1.4"/>
+      <text x="520" y="473">Đăng nhập (khóa 5 phút sau 5 lần sai)</text>
+      <ellipse cx="520" cy="512" rx="215" ry="21" fill="#FFFFFF" stroke="#6B3FA0" stroke-width="1.4"/>
+      <text x="520" y="517">Xem trạng thái, nhật ký, thống kê, cảnh báo</text>
+      <ellipse cx="520" cy="556" rx="215" ry="21" fill="#FFFFFF" stroke="#6B3FA0" stroke-width="1.4"/>
+      <text x="520" y="561">Mở cửa từ xa / hủy khóa tạm</text>
+      <ellipse cx="520" cy="600" rx="215" ry="21" fill="#FFFFFF" stroke="#6B3FA0" stroke-width="1.4"/>
+      <text x="520" y="605">Quản lý thẻ, vân tay, chế độ 2 lớp từ xa</text>
+      <ellipse cx="520" cy="644" rx="215" ry="21" fill="#FFFFFF" stroke="#6B3FA0" stroke-width="1.4"/>
+      <text x="520" y="649">Đổi mật khẩu, quản lý tài khoản xem</text>
+    </g>
+
+    <!-- tác nhân: người hình que -->
+    <g stroke="#1F2328" stroke-width="2" fill="none">
+      <circle cx="90" cy="200" r="13"/><line x1="90" y1="213" x2="90" y2="248"/><line x1="66" y1="226" x2="114" y2="226"/><line x1="90" y1="248" x2="72" y2="276"/><line x1="90" y1="248" x2="108" y2="276"/>
+      <circle cx="90" cy="430" r="13"/><line x1="90" y1="443" x2="90" y2="478"/><line x1="66" y1="456" x2="114" y2="456"/><line x1="90" y1="478" x2="72" y2="506"/><line x1="90" y1="478" x2="108" y2="506"/>
+      <circle cx="90" cy="600" r="13"/><line x1="90" y1="613" x2="90" y2="640"/><line x1="66" y1="624" x2="114" y2="624"/><line x1="90" y1="640" x2="72" y2="664"/><line x1="90" y1="640" x2="108" y2="664"/>
+    </g>
+    <g font-size="16" font-weight="700" text-anchor="middle">
+      <text x="90" y="298">Người dùng</text><text x="90" y="317">tại cửa</text>
+      <text x="90" y="528">Quản trị</text>
+      <text x="90" y="686">Người xem</text>
+    </g>
+    <text x="90" y="547" text-anchor="middle" font-size="14" fill="#555555">(tại cửa: thẻ master)</text>
+
+    <!-- liên kết -->
+    <g stroke="#2B5C9E" stroke-width="1.3">
+      <line x1="118" y1="222" x2="306" y2="166"/>
+      <line x1="118" y1="226" x2="305" y2="214"/>
+      <line x1="118" y1="230" x2="305" y2="262"/>
+      <line x1="118" y1="234" x2="306" y2="310"/>
+    </g>
+    <g stroke="#6B3FA0" stroke-width="1.3">
+      <line x1="118" y1="450" x2="306" y2="362"/>
+      <line x1="118" y1="456" x2="305" y2="468"/>
+      <line x1="118" y1="459" x2="305" y2="512"/>
+      <line x1="118" y1="462" x2="305" y2="556"/>
+      <line x1="118" y1="465" x2="305" y2="600"/>
+      <line x1="118" y1="468" x2="306" y2="644"/>
+    </g>
+    <g stroke="#2E7D46" stroke-width="1.3" stroke-dasharray="5 3">
+      <line x1="118" y1="618" x2="305" y2="470"/>
+      <line x1="118" y1="622" x2="305" y2="514"/>
+    </g>
+    <text x="128" y="652" font-size="14" fill="#2E7D46">chỉ đọc</text>
+  </g>
+</svg>

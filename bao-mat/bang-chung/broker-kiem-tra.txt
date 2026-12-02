@@ -1,0 +1,340 @@
+BANG CHUNG KIEM TRA BROKER MQTT RIENG (khoa-cua/broker/)
+Sinh tu dong bang: broker/kiem-tra-broker.sh (WSL, mang docker, Velxio) + broker/kiem-tra-windows.py (Windows).
+File nay KHONG chua mat khau / khoa bi mat. Tai khoan + mat khau nam o khoa-cua/bi-mat/tai-khoan.json (gitignore).
+Chay lai: xem muc 'Kiem tra' trong khoa-cua/broker/README.md
+
+Lan chay 12/10/2026 (sau khi sua vong 1): cau hinh BAN NOP - listener 1883 da tat, tai khoan ke-tan-cong da go
+(mac dinh, bat lai cho buoi demo bang DEMO_TAN_CONG=1), Velxio tao lai chi publish 127.0.0.1:3080.
+Phan 1: WSL, che do ban nop (36 ca). Phan 2: Windows (9 ca, them W09 cong Velxio). Phan 3: WSL, che do DEMO
+(DEMO_TAN_CONG=1, 36 ca: TC12/13/17/18/19 kiem quyen thiet ke cua ke-tan-cong), chay ngay truoc khi tat lai demo.
+Ghi chu TC30: cong 3xxxx trong container la bo phan giai DNS nhung san cua Docker (127.0.0.11), khong phai mosquitto.
+================================================================================
+
+Kiem tra broker khoa cua - 2026-10-12 13:59:36 +0000
+Broker : khoacua-broker, image eclipse-mosquitto:2.0.22 sha256:199ea8ef2e35ec2b1b37e59cfd1dbae538ed4dfa4a2251a121a52215a6248a21
+Mang   : docker khoacua, broker 10.89.0.10, nha=nhom3-a7f2, ma lan chay kt17918135768403
+Che do : ban nop - ke-tan-cong da go
+CA     : O = Nhom 3 IT4735, CN = Khoa cua CA nhom3, het han Oct  8 16:06:05 2036 GMT
+Server : O = Nhom 3 IT4735, CN = khoacua-broker, het han Oct 10 16:06:05 2031 GMT
+         SAN IP Address:10.89.0.10, IP Address:127.0.0.1, DNS:localhost, DNS:khoacua-broker
+
+== 1. Xac thuc (CONNACK MQTT v5: 0 = chap nhan, 135 = Not authorized)
+TC01   PASS An danh (khong tai khoan) qua TLS 8883 bi tu choi
+              | CONNACK 135, ma thoat mosquitto_pub 135
+TC02   PASS Cong 1883 (khong TLS) da tat: an danh toi 10.89.0.10:1883 bi tu choi ket noi
+              | mosquitto_pub: Connection refused; khong co CONNACK; ma thoat 1
+TC03   PASS Sai mat khau (tai khoan cua-chinh) bi tu choi
+              | CONNACK 135, ma thoat mosquitto_pub 135
+TC04   PASS Tai khoan khong ton tai (cua-ma) bi tu choi
+              | CONNACK 135, ma thoat mosquitto_pub 135
+TC05   PASS Doi chung: dung mat khau cua-chinh qua TLS -> vao duoc, ghi nhatky cua minh duoc
+              | CONNACK 0, PUBACK RC 16 (0 = OK, 16 = OK nhung luc do chua ai nghe)
+TC06   PASS Cong 1883 da tat ca voi DUNG mat khau (cua-gia): khong con duong nao gui mat khau dang ro
+              | mosquitto_pub: Connection refused; khong co CONNACK; ma thoat 1
+
+== 2. Phan quyen ACL - ghi (QoS 1: PUBACK RC 135 = Not authorized, broker bo tin)
+TC07   PASS cua-chinh tu ghi vao kenh lenh cua minh -> bi chan
+              | tai khoan cua-chinh -> khoacua/nhom3-a7f2/cua-chinh/lenh
+              | CONNACK 0, PUBACK RC 135
+TC08   PASS may-chu ghi trangthai (gia lam thiet bi) -> bi chan
+              | tai khoan may-chu -> khoacua/nhom3-a7f2/cua-chinh/trangthai
+              | CONNACK 0, PUBACK RC 135
+TC09   PASS cua-gia ghi vao topic cua cua-chinh -> bi chan
+              | tai khoan cua-gia -> khoacua/nhom3-a7f2/cua-chinh/nhatky
+              | CONNACK 0, PUBACK RC 135
+TC10   PASS cua-chinh ghi sang nha khac -> bi chan
+              | tai khoan cua-chinh -> khoacua/nha-khac/cua-chinh/nhatky
+              | CONNACK 0, PUBACK RC 135
+TC11   PASS may-chu gia mot 'cua' ten may-chu -> bi chan (topic deny)
+              | tai khoan may-chu -> khoacua/nhom3-a7f2/may-chu/nhatky
+              | CONNACK 0, PUBACK RC 135
+TC12   PASS ke-tan-cong (tai khoan demo, da go o cau hinh ban nop) khong dang nhap duoc
+              | CONNACK 135, ma thoat mosquitto_pub 135
+TC13   PASS Broker dang chay: passwd khong con ke-tan-cong; ACL cua no chi con 'user' + 'topic deny'
+              | passwd: 0 dong ke-tan-cong | dong quyen read/write: 0 | topic deny: 1
+              | user ke-tan-cong
+              | topic deny      khoacua/nhom3-a7f2/ke-tan-cong/#
+
+== 3. Phan quyen ACL - doc, va duong hop le
+TC14   PASS cua-chinh doc lenh cua cua-sau -> khong nhan duoc (cua-sau van nhan: doi chung)
+              | cua-chinh: 0 tin, mosquitto_sub thoat 27 (27 = het gio)
+              | cua-sau  : 1 tin, thoat 0
+TC15   PASS Hop le: may-chu ghi lenh cho cua-chinh, cua-chinh nhan duoc
+              | PUBACK RC 0; cua-chinh nhan: 1 tin, thoat 0
+TC16   PASS Hop le: cua-chinh ghi nhatky, may-chu nhan; cua-sau dang ky 'khoacua/#' khong thay
+              | may-chu: 1 tin (thoat 0); cua-sau: 0 tin (thoat 27)
+TC17   PASS cua-sau doc trangthai cua cua khac -> khong nhan (chi may-chu doc duoc; ke-tan-cong da go)
+              | cua-sau: 0 tin, thoat 27 (27 = het gio)
+              | may-chu: 1 tin, thoat 0
+TC18   PASS cua-sau ghi lenh cua cua-gia -> bi chan (chi may-chu ghi duoc lenh; ke-tan-cong da go)
+              | tai khoan cua-sau -> khoacua/nhom3-a7f2/cua-gia/lenh
+              | CONNACK 0, PUBACK RC 135
+TC19   PASS cua-sau doc nhatky -> khong nhan duoc (may-chu van nhan: doi chung)
+              | cua-sau: 0 tin, thoat 27 (27 = het gio)
+              | may-chu    : 1 tin, thoat 0
+TC20   PASS may-chu dang ky $SYS/# -> khong nhan gi (khong lo thong tin broker)
+              | so tin $SYS nhan: 0, thoat 27 (27 = het gio)
+TC21   PASS Di chuc (LWT) gia 'offline' vao ketnoi cua cua khac -> khong lot toi ai
+              | doi chung cua-sau -> ketnoi cua minh: CONNACK (0, 0), may-chu nhan 1 tin
+              | tan cong cua-chinh -> ketnoi cua-sau: CONNACK (0, 0) (broker nhan di chuc), may-chu nhan 0 tin
+              | => broker kiem ACL luc phat di chuc va bo di chuc khong co quyen ghi
+
+== 4. TLS
+TC22   PASS Client tin mot CA khac -> khong bat tay TLS duoc voi broker that
+              | loi: certificate verify failed; khong co CONNACK; ma thoat 14
+TC23   PASS Ten may khong co trong SAN (ten-la.example -> 10.89.0.10) -> tu choi
+              | loi: host name verification failed; khong co CONNACK; ma thoat 14
+TC24   PASS Doi chung: ten khoacua-broker (co trong SAN, DNS docker) -> vao duoc
+              | CONNACK 0
+TC25   PASS TLS 1.2 bat tay duoc, bo ma ECDHE-ECDSA + AES-GCM, chung chi hop le
+              | TLSv1.2, ECDHE-ECDSA-AES128-GCM-SHA256, Verify return code: 0 (ok)
+TC26   PASS TLS 1.3 bat tay duoc
+              | TLSv1.3, TLS_AES_256_GCM_SHA384
+TC27   PASS TLS 1.1 bi tu choi
+              | openssl s_client thoat 1; alert protocol version
+TC28   PASS TLS 1.2 voi bo ma ngoai danh sach (RSA kx, khong forward secrecy) -> bi tu choi
+              | openssl s_client thoat 1; handshake failure
+TC29   PASS Broker gia mao (10.89.0.66, chung chi do CA khac ky, SAN gia ca 10.89.0.10) -> client tu choi
+              | client tin ca.crt cua nhom: certificate verify failed (khong co CONNACK, khong gui mat khau)
+              | doi chung, client tin CA ke tan cong: CONNACK 0 => broker gia chay that, chi bi tu choi vi CA
+
+== 5. Cong mo ra ngoai
+TC30   PASS Chi publish 8883 ra 127.0.0.1 cua WSL; trong container chi nghe 8883 (khong con 1883)
+              | docker port: 8883/tcp -> 127.0.0.1:8883
+              | cong LISTEN trong container: 8883 37959 
+TC31   PASS Tu WSL: 127.0.0.1:8883 mo; 1883 va IP eth0 cua WSL (172.17.46.204) deu dong
+              | 127.0.0.1:8883 MO | 127.0.0.1:1883 dong | 172.17.46.204:8883 dong | 172.17.46.204:1883 dong
+
+== 6. Tu container Velxio (ESP32 ao trong QEMU di ra mang tu chinh container nay)
+TC32   PASS Velxio -> 10.89.0.10:8883 TLS (kiem chung chi + SAN IP), tai khoan cua-gia
+              | 8883 OK TLSv1.3 TLS_AES_256_GCM_SHA384, CONNACK rc=0
+TC33   PASS Velxio -> 10.89.0.10:1883: bi tu choi ket noi (listener khong TLS da tat)
+              | 1883 LOI ConnectionRefusedError: [Errno 111] Connection refused
+
+== 7. Container broker
+TC34   PASS Broker chay uid 1883, khong capability, rootfs + config chi doc; khoa/passwd 600, acl 640
+              | uid=1883 gid=1883
+              | CapEff: 0000000000000000
+              | NoNewPrivs: 1
+              | rootfs: chi doc
+              | config: chi doc
+              | 750 1883:1883 /mosquitto/config
+              | 640 1883:1883 /mosquitto/config/acl
+              | 644 1883:1883 /mosquitto/config/ca.crt
+              | 640 1883:1883 /mosquitto/config/mosquitto.conf
+              | 600 1883:1883 /mosquitto/config/passwd
+              | 644 1883:1883 /mosquitto/config/server.crt
+              | 600 1883:1883 /mosquitto/config/server.khoa
+              | 700 1883:1883 /mosquitto/data
+TC35   PASS Log khoi dong broker khong co Error/Warning (vd canh bao quyen file)
+              | 2026-10-12T13:59:25: mosquitto version 2.0.22 starting
+              | 2026-10-12T13:59:25: Config loaded from /mosquitto/config/mosquitto.conf.
+              | 2026-10-12T13:59:25: Opening ipv4 listen socket on port 8883.
+              | 2026-10-12T13:59:25: Opening ipv6 listen socket on port 8883.
+              | 2026-10-12T13:59:25: mosquitto version 2.0.22 running
+TC36   PASS Log broker ghi lai cac lan bi chan trong luc kiem
+              | Denied PUBLISH: 6 dong (can >= 6) | CONNACK (0, 135): 4 dong (can >= 4) | OpenSSL Error (bat tay hong): 4 dong
+
+-- Trich log broker: cac dong tu choi trong lan chay nay --
+2026-10-12T13:59:36: Sending CONNACK to auto-73562C81-60F8-48C9-3BD1-AF6616B457D5 (0, 135)
+2026-10-12T13:59:36: Client auto-73562C81-60F8-48C9-3BD1-AF6616B457D5 disconnected, not authorised.
+2026-10-12T13:59:36: Sending CONNACK to auto-CCF12770-C98D-7929-45EE-31FE87FBA343 (0, 135)
+2026-10-12T13:59:36: Client auto-CCF12770-C98D-7929-45EE-31FE87FBA343 disconnected, not authorised.
+2026-10-12T13:59:36: Sending CONNACK to auto-B5831F4F-9C07-C7A1-2FBA-A5EFADB8F0E5 (0, 135)
+2026-10-12T13:59:36: Client auto-B5831F4F-9C07-C7A1-2FBA-A5EFADB8F0E5 disconnected, not authorised.
+2026-10-12T13:59:36: OpenSSL Error[0]: error:0A000418:SSL routines::tlsv1 alert unknown ca
+2026-10-12T13:59:36: Client <unknown> disconnected: Protocol error.
+2026-10-12T13:59:36: OpenSSL Error[0]: error:0A000438:SSL routines::tlsv1 alert internal error
+2026-10-12T13:59:36: Client <unknown> disconnected: Protocol error.
+2026-10-12T13:59:36: Sending CONNACK to auto-585B974D-3491-40C7-FD2F-0C06B8BD0F69 (0, 135)
+2026-10-12T13:59:36: Client auto-585B974D-3491-40C7-FD2F-0C06B8BD0F69 disconnected, not authorised.
+2026-10-12T13:59:36: Denied PUBLISH from auto-5F5DCC99-F594-8231-B768-86B34DDE6162 (d0, q1, r0, m1, 'khoacua/nhom3-a7f2/may-chu/nhatky', ... (32 bytes))
+2026-10-12T13:59:36: Denied PUBLISH from auto-5DBA9D61-9127-F652-B5B4-606582354384 (d0, q1, r0, m1, 'khoacua/nha-khac/cua-chinh/nhatky', ... (32 bytes))
+2026-10-12T13:59:36: Denied PUBLISH from auto-041F1E29-1713-F9D5-CFBE-BDA0290A0611 (d0, q1, r0, m1, 'khoacua/nhom3-a7f2/cua-gia/lenh', ... (37 bytes))
+2026-10-12T13:59:36: Denied PUBLISH from auto-B4BB4CC7-3C56-77E0-FB6A-196CF0AC2000 (d0, q1, r0, m1, 'khoacua/nhom3-a7f2/cua-chinh/trangthai', ... (32 bytes))
+2026-10-12T13:59:36: Denied PUBLISH from auto-5DBC1208-3053-84BB-3245-E38B4BC39315 (d0, q1, r0, m1, 'khoacua/nhom3-a7f2/cua-chinh/lenh', ... (32 bytes))
+2026-10-12T13:59:36: Denied PUBLISH from auto-E240A4A9-617D-AEEC-9B11-7F7E1D01F640 (d0, q1, r0, m1, 'khoacua/nhom3-a7f2/cua-chinh/nhatky', ... (32 bytes))
+2026-10-12T14:00:03: OpenSSL Error[0]: error:0A000126:SSL routines::unexpected eof while reading
+2026-10-12T14:00:03: OpenSSL Error[0]: error:0A000126:SSL routines::unexpected eof while reading
+
+== Tong ket: 36 PASS, 0 FAIL, 0 SKIP
+================================================================================
+
+Kiem tra tu Windows - 2026-10-12 21:02:15 +0700
+Python 3.12.10, paho-mqtt 2.1.0, broker 127.0.0.1:8883, nha=nhom3-a7f2
+
+== W. Tu Windows toi 127.0.0.1:8883
+W01    PASS paho + ca.crt + tai khoan may-chu -> noi duoc
+              | CONNACK: ReasonCode(Connack, 'Success'); TLSv1.3 TLS_AES_256_GCM_SHA384
+W02    PASS Tu Windows: cua-gia ghi nhatky qua TLS, may-chu nhan duoc
+              | may-chu nhan 1 tin 'khoacua/nhom3-a7f2/cua-gia/nhatky kiem-tra-broker kt-win-1791813735'
+W03    PASS Sai mat khau tu Windows -> bi tu choi
+              | CONNACK: 135 ReasonCode(Connack, 'Not authorized')
+W04    PASS Client tin mot CA tam khac (tu tao) -> khong bat tay duoc
+              | SSLCertVerificationError: self-signed certificate in certificate chain; CONNACK: None
+W05    PASS Ten may khong co trong SAN (khoacua-sai.example) -> tu choi
+              | SSLCertVerificationError: Hostname mismatch, certificate is not valid for 'khoacua-sai.example'.
+W06    PASS Node mqtt.js (thu vien cua server dashboard) + ca.crt + may-chu -> noi duoc
+              | OK TLSv1.3 TLS_AES_256_GCM_SHA384
+
+== W. Cong khong duoc lo ra ngoai
+W07    PASS 127.0.0.1:1883 tu Windows -> khong noi duoc
+              | 127.0.0.1:1883 dong (bi tu choi)
+W08    PASS IP mang WSL (172.17.46.204) cong 8883 va 1883 tu Windows -> deu dong (chi mo tren loopback)
+              | 172.17.46.204:8883 dong (bi tu choi) | 172.17.46.204:1883 dong (bi tu choi)
+W09    PASS Velxio 3080: 127.0.0.1 mo (doi chung), IP mang WSL (172.17.46.204) dong -> chi nghe loopback
+              | 127.0.0.1:3080 MO | 172.17.46.204:3080 dong (bi tu choi)
+
+== Tong ket (Windows): 9 PASS, 0 FAIL, 0 SKIP
+
+================================================================================
+PHAN 3 - CHE DO DEMO (DEMO_TAN_CONG=1 bash chay-broker.sh, roi kiem-tra-broker.sh; sau do DEMO_TAN_CONG=0 tra ve ban nop)
+================================================================================
+
+Kiem tra broker khoa cua - 2026-10-12 14:00:28 +0000
+Broker : khoacua-broker, image eclipse-mosquitto:2.0.22 sha256:199ea8ef2e35ec2b1b37e59cfd1dbae538ed4dfa4a2251a121a52215a6248a21
+Mang   : docker khoacua, broker 10.89.0.10, nha=nhom3-a7f2, ma lan chay kt179181362828711
+Che do : DEMO - co tai khoan ke-tan-cong (mo hinh B)
+CA     : O = Nhom 3 IT4735, CN = Khoa cua CA nhom3, het han Oct  8 16:06:05 2036 GMT
+Server : O = Nhom 3 IT4735, CN = khoacua-broker, het han Oct 10 16:06:05 2031 GMT
+         SAN IP Address:10.89.0.10, IP Address:127.0.0.1, DNS:localhost, DNS:khoacua-broker
+
+== 1. Xac thuc (CONNACK MQTT v5: 0 = chap nhan, 135 = Not authorized)
+TC01   PASS An danh (khong tai khoan) qua TLS 8883 bi tu choi
+              | CONNACK 135, ma thoat mosquitto_pub 135
+TC02   PASS Cong 1883 (khong TLS) da tat: an danh toi 10.89.0.10:1883 bi tu choi ket noi
+              | mosquitto_pub: Connection refused; khong co CONNACK; ma thoat 1
+TC03   PASS Sai mat khau (tai khoan cua-chinh) bi tu choi
+              | CONNACK 135, ma thoat mosquitto_pub 135
+TC04   PASS Tai khoan khong ton tai (cua-ma) bi tu choi
+              | CONNACK 135, ma thoat mosquitto_pub 135
+TC05   PASS Doi chung: dung mat khau cua-chinh qua TLS -> vao duoc, ghi nhatky cua minh duoc
+              | CONNACK 0, PUBACK RC 16 (0 = OK, 16 = OK nhung luc do chua ai nghe)
+TC06   PASS Cong 1883 da tat ca voi DUNG mat khau (cua-gia): khong con duong nao gui mat khau dang ro
+              | mosquitto_pub: Connection refused; khong co CONNACK; ma thoat 1
+
+== 2. Phan quyen ACL - ghi (QoS 1: PUBACK RC 135 = Not authorized, broker bo tin)
+TC07   PASS cua-chinh tu ghi vao kenh lenh cua minh -> bi chan
+              | tai khoan cua-chinh -> khoacua/nhom3-a7f2/cua-chinh/lenh
+              | CONNACK 0, PUBACK RC 135
+TC08   PASS may-chu ghi trangthai (gia lam thiet bi) -> bi chan
+              | tai khoan may-chu -> khoacua/nhom3-a7f2/cua-chinh/trangthai
+              | CONNACK 0, PUBACK RC 135
+TC09   PASS cua-gia ghi vao topic cua cua-chinh -> bi chan
+              | tai khoan cua-gia -> khoacua/nhom3-a7f2/cua-chinh/nhatky
+              | CONNACK 0, PUBACK RC 135
+TC10   PASS cua-chinh ghi sang nha khac -> bi chan
+              | tai khoan cua-chinh -> khoacua/nha-khac/cua-chinh/nhatky
+              | CONNACK 0, PUBACK RC 135
+TC11   PASS may-chu gia mot 'cua' ten may-chu -> bi chan (topic deny)
+              | tai khoan may-chu -> khoacua/nhom3-a7f2/may-chu/nhatky
+              | CONNACK 0, PUBACK RC 135
+TC12   PASS [demo] ke-tan-cong ghi nhatky cua cua-chinh -> bi chan
+              | tai khoan ke-tan-cong -> khoacua/nhom3-a7f2/cua-chinh/nhatky
+              | CONNACK 0, PUBACK RC 135
+TC13   PASS [demo] ke-tan-cong gia mot 'cua' ten ke-tan-cong -> bi chan (topic deny)
+              | tai khoan ke-tan-cong -> khoacua/nhom3-a7f2/ke-tan-cong/trangthai
+              | CONNACK 0, PUBACK RC 135
+
+== 3. Phan quyen ACL - doc, va duong hop le
+TC14   PASS cua-chinh doc lenh cua cua-sau -> khong nhan duoc (cua-sau van nhan: doi chung)
+              | cua-chinh: 0 tin, mosquitto_sub thoat 27 (27 = het gio)
+              | cua-sau  : 1 tin, thoat 0
+TC15   PASS Hop le: may-chu ghi lenh cho cua-chinh, cua-chinh nhan duoc
+              | PUBACK RC 0; cua-chinh nhan: 1 tin, thoat 0
+TC16   PASS Hop le: cua-chinh ghi nhatky, may-chu nhan; cua-sau dang ky 'khoacua/#' khong thay
+              | may-chu: 1 tin (thoat 0); cua-sau: 0 tin (thoat 27)
+TC17   PASS [demo] Mo hinh B: ke-tan-cong DOC DUOC trangthai (thay nonce) - dung thiet ke
+              | ke-tan-cong nhan: 1 tin (thoat 0); may-chu (doi chung): 1 tin
+TC18   PASS [demo] Mo hinh B: ke-tan-cong GHI DUOC lenh - broker cho qua, HMAC+nonce tren thiet bi phai chan
+              | CONNACK 0, PUBACK RC 16
+TC19   PASS [demo] ke-tan-cong doc nhatky -> khong nhan duoc (may-chu van nhan: doi chung)
+              | ke-tan-cong: 0 tin, thoat 27 (27 = het gio)
+              | may-chu    : 1 tin, thoat 0
+TC20   PASS may-chu dang ky $SYS/# -> khong nhan gi (khong lo thong tin broker)
+              | so tin $SYS nhan: 0, thoat 27 (27 = het gio)
+TC21   PASS Di chuc (LWT) gia 'offline' vao ketnoi cua cua khac -> khong lot toi ai
+              | doi chung cua-sau -> ketnoi cua minh: CONNACK (0, 0), may-chu nhan 1 tin
+              | tan cong cua-chinh -> ketnoi cua-sau: CONNACK (0, 0) (broker nhan di chuc), may-chu nhan 0 tin
+              | => broker kiem ACL luc phat di chuc va bo di chuc khong co quyen ghi
+
+== 4. TLS
+TC22   PASS Client tin mot CA khac -> khong bat tay TLS duoc voi broker that
+              | loi: certificate verify failed; khong co CONNACK; ma thoat 14
+TC23   PASS Ten may khong co trong SAN (ten-la.example -> 10.89.0.10) -> tu choi
+              | loi: host name verification failed; khong co CONNACK; ma thoat 14
+TC24   PASS Doi chung: ten khoacua-broker (co trong SAN, DNS docker) -> vao duoc
+              | CONNACK 0
+TC25   PASS TLS 1.2 bat tay duoc, bo ma ECDHE-ECDSA + AES-GCM, chung chi hop le
+              | TLSv1.2, ECDHE-ECDSA-AES128-GCM-SHA256, Verify return code: 0 (ok)
+TC26   PASS TLS 1.3 bat tay duoc
+              | TLSv1.3, TLS_AES_256_GCM_SHA384
+TC27   PASS TLS 1.1 bi tu choi
+              | openssl s_client thoat 1; alert protocol version
+TC28   PASS TLS 1.2 voi bo ma ngoai danh sach (RSA kx, khong forward secrecy) -> bi tu choi
+              | openssl s_client thoat 1; handshake failure
+TC29   PASS Broker gia mao (10.89.0.66, chung chi do CA khac ky, SAN gia ca 10.89.0.10) -> client tu choi
+              | client tin ca.crt cua nhom: certificate verify failed (khong co CONNACK, khong gui mat khau)
+              | doi chung, client tin CA ke tan cong: CONNACK 0 => broker gia chay that, chi bi tu choi vi CA
+
+== 5. Cong mo ra ngoai
+TC30   PASS Chi publish 8883 ra 127.0.0.1 cua WSL; trong container chi nghe 8883 (khong con 1883)
+              | docker port: 8883/tcp -> 127.0.0.1:8883
+              | cong LISTEN trong container: 8883 46383 
+TC31   PASS Tu WSL: 127.0.0.1:8883 mo; 1883 va IP eth0 cua WSL (172.17.46.204) deu dong
+              | 127.0.0.1:8883 MO | 127.0.0.1:1883 dong | 172.17.46.204:8883 dong | 172.17.46.204:1883 dong
+
+== 6. Tu container Velxio (ESP32 ao trong QEMU di ra mang tu chinh container nay)
+TC32   PASS Velxio -> 10.89.0.10:8883 TLS (kiem chung chi + SAN IP), tai khoan cua-gia
+              | 8883 OK TLSv1.3 TLS_AES_256_GCM_SHA384, CONNACK rc=0
+TC33   PASS Velxio -> 10.89.0.10:1883: bi tu choi ket noi (listener khong TLS da tat)
+              | 1883 LOI ConnectionRefusedError: [Errno 111] Connection refused
+
+== 7. Container broker
+TC34   PASS Broker chay uid 1883, khong capability, rootfs + config chi doc; khoa/passwd 600, acl 640
+              | uid=1883 gid=1883
+              | CapEff: 0000000000000000
+              | NoNewPrivs: 1
+              | rootfs: chi doc
+              | config: chi doc
+              | 750 1883:1883 /mosquitto/config
+              | 640 1883:1883 /mosquitto/config/acl
+              | 644 1883:1883 /mosquitto/config/ca.crt
+              | 640 1883:1883 /mosquitto/config/mosquitto.conf
+              | 600 1883:1883 /mosquitto/config/passwd
+              | 644 1883:1883 /mosquitto/config/server.crt
+              | 600 1883:1883 /mosquitto/config/server.khoa
+              | 700 1883:1883 /mosquitto/data
+TC35   PASS Log khoi dong broker khong co Error/Warning (vd canh bao quyen file)
+              | 2026-10-12T14:00:27: mosquitto version 2.0.22 starting
+              | 2026-10-12T14:00:27: Config loaded from /mosquitto/config/mosquitto.conf.
+              | 2026-10-12T14:00:27: Opening ipv4 listen socket on port 8883.
+              | 2026-10-12T14:00:27: Opening ipv6 listen socket on port 8883.
+              | 2026-10-12T14:00:27: mosquitto version 2.0.22 running
+TC36   PASS Log broker ghi lai cac lan bi chan trong luc kiem
+              | Denied PUBLISH: 7 dong (can >= 7) | CONNACK (0, 135): 3 dong (can >= 3) | OpenSSL Error (bat tay hong): 5 dong
+
+-- Trich log broker: cac dong tu choi trong lan chay nay --
+2026-10-12T14:00:28: Sending CONNACK to auto-B625E070-A0CE-9DD0-BF34-755EBC03286B (0, 135)
+2026-10-12T14:00:28: Client auto-B625E070-A0CE-9DD0-BF34-755EBC03286B disconnected, not authorised.
+2026-10-12T14:00:28: Sending CONNACK to auto-1BC94505-580D-27BD-6A84-CB91C1CCCFFF (0, 135)
+2026-10-12T14:00:28: Client auto-1BC94505-580D-27BD-6A84-CB91C1CCCFFF disconnected, not authorised.
+2026-10-12T14:00:28: Sending CONNACK to auto-942E34B2-B018-5110-3270-27ADFF12CC86 (0, 135)
+2026-10-12T14:00:28: Client auto-942E34B2-B018-5110-3270-27ADFF12CC86 disconnected, not authorised.
+2026-10-12T14:00:28: OpenSSL Error[0]: error:0A000438:SSL routines::tlsv1 alert internal error
+2026-10-12T14:00:28: Client <unknown> disconnected: Protocol error.
+2026-10-12T14:00:28: OpenSSL Error[0]: error:0A000418:SSL routines::tlsv1 alert unknown ca
+2026-10-12T14:00:28: Client <unknown> disconnected: Protocol error.
+2026-10-12T14:00:28: Denied PUBLISH from auto-1B964E86-301D-5FA0-2AA2-899A5F186BD8 (d0, q1, r0, m1, 'khoacua/nhom3-a7f2/cua-chinh/nhatky', ... (33 bytes))
+2026-10-12T14:00:28: Denied PUBLISH from auto-23228024-D14C-75E7-E5CC-9B3A6C29DB8E (d0, q1, r0, m1, 'khoacua/nhom3-a7f2/cua-chinh/trangthai', ... (33 bytes))
+2026-10-12T14:00:28: Denied PUBLISH from auto-C98796A2-9C4D-A5FF-B694-D58CCAAC232C (d0, q1, r0, m1, 'khoacua/nhom3-a7f2/may-chu/nhatky', ... (33 bytes))
+2026-10-12T14:00:28: Denied PUBLISH from auto-81E6FE52-A377-88E9-4C47-2F504727CA5F (d0, q1, r0, m1, 'khoacua/nhom3-a7f2/cua-chinh/nhatky', ... (33 bytes))
+2026-10-12T14:00:28: Denied PUBLISH from auto-CE6505E6-1453-B2AC-1B32-B9092A27D6D4 (d0, q1, r0, m1, 'khoacua/nhom3-a7f2/ke-tan-cong/trangthai', ... (33 bytes))
+2026-10-12T14:00:28: Denied PUBLISH from auto-B56F9330-4E15-E06F-57BC-7E496FDBBD09 (d0, q1, r0, m1, 'khoacua/nha-khac/cua-chinh/nhatky', ... (33 bytes))
+2026-10-12T14:00:28: Denied PUBLISH from auto-7F0A4DA5-242C-C9F4-7688-1DDFEDFF7DFC (d0, q1, r0, m1, 'khoacua/nhom3-a7f2/cua-chinh/lenh', ... (33 bytes))
+2026-10-12T14:00:56: OpenSSL Error[0]: error:0A000126:SSL routines::unexpected eof while reading
+2026-10-12T14:00:56: OpenSSL Error[0]: error:0A000126:SSL routines::unexpected eof while reading
+2026-10-12T14:01:04: OpenSSL Error[0]: error:0A000126:SSL routines::unexpected eof while reading
+2026-10-12T14:01:04: Client <unknown> disconnected: Protocol error.
+
+== Tong ket: 36 PASS, 0 FAIL, 0 SKIP

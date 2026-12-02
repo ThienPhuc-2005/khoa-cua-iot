@@ -1,0 +1,10 @@
+# Wokwi Library List
+# See https://docs.wokwi.com/guides/libraries
+
+MFRC522
+Adafruit Fingerprint Sensor Library
+PubSubClient
+ArduinoJson
+Adafruit GFX Library
+Adafruit ILI9341
+Adafruit ST7735 and ST7789 Library

@@ -1,0 +1,33 @@
+# MỞ ĐẦU
+
+## 1. Giới thiệu
+
+Ổ khóa cơ khí vẫn là cách giữ cửa phổ biến nhất trong hộ gia đình, nhưng có ba nhược điểm khó khắc phục: chìa dễ mất và dễ sao chép, mất chìa thì phải thay cả ổ; chủ nhà không biết ai đã ra vào và vào lúc nào; muốn cho người khác vào khi vắng nhà thì phải giao chìa.
+
+Khóa cửa điện tử giải quyết các nhược điểm đó: người dùng mở bằng thẻ, vân tay hoặc lệnh từ xa; quyền của từng thẻ thêm hay xóa được bất cứ lúc nào; mọi lượt ra vào được ghi lại. Slide chương 5 của môn học nêu dự án **P2. Smart Home** ("Ứng dụng IoT trong nhà thông minh", tr.8–9) với hạng mục **Door Locks**; đề tài khóa cửa mở bằng thẻ RFID hoặc vân tay, giám sát và điều khiển từ xa thuộc đúng nhóm dự án này [1].
+
+Slide chương 4 (tr.4) cũng chỉ ra rằng thiết bị IoT thường kém an toàn: nhiều giao thức được thiết kế cho mạng riêng rồi mới đưa lên mạng IP, firmware khó cập nhật, và nhiều thiết bị bảo mật kém đã được dùng rộng rãi [1]. Với khóa cửa, lỗ hổng phần mềm trở thành lỗ hổng vật lý: ai gửi được lệnh "mở" là vào được nhà. Vì vậy đồ án đặt **an toàn và bảo mật** làm trọng tâm, theo đúng nội dung chương 4.
+
+## 2. Mục tiêu đề tài
+
+Bài toán là xây dựng một hệ thống khóa cửa gồm thiết bị ESP32 tại cửa, dịch vụ MQTT có xác thực trên máy chủ và ứng dụng web để giám sát, điều khiển, chống được các kiểu tấn công đã học ở chương 4. Mục tiêu chức năng:
+
+- mở cửa tại chỗ bằng thẻ RFID 13,56 MHz hoặc vân tay; nút Exit mặt trong luôn mở được, kể cả khi đang khóa tạm;
+- mở cửa từ xa qua web bằng lệnh được xác thực, có phản hồi cho biết cửa đã làm hay chưa;
+- ghi nhật ký mọi sự kiện; cảnh báo khi có dấu hiệu bất thường (sai nhiều lần, thẻ lạ, lệnh giả);
+- quản lý thẻ và vân tay tại cửa (thẻ master) và từ xa (lệnh có ký);
+- thống kê và phân tích dữ liệu ra vào: giờ cao điểm, tỉ lệ từ chối, thẻ lạ thử nhiều lần, thời gian online.
+
+Mục tiêu phi chức năng: bảo mật theo chương 4 (CIA và Authenticity, sáu kiểu tấn công, OWASP IoT Top 10); cửa vẫn hoạt động khi mất mạng và vẫn khóa khi mất điện; toàn bộ hệ thống chạy trọn trên một máy không cần Internet khi demo tại phòng bảo vệ, đồng thời hỗ trợ chế độ triển khai trên VPS riêng qua HTTPS (`https://khoa.thienphuc.tech`) để quản lý và mở cửa khi vắng nhà mà không phụ thuộc đám mây bên thứ ba; mọi kết luận có bằng chứng chạy thật trong thư mục `bao-mat/bang-chung/` — báo cáo dẫn mỗi tệp bằng một mã [BC1], [BC2]… tra ở {#ma-bang-chung}.
+
+## 3. Đối tượng và phạm vi đề tài
+
+Đối tượng của đề tài gồm: thiết bị khóa cửa dùng ESP32 DevKit V1 với đầu đọc thẻ RFID RC522, cảm biến vân tay AS608, relay và chốt điện 12 V; giao thức MQTT với broker Mosquitto do nhóm tự dựng; máy chủ và ứng dụng web giám sát, điều khiển; các kỹ thuật an toàn bảo mật IoT ở chương 4 của môn học.
+
+Hệ thống dựng cho mô hình **một nhà, vài cửa** (mã nhà `nhom3-a7f2`): `cua-chinh` chạy firmware bản nộp, `cua-sau` dùng để thử phân quyền giữa hai cửa, `cua-gia` là thiết bị giả trong server để làm dự phòng khi không có mạch. Không dùng đám mây, không có ứng dụng di động (OWASP I6, I7 không áp dụng); mã hóa flash, Secure Boot, OTA nằm ngoài phạm vi.
+
+**Phần thiết bị mới chỉ được kiểm chứng trên mô phỏng.** Linh kiện đã chọn và báo giá nhưng **chưa về** (AS608 hết hàng ở shop cũ), nên nhóm **chưa lắp mạch thật, chưa gia công PCB, chưa làm hộp thật**. Firmware được kiểm chứng trên **Velxio**, trình mô phỏng ESP32 (QEMU) mã nguồn mở do nhóm tự chạy trong Docker, với chip RC522 và AS608 tự viết. Chương 3 là thiết kế trên giấy (sơ đồ khối, nối dây, nguyên lý, layout PCB 2 lớp sơ bộ, nguồn, BOM, bản vẽ hộp có hình 3D), chưa qua công cụ EDA và chưa kiểm trên module thật; bảng đo mạch thật ({#do-mach}) chưa có số đo nào. Nhánh mã của mạch thật (driver ST7735, CPU 80 MHz, `esp_task_wdt_reconfigure`) đã biên dịch không lỗi và chạy tới hết `setup()` trên QEMU [BC22], nhưng phần WiFi, TLS, MQTT của nhánh đó, Serial2 ở chân 16/17 và mọi đại lượng điện **chưa chạy trên phần cứng**.
+
+## 4. Bố cục báo cáo
+
+Ngoài phần Mở đầu và Kết luận, báo cáo gồm bảy chương. Chương 1 khảo sát các giải pháp có sẵn, trình bày phương pháp thực hiện và tổ chức nhóm; Chương 2 phân tích yêu cầu và kiến trúc; Chương 3 thiết kế phần cứng; Chương 4 thiết kế firmware; Chương 5 trình bày dịch vụ MQTT và phân tích bảo mật theo chương 4 của môn học; Chương 6 mô tả máy chủ và ứng dụng web; Chương 7 trình bày kiểm thử và đối chiếu kết quả với mục tiêu. Phụ lục gồm kiểm thử chi tiết, thiết kế phần cứng chi tiết và bảng đo mạch thật, bổ sung về giao thức và rủi ro, mã nguồn và bảng tra mã bằng chứng, hướng dẫn chạy, bảng đóng góp.

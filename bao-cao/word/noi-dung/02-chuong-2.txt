@@ -1,0 +1,119 @@
+# CHƯƠNG 2: PHÂN TÍCH YÊU CẦU VÀ KIẾN TRÚC TỔNG THỂ
+
+## 2.1. Tác nhân
+
+Hệ thống có ba nhóm người dùng hợp lệ và ba kiểu kẻ tấn công ({#tac-nhan}). Kẻ tấn công được đưa vào ngay từ bước phân tích, vì mỗi quyết định thiết kế ở các chương sau đều nhằm chặn một kiểu tấn công cụ thể.
+
+TABLE: Các tác nhân của hệ thống | 3,9 | #tac-nhan
+| Tác nhân | Vai trò và cách tương tác |
+| Người dùng tại cửa | Chủ nhà, người nhà: quẹt thẻ, đặt vân tay ở mặt ngoài; bấm nút Exit ở mặt trong |
+| Quản trị | Đăng nhập web vai trò quản trị: mở cửa từ xa, hủy khóa tạm, thêm / xóa thẻ và vân tay, bật / tắt 2 lớp, xem thống kê, cấu hình. Tại cửa: thẻ master để thêm / xóa thẻ |
+| Người xem | Đăng nhập web vai trò chỉ xem: xem trạng thái, nhật ký, thống kê; không gửi được lệnh |
+| Kẻ tấn công A | Người ngoài không có mật khẩu broker, biết tên topic, ở cùng mạng hoặc trên Internet |
+| Kẻ tấn công B | Đã vào được broker: lộ một tài khoản, broker bị chiếm, hoặc nghe được kênh không mã hóa |
+| Kẻ tấn công C | Đứng tại cửa: chép thẻ, thử vân tay giả, cạy khối ngoài, cắt điện, lấy trộm thiết bị |
+NGUON: Nguồn: `bao-mat/README.md` mục 2; `dashboard/may-chu/dang-nhap.ts` (hai vai trò web).
+
+{#use-case} tóm tắt các ca sử dụng. Mọi ca sử dụng từ web đều đi qua server: người xem chỉ đọc, các ca đổi trạng thái cửa chỉ dành cho quản trị và luôn thành lệnh có ký.
+
+IMG: @hinh/use-case.png | 13 | Sơ đồ use-case của ba tác nhân hợp lệ (nhóm vẽ) | #use-case
+
+## 2.2. Yêu cầu chức năng
+
+Mỗi yêu cầu được gắn với ca kiểm thử chứng minh nó ({#yc-chuc-nang}); mã HTxx là ca kiểm thử đầu-cuối cả hệ thống ở Chương 7 và {#ht-chi-tiet}.
+
+TABLE: Yêu cầu chức năng | 1.3c,6.5,3,3 | #yc-chuc-nang
+| Mã | Yêu cầu | Thành phần | Kiểm bằng |
+| F01 | Mở bằng thẻ RFID có trong danh sách; thẻ lạ bị từ chối và cộng một lần sai | Thiết bị | HT01, HT03 |
+| F02 | Mở bằng vân tay đã đăng ký; ngón lạ bị từ chối | Thiết bị | HT04, HT05 |
+| F03 | Nút Exit mặt trong luôn mở được, kể cả khi đang khóa tạm | Thiết bị | HT06, HT08 |
+| F04 | Thẻ master đưa cửa vào chế độ quản trị để thêm / xóa thẻ | Thiết bị | HT02 |
+| F05 | Sai 5 lần liên tiếp thì khóa tạm 30 s → 60 s → 5 phút, giữ qua khởi động lại | Thiết bị | HT07, HT09, HT10 |
+| F06 | Chế độ 2 lớp: quẹt thẻ rồi đặt vân tay trong 10 s | Thiết bị | HT12 |
+| F07 | Mở cửa từ web bằng lệnh có ký, có phản hồi có ký | Cả ba phần | HT13, HT25 |
+| F08 | Hủy khóa tạm, thêm / xóa thẻ, đăng ký / xóa vân tay từ xa | Cả ba phần | HT11, HT14 |
+| F09 | Ghi nhật ký mọi sự kiện, cảnh báo bất thường, phát hiện mất tin | Dịch vụ, web | HT28 |
+| F10 | Thống kê, phân tích, xuất CSV từ dữ liệu thật | Web | HT19, HT20 |
+| F11 | Đăng nhập, khóa sau 5 lần sai, phân quyền quản trị / chỉ xem | Web | HT21, HT22 |
+| F12 | Giám sát online / offline và nhịp sống 60 s của từng cửa | Dịch vụ, web | HT15, HT16 |
+
+## 2.3. Yêu cầu phi chức năng
+
+TABLE: Yêu cầu phi chức năng | 1.3c,6.2,5.5 | #yc-phi-chuc-nang
+| Mã | Yêu cầu | Cách đáp ứng và kiểm chứng |
+| N01 | Bí mật đường truyền: ngoài hệ thống không ai đọc được UID, nhật ký, lệnh, mật khẩu | TLS ở mọi chặng MQTT; bắt gói trước / sau TLS (PT1, PT2) |
+| N02 | Chỉ thành phần có tài khoản mới vào được broker, mỗi bên chỉ đụng nhánh topic của mình | Tài khoản riêng + ACL; 36 + 9 ca kiểm thử broker |
+| N03 | Lệnh và dữ liệu đi lên không giả, không sửa, không phát lại được kể cả khi broker bị lộ | HMAC-SHA256 hai chiều (`lenh`, `phanhoi`, `nhatky`, `canhbao`, `trangthai`) + nonce dùng một lần; `tukiem` 56/56, PT5, PT6, PT15 |
+| N04 | Cửa vẫn mở bằng thẻ, vân tay, nút Exit khi mất mạng; có mạng lại thì gửi bù | Tác vụ mạng riêng + hàng đợi 30 tin; HT17, HT18b; HT18 ở mục 7.6 |
+| N05 | Mất điện thì cửa vẫn khóa | Chốt "cấp điện là mở", relay jumper H (mục 3.6) |
+| N06 | Lệnh từ web tới cửa dưới 1 s | Đo n = 20: trung vị 152,5 ms, p95 188,4 ms (mục 7.8) |
+| N07 | Chạy trọn trên một máy, không cần Internet khi demo; hỗ trợ triển khai VPS riêng khi dùng xa nhà | Mặc định chạy offline trên laptop; khi chạy thực tế triển khai cùng mã lên VPS riêng với Nginx HTTPS (`khoa.thienphuc.tech`) [BC26] |
+| N08 | Tự khôi phục khi firmware treo | Watchdog `loop()` 10 s; thử treo → khởi động lại sau 10,5 s |
+| N09 | Riêng tư: thu tối thiểu, không gửi dữ liệu ra ngoài | Mẫu vân tay không rời AS608; tên người chỉ lưu ở server; không dùng cloud |
+
+## 2.4. Kiến trúc tổng thể
+
+Hệ thống dựng theo khuôn "Design Example: Smart Hydroponic Farming" ở slide chương 5 tr.7 (gần giống chương 3 tr.65), gồm ba phần: **Part 1 thiết bị ESP32**, **Part 2 dịch vụ MQTT trên máy chủ** và **Part 3 ứng dụng web** [1]. Sơ đồ kiến trúc là {#kien-truc} (cuối chương); cách đọc giống slide: mũi tên đỏ là gửi đi (publish), xanh là nhận về (subscribe), xám là HTTP giữa server và trình duyệt; số (1)…(4) theo bốn dịch vụ của khuôn.
+
+**Phần 1 — thiết bị.** ESP32 DevKit V1 nối với đầu đọc RC522, cảm biến vân tay AS608, nút Exit, relay điều khiển chốt điện từ G51 12 V, còi và màn TFT 1,8 inch. Firmware chia hai luồng: `loop()` lo cửa (thẻ, vân tay, nút, relay, kiểm lệnh) và một tác vụ FreeRTOS riêng lo mạng (WiFi, TLS, MQTT). Thiết bị chỉ giữ khóa `K_cua` của chính nó, **không mở cổng nghe nào** và không có OTA: nó chỉ chủ động nối ra broker.
+
+**Phần 2 — dịch vụ MQTT.** Khi demo tại lớp, "máy chủ" là laptop của nhóm, chạy broker **Eclipse Mosquitto 2.0.22** trong Docker (WSL2) với TLS ở cổng 8883, mỗi thành phần một tài khoản, ACL theo tên tài khoản, cấm ẩn danh, không WebSocket; cùng một **server Node** (tài khoản MQTT `may-chu`) gồm máy ghi SQLite, bộ ký / kiểm HMAC hai chiều và cổng HTTP cho trình duyệt. Khi vận hành từ xa ngoài mạng nhà, cùng mã này chạy trên **VPS riêng** (Ubuntu + Mosquitto TLS 8883 + server Node độc lập `chay-doc-lap.ts` sau Nginx HTTPS `khoa.thienphuc.tech`, [BC26]) mà không cần đám mây bên thứ ba.
+
+**Phần 3 — ứng dụng web.** Trình duyệt **chỉ nói chuyện với server**: đăng nhập (hỗ trợ 2FA TOTP), nhận dòng sự kiện qua SSE, gửi lệnh qua `/api/lenh` (server ký), đọc lịch sử và thống kê. Trình duyệt không cầm mật khẩu broker, không cầm khóa HMAC. Giao diện dựng theo chuẩn Home Assistant (rail trái 4 mục chính + Cài đặt, giữ đủ 8 đường trang — mục 6.6).
+
+## 2.5. Bốn dịch vụ MQTT theo khuôn
+
+Khuôn của môn học yêu cầu Part 2 có bốn dịch vụ: xác thực, thu thập, điều khiển và duy trì kết nối ({#bon-dich-vu}).
+
+TABLE: Bốn dịch vụ của Part 2 và cách nhóm làm | 2,2.5,6,4.5 | #bon-dich-vu
+| Dịch vụ | Ai làm | Cách làm | Bằng chứng |
+| Xác thực | Broker | Gói CONNECT mang tên + mật khẩu, đi trong TLS; CONNACK 0 = PASS, 5 "not authorised" = FAIL (MQTT 5: 135); ACL quyết định ai đọc / ghi topic nào. Server giữ thêm bảng thiết bị đã đăng ký: cửa bị thu hồi trên web thì tin của nó bị bỏ, lệnh cho nó bị từ chối | TC01–TC06; ESP32 trên Velxio sai mật khẩu → CONNACK 5 [BC2]; PT14 |
+| Thu thập | Máy ghi (`may-ghi.ts`, `so-ghi.ts`) | Nghe `nhatky`, `canhbao`, kiểm chữ ký HMAC-SHA256 (`K_cua`, v2.4) trước khi lưu nguyên văn kèm cột tách sẵn vào SQLite, cả khi không mở trình duyệt; tin giả / thiếu chữ ký bị bỏ và ghi `bao_mat` | HT19, HT20, HT28; PT15 [BC25] |
+| Điều khiển | Server (`ky-lenh.ts`, `gui-lenh.ts`) | Ký mọi lệnh bằng HMAC-SHA256 với nonce do thiết bị phát, kiểm chữ ký phản hồi, giữ sổ nonce mỗi cửa, chỉ một tiến trình ký | `ky-lenh.test.ts` ({=test:ky-lenh.test.ts} test); HT13; PT5, PT6 |
+| Keep_alive | Broker + server | Keepalive MQTT + di chúc `ketnoi = "offline"` (giữ lại); `trangthai` mỗi 60 s có chữ ký HMAC-SHA256 mang `uptime`, `heap`, `rssi`, `nonce` | HT15, HT16; PT15 [BC25] |
+NGUON: Nguồn: `bao-cao/kien-truc.md` mục 3.2.
+
+## 2.6. Các luồng chính
+
+**Quẹt thẻ (thu thập).** RC522 đọc UID, `loop()` so với danh sách trong NVS, mở relay 4 s, rồi bỏ một sự kiện nhật ký (có `boot`, `stt`, giờ xảy ra `t`) vào hàng đợi gửi, không chờ mạng. Tác vụ mạng publish lên `khoacua/nhom3-a7f2/cua-chinh/nhatky` qua TLS (mất mạng thì tin nằm lại hàng đợi, gửi bù sau); broker kiểm ACL rồi chuyển cho `may-chu`; máy ghi cất vào SQLite, server đẩy lên trình duyệt qua SSE. Khi tập dượt, web thấy sự kiện 0,07–0,19 s sau khi bấm nút trên Velxio.
+
+**Mở cửa từ web (điều khiển).** Đây là luồng quan trọng nhất về bảo mật ({#luong-mo}, cuối chương). Server chỉ ký khi đã kiểm phiên đăng nhập, quyền ký và sổ nonce; thiết bị chỉ làm lệnh khi chữ ký và nonce đều đúng, rồi đổi nonce ngay nên lệnh không dùng lại được. Gặp phản hồi `nonce_cu`, server đóng lệnh và **không bao giờ tự ký lại** (mục 5.3.5).
+
+**Thiết bị rớt mạng (keep_alive).** Broker không nhận gói nào trong 1,5 × keepalive (khoảng 45 s) thì đăng di chúc `ketnoi = "offline"`; firmware tự biết mình mất broker chậm hơn, tới khoảng 2 × keepalive. Trong lúc đó cửa **vẫn chạy** tại chỗ, sự kiện xếp hàng; có mạng lại, thiết bị nối bằng phiên sạch, **đổi nonce trước khi xét tin nào tới**, rồi gửi lại tin của khoảng mù và gửi bù (mục 7.6).
+
+## 2.7. Đối chiếu khuôn thiết kế của môn học
+
+Nhóm không làm y nguyên khuôn ở mọi chỗ; chỗ nào khác đều có lý do, phần lớn đến từ yêu cầu bảo mật của chương 4 ({#doi-chieu-khuon}).
+
+TABLE: Đối chiếu khuôn (ch.5 tr.7; ch.3 tr.65–67) với cách nhóm làm | 0.6c,3.6,5,6 | #doi-chieu-khuon | nho
+| # | Khuôn | Nhóm làm | Lý do |
+| 1 | (1a) thiết bị publish `(id, passwd)` lên authentication topics, (1d) nhận PASS / FAIL | Xác thực ngay ở gói CONNECT: mỗi thiết bị một tài khoản, mật khẩu ngẫu nhiên 32 ký tự, đi trong TLS; CONNACK 0 = PASS, 5 = FAIL | Mật khẩu gửi lên một topic thì client nào subscribe cũng đọc được; dùng cơ chế chuẩn, không tự chế (OWASP I4). TC01–TC06 |
+| 2 | Server có authentication service riêng, tra CSDL thiết bị | Broker làm xác thực (băm PBKDF2-SHA512 + ACL); server giữ bảng `thiet_bi` (cửa đã đăng ký, hoạt động / thu hồi) với nút Thu hồi ở tab Cài đặt | Server không cần biết mật khẩu thiết bị; cửa bị thu hồi thì tin bị bỏ, lệnh bị từ chối (PT14). Chặn hẳn ở broker vẫn phải gỡ tài khoản |
+| 3 | (2a) publish `(id, sensors data, KEY)` lên collect topics | `nhatky`, `canhbao`, `trangthai`; danh tính là tài khoản broker; ACL `%u`; TLS thay KEY trong payload | KEY nằm trong payload thì ai đọc được một tin là chép được KEY. TC07–TC21 |
+| 4 | (3a, 3b) server publish lệnh lên control topic | `lenh` có HMAC-SHA256 + nonce do thiết bị phát; `phanhoi` có chữ ký; chỉ server ký | Chặn lệnh giả, sửa, phát lại, kể cả khi broker bị lộ |
+| 5 | (4a, 4b) thiết bị publish keep_alive topic | `ketnoi` = di chúc LWT + keepalive; `trangthai` mỗi 60 s | Thiết bị đã chết không tự báo được; nhịp 60 s bắt kiểu "mạng còn, `loop()` treo" |
+| 6 | Broker MQTT công cộng | Mosquitto riêng trong Docker trên laptop | Không cần Internet; tự cấu hình TLS, ACL |
+| 7 | Database MySQL | SQLite (`node:sqlite`) | Một máy, offline, một tệp; bớt một dịch vụ có cổng mạng (OWASP I3) |
+| 8 | Clients (Dashboard) nối vào server | Web React nhận dữ liệu qua SSE, gửi lệnh qua `/api/lenh`, có đăng nhập | Trình duyệt không cầm mật khẩu broker hay khóa HMAC |
+| 9 | Firmware: TASK 1–5 | `loop()` = TASK 2 + 3; tác vụ mạng = TASK 1 + 4 + 5; hai hàng đợi; ngắt cho nút Exit | Nút Exit và đầu đọc không bao giờ chờ mạng |
+| 10 | "Using light sleep or power save mode" | Modem sleep + CPU 80 MHz trên mạch thật + tắt đèn nền TFT | Dùng điện lưới; automatic light sleep chưa thử, chưa có số đo dòng (mục 4.9) |
+| 11 | "Design hardware (pcb, box)" | Sơ đồ khối, nối dây, nguyên lý, layout PCB 2 lớp sơ bộ, cây nguồn, BOM, bản vẽ hộp hai khối và hình 3D. **Chưa lắp mạch thật, chưa gia công PCB, chưa làm hộp** | Linh kiện chưa về; bản vẽ chưa qua KiCad (mục 3.8) |
+| 12 | Part 3: data representation, management, control GUI, analysis | Tab Điều khiển, Thống kê & Phân tích, `/api/lich-su` (SQL, CSV), quản lý thẻ, vân tay, cảnh báo bảo mật | Đủ bốn ý, thêm đăng nhập (OWASP I1) |
+NGUON: Nguồn: `bao-cao/kien-truc.md` mục 5.
+
+## 2.8. Lựa chọn công nghệ
+
+TABLE: Công nghệ đã chọn và lý do | 2.2,3.6,3.2,6 | #cong-nghe
+| Lớp | Chọn | Thay vì | Vì sao |
+| Vi điều khiển | ESP32 DevKit V1 (FreeRTOS) | Arduino Uno, Raspberry Pi | WiFi, 2 nhân, FreeRTOS để tách luồng, tăng tốc SHA / AES cho TLS |
+| Mô phỏng | Velxio tự host, Wokwi cho bài đầu | Chỉ Wokwi | Chạy offline, tự viết được chip RC522 / AS608, ESP32 ảo nối TLS được |
+| Giao thức, broker | MQTT 3.1.1 (PubSubClient); Mosquitto 2.0.22 | HTTP POST (ch.3 tr.61); EMQX | Lệnh tới ngay, có LWT; thiết bị không mở cổng; broker nhỏ, đủ TLS + mật khẩu + ACL |
+| Bảo mật | TLS, ECDSA P-256, CA riêng; HMAC-SHA256 + nonce thiết bị phát | Không mã hóa; dấu thời gian | Chống nghe lén, broker giả; không cần NTP hay bộ đếm NVS (Velxio xóa flash mỗi lần chạy) |
+| CSDL | SQLite (`node:sqlite`) | MySQL | Một máy, offline, một tệp |
+| Server, web | Node.js (plugin Vite); React + TypeScript + Zod, SSE | Flask, PHP; WebSocket tới broker | Cùng ngôn ngữ, chung schema Zod cho hợp đồng tin; SSE đủ cho dòng một chiều |
+| Nền tảng máy chủ | Tự xây phần mềm trên máy chủ (ch.3 tr.62, giải pháp 1) | IoT cloud | Chạy offline; tự kiểm soát TLS, ACL, khóa HMAC, dữ liệu (OWASP I6) |
+NGUON: Nguồn: `bao-cao/kien-truc.md` mục 7.
+
+IMGL: @hinh/kien-truc.png | 22 | Kiến trúc ba phần của hệ thống khóa cửa (nhóm vẽ) | #kien-truc
+
+IMGL: @hinh/luong-mo-tu-xa.png | 22 | Sơ đồ tuần tự luồng mở cửa từ web có ký (nhóm vẽ) | #luong-mo

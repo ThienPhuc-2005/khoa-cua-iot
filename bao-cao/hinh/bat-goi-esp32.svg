@@ -1,0 +1,251 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="800" height="1307" viewBox="0 0 800 1307" role="img">
+<title>Giải mã lưu lượng thật của firmware với broker</title>
+<rect x="0" y="0" width="800" height="1307" fill="#FFFFFF"/>
+<g font-family="Segoe UI, Arial, Helvetica, sans-serif" fill="#1F2328">
+<text x="12" y="28.0" font-size="17" font-weight="700" fill="#2E7D46">Lưu lượng THẬT của firmware nop-2.3 với broker — bat-goi-esp32.pcap (154 gói, 93 s)</text>
+<text x="12" y="48.0" font-size="14" fill="#555555">Namespace của broker thật: quẹt thẻ, vân tay, lệnh mở ký thật; ngắt mạng → kết nối cũ bị đóng → bắt tay lại.</text>
+<rect x="8" y="60.0" width="784" height="26.5" fill="#E8EEF6" stroke="#9AA8B8"/>
+<text x="12" y="79.5" font-size="14.5" font-weight="700">Số</text>
+<text x="52" y="79.5" font-size="14.5" font-weight="700">Giờ (s)</text>
+<text x="122" y="79.5" font-size="14.5" font-weight="700">Chiều</text>
+<text x="282" y="79.5" font-size="14.5" font-weight="700">Giao thức</text>
+<text x="364" y="79.5" font-size="14.5" font-weight="700">Nội dung (Info)</text>
+<rect x="8" y="86.5" width="784" height="26.5" fill="#FFFFFF" stroke="#D5DCE4" stroke-width="0.6"/>
+<text x="12" y="104.9" font-size="15.5" font-family="Consolas, 'Courier New', monospace">1</text>
+<text x="52" y="104.9" font-size="15.5" font-family="Consolas, 'Courier New', monospace">0.000</text>
+<text x="122" y="104.9" font-size="15.5">ESP32 → broker</text>
+<text x="282" y="104.9" font-size="15.5" font-weight="700" fill="#2E7D46">TLSv1.2</text>
+<text x="364" y="104.9" font-size="15.5" font-family="Consolas, 'Courier New', monospace">Application Data (196 byte mã hóa)</text>
+<rect x="8" y="112.9" width="784" height="26.5" fill="#F5F7FA" stroke="#D5DCE4" stroke-width="0.6"/>
+<text x="12" y="131.4" font-size="15.5" font-family="Consolas, 'Courier New', monospace">2</text>
+<text x="52" y="131.4" font-size="15.5" font-family="Consolas, 'Courier New', monospace">0.008</text>
+<text x="122" y="131.4" font-size="15.5">broker → server</text>
+<text x="282" y="131.4" font-size="15.5" font-weight="700" fill="#2E7D46">TLS</text>
+<text x="364" y="131.4" font-size="15.5" font-family="Consolas, 'Courier New', monospace">Application Data (189 byte mã hóa)</text>
+<rect x="8" y="139.4" width="784" height="26.5" fill="#FFFFFF" stroke="#D5DCE4" stroke-width="0.6"/>
+<text x="12" y="157.8" font-size="15.5" font-family="Consolas, 'Courier New', monospace">5</text>
+<text x="52" y="157.8" font-size="15.5" font-family="Consolas, 'Courier New', monospace">0.217</text>
+<text x="122" y="157.8" font-size="15.5">ESP32 → broker</text>
+<text x="282" y="157.8" font-size="15.5" font-weight="700" fill="#2E7D46">TLSv1.2</text>
+<text x="364" y="157.8" font-size="15.5" font-family="Consolas, 'Courier New', monospace">Application Data (313 byte mã hóa)</text>
+<rect x="8" y="165.8" width="784" height="26.5" fill="#F5F7FA" stroke="#D5DCE4" stroke-width="0.6"/>
+<text x="12" y="184.3" font-size="15.5" font-family="Consolas, 'Courier New', monospace">7</text>
+<text x="52" y="184.3" font-size="15.5" font-family="Consolas, 'Courier New', monospace">0.218</text>
+<text x="122" y="184.3" font-size="15.5">broker → server</text>
+<text x="282" y="184.3" font-size="15.5" font-weight="700" fill="#2E7D46">TLS</text>
+<text x="364" y="184.3" font-size="15.5" font-family="Consolas, 'Courier New', monospace">Application Data (306 byte mã hóa)</text>
+<rect x="8" y="192.3" width="784" height="26.5" fill="#FFFFFF" stroke="#D5DCE4" stroke-width="0.6"/>
+<text x="12" y="210.8" font-size="15.5" font-family="Consolas, 'Courier New', monospace">9</text>
+<text x="52" y="210.8" font-size="15.5" font-family="Consolas, 'Courier New', monospace">1.397</text>
+<text x="122" y="210.8" font-size="15.5">ESP32 → broker</text>
+<text x="282" y="210.8" font-size="15.5" font-weight="700" fill="#2E7D46">TLSv1.2</text>
+<text x="364" y="210.8" font-size="15.5" font-family="Consolas, 'Courier New', monospace">Application Data (26 byte mã hóa)</text>
+<rect x="8" y="218.8" width="784" height="26.5" fill="#F5F7FA" stroke="#D5DCE4" stroke-width="0.6"/>
+<text x="12" y="237.2" font-size="15.5" font-family="Consolas, 'Courier New', monospace">11</text>
+<text x="52" y="237.2" font-size="15.5" font-family="Consolas, 'Courier New', monospace">1.398</text>
+<text x="122" y="237.2" font-size="15.5">broker → ESP32</text>
+<text x="282" y="237.2" font-size="15.5" font-weight="700" fill="#2E7D46">TLSv1.2</text>
+<text x="364" y="237.2" font-size="15.5" font-family="Consolas, 'Courier New', monospace">Application Data (26 byte mã hóa)</text>
+<rect x="8" y="245.2" width="784" height="26.5" fill="#FFFFFF" stroke="#D5DCE4" stroke-width="0.6"/>
+<text x="12" y="263.7" font-size="15.5" font-family="Consolas, 'Courier New', monospace">13</text>
+<text x="52" y="263.7" font-size="15.5" font-family="Consolas, 'Courier New', monospace">2.476</text>
+<text x="122" y="263.7" font-size="15.5">ESP32 → broker</text>
+<text x="282" y="263.7" font-size="15.5" font-weight="700" fill="#2E7D46">TLSv1.2</text>
+<text x="364" y="263.7" font-size="15.5" font-family="Consolas, 'Courier New', monospace">Application Data (171 byte mã hóa)</text>
+<rect x="8" y="271.7" width="784" height="26.5" fill="#F5F7FA" stroke="#D5DCE4" stroke-width="0.6"/>
+<text x="12" y="290.1" font-size="15.5" font-family="Consolas, 'Courier New', monospace">14</text>
+<text x="52" y="290.1" font-size="15.5" font-family="Consolas, 'Courier New', monospace">2.476</text>
+<text x="122" y="290.1" font-size="15.5">broker → server</text>
+<text x="282" y="290.1" font-size="15.5" font-weight="700" fill="#2E7D46">TLS</text>
+<text x="364" y="290.1" font-size="15.5" font-family="Consolas, 'Courier New', monospace">Application Data (164 byte mã hóa)</text>
+<rect x="8" y="298.1" width="784" height="26.5" fill="#FFFFFF" stroke="#D5DCE4" stroke-width="0.6"/>
+<text x="12" y="316.6" font-size="15.5" font-family="Consolas, 'Courier New', monospace">17</text>
+<text x="52" y="316.6" font-size="15.5" font-family="Consolas, 'Courier New', monospace">2.662</text>
+<text x="122" y="316.6" font-size="15.5">ESP32 → broker</text>
+<text x="282" y="316.6" font-size="15.5" font-weight="700" fill="#2E7D46">TLSv1.2</text>
+<text x="364" y="316.6" font-size="15.5" font-family="Consolas, 'Courier New', monospace">Application Data (311 byte mã hóa)</text>
+<rect x="8" y="324.6" width="784" height="26.5" fill="#F5F7FA" stroke="#D5DCE4" stroke-width="0.6"/>
+<text x="12" y="343.1" font-size="15.5" font-family="Consolas, 'Courier New', monospace">19</text>
+<text x="52" y="343.1" font-size="15.5" font-family="Consolas, 'Courier New', monospace">2.663</text>
+<text x="122" y="343.1" font-size="15.5">broker → server</text>
+<text x="282" y="343.1" font-size="15.5" font-weight="700" fill="#2E7D46">TLS</text>
+<text x="364" y="343.1" font-size="15.5" font-family="Consolas, 'Courier New', monospace">Application Data (304 byte mã hóa)</text>
+<rect x="8" y="351.1" width="784" height="26.5" fill="#FFFFFF" stroke="#D5DCE4" stroke-width="0.6"/>
+<text x="12" y="369.5" font-size="15.5" font-family="Consolas, 'Courier New', monospace">21</text>
+<text x="52" y="369.5" font-size="15.5" font-family="Consolas, 'Courier New', monospace">6.584</text>
+<text x="122" y="369.5" font-size="15.5">ESP32 → broker</text>
+<text x="282" y="369.5" font-size="15.5" font-weight="700" fill="#2E7D46">TLSv1.2</text>
+<text x="364" y="369.5" font-size="15.5" font-family="Consolas, 'Courier New', monospace">Application Data (313 byte mã hóa)</text>
+<rect x="8" y="377.5" width="784" height="26.5" fill="#F5F7FA" stroke="#D5DCE4" stroke-width="0.6"/>
+<text x="12" y="396.0" font-size="15.5" font-family="Consolas, 'Courier New', monospace">23</text>
+<text x="52" y="396.0" font-size="15.5" font-family="Consolas, 'Courier New', monospace">6.587</text>
+<text x="122" y="396.0" font-size="15.5">broker → server</text>
+<text x="282" y="396.0" font-size="15.5" font-weight="700" fill="#2E7D46">TLS</text>
+<text x="364" y="396.0" font-size="15.5" font-family="Consolas, 'Courier New', monospace">Application Data (306 byte mã hóa)</text>
+<rect x="8" y="404.0" width="784" height="26.5" fill="#FFFFFF" stroke="#D5DCE4" stroke-width="0.6"/>
+<text x="12" y="422.4" font-size="15.5" font-family="Consolas, 'Courier New', monospace">25</text>
+<text x="52" y="422.4" font-size="15.5" font-family="Consolas, 'Courier New', monospace">7.296</text>
+<text x="122" y="422.4" font-size="15.5">server → broker</text>
+<text x="282" y="422.4" font-size="15.5" font-weight="700" fill="#2E7D46">TLS</text>
+<text x="364" y="422.4" font-size="15.5" font-family="Consolas, 'Courier New', monospace">Application Data (193 byte mã hóa)</text>
+<text x="364" y="446.9" font-size="14.5" fill="#777777">⋯</text>
+<rect x="8" y="450.9" width="784" height="26.5" fill="#F5F7FA" stroke="#D5DCE4" stroke-width="0.6"/>
+<text x="12" y="469.4" font-size="15.5" font-family="Consolas, 'Courier New', monospace">58</text>
+<text x="52" y="469.4" font-size="15.5" font-family="Consolas, 'Courier New', monospace">57.997</text>
+<text x="122" y="469.4" font-size="15.5">broker → ESP32</text>
+<text x="282" y="469.4" font-size="15.5" font-weight="700" fill="#2E7D46">TLSv1.2</text>
+<text x="364" y="469.4" font-size="15.5" font-family="Consolas, 'Courier New', monospace">Alert</text>
+<rect x="8" y="477.4" width="784" height="26.5" fill="#FFFFFF" stroke="#D5DCE4" stroke-width="0.6"/>
+<text x="12" y="495.8" font-size="15.5" font-family="Consolas, 'Courier New', monospace">59</text>
+<text x="52" y="495.8" font-size="15.5" font-family="Consolas, 'Courier New', monospace">57.998</text>
+<text x="122" y="495.8" font-size="15.5">broker → ESP32</text>
+<text x="282" y="495.8" font-size="15.5" font-weight="700" fill="#2E7D46">TLSv1.2</text>
+<text x="364" y="495.8" font-size="15.5" font-family="Consolas, 'Courier New', monospace">TCP [FIN]</text>
+<rect x="8" y="503.8" width="784" height="26.5" fill="#F5F7FA" stroke="#D5DCE4" stroke-width="0.6"/>
+<text x="12" y="522.3" font-size="15.5" font-family="Consolas, 'Courier New', monospace">61</text>
+<text x="52" y="522.3" font-size="15.5" font-family="Consolas, 'Courier New', monospace">58.011</text>
+<text x="122" y="522.3" font-size="15.5">broker → ESP32</text>
+<text x="282" y="522.3" font-size="15.5" font-weight="700" fill="#2E7D46">TLSv1.2</text>
+<text x="364" y="522.3" font-size="15.5" font-family="Consolas, 'Courier New', monospace">TCP [FIN]</text>
+<rect x="8" y="530.3" width="784" height="26.5" fill="#FFFFFF" stroke="#D5DCE4" stroke-width="0.6"/>
+<text x="12" y="548.7" font-size="15.5" font-family="Consolas, 'Courier New', monospace">63</text>
+<text x="52" y="548.7" font-size="15.5" font-family="Consolas, 'Courier New', monospace">58.227</text>
+<text x="122" y="548.7" font-size="15.5">broker → ESP32</text>
+<text x="282" y="548.7" font-size="15.5" font-weight="700" fill="#2E7D46">TLSv1.2</text>
+<text x="364" y="548.7" font-size="15.5" font-family="Consolas, 'Courier New', monospace">Alert</text>
+<rect x="8" y="556.7" width="784" height="26.5" fill="#F5F7FA" stroke="#D5DCE4" stroke-width="0.6"/>
+<text x="12" y="575.2" font-size="15.5" font-family="Consolas, 'Courier New', monospace">64</text>
+<text x="52" y="575.2" font-size="15.5" font-family="Consolas, 'Courier New', monospace">58.651</text>
+<text x="122" y="575.2" font-size="15.5">broker → ESP32</text>
+<text x="282" y="575.2" font-size="15.5" font-weight="700" fill="#2E7D46">TLSv1.2</text>
+<text x="364" y="575.2" font-size="15.5" font-family="Consolas, 'Courier New', monospace">Alert</text>
+<rect x="8" y="583.2" width="784" height="26.5" fill="#FFFFFF" stroke="#D5DCE4" stroke-width="0.6"/>
+<text x="12" y="601.7" font-size="15.5" font-family="Consolas, 'Courier New', monospace">65</text>
+<text x="52" y="601.7" font-size="15.5" font-family="Consolas, 'Courier New', monospace">59.515</text>
+<text x="122" y="601.7" font-size="15.5">broker → ESP32</text>
+<text x="282" y="601.7" font-size="15.5" font-weight="700" fill="#2E7D46">TLSv1.2</text>
+<text x="364" y="601.7" font-size="15.5" font-family="Consolas, 'Courier New', monospace">Alert</text>
+<rect x="8" y="609.7" width="784" height="26.5" fill="#F5F7FA" stroke="#D5DCE4" stroke-width="0.6"/>
+<text x="12" y="628.1" font-size="15.5" font-family="Consolas, 'Courier New', monospace">66</text>
+<text x="52" y="628.1" font-size="15.5" font-family="Consolas, 'Courier New', monospace">61.211</text>
+<text x="122" y="628.1" font-size="15.5">broker → ESP32</text>
+<text x="282" y="628.1" font-size="15.5" font-weight="700" fill="#2E7D46">TLSv1.2</text>
+<text x="364" y="628.1" font-size="15.5" font-family="Consolas, 'Courier New', monospace">Alert</text>
+<rect x="8" y="636.1" width="784" height="26.5" fill="#FFFFFF" stroke="#D5DCE4" stroke-width="0.6"/>
+<text x="12" y="654.6" font-size="15.5" font-family="Consolas, 'Courier New', monospace">67</text>
+<text x="52" y="654.6" font-size="15.5" font-family="Consolas, 'Courier New', monospace">63.196</text>
+<text x="122" y="654.6" font-size="15.5">ESP32 → broker</text>
+<text x="282" y="654.6" font-size="15.5" font-weight="700" fill="#2E7D46">TLSv1.2</text>
+<text x="364" y="654.6" font-size="15.5" font-family="Consolas, 'Courier New', monospace">TCP [SYN]</text>
+<rect x="8" y="662.6" width="784" height="26.5" fill="#F5F7FA" stroke="#D5DCE4" stroke-width="0.6"/>
+<text x="12" y="681.0" font-size="15.5" font-family="Consolas, 'Courier New', monospace">68</text>
+<text x="52" y="681.0" font-size="15.5" font-family="Consolas, 'Courier New', monospace">63.197</text>
+<text x="122" y="681.0" font-size="15.5">broker → ESP32</text>
+<text x="282" y="681.0" font-size="15.5" font-weight="700" fill="#2E7D46">TLSv1.2</text>
+<text x="364" y="681.0" font-size="15.5" font-family="Consolas, 'Courier New', monospace">TCP [SYN, ACK]</text>
+<rect x="8" y="689.0" width="784" height="26.5" fill="#EEF6EE" stroke="#D5DCE4" stroke-width="0.6"/>
+<text x="12" y="707.5" font-size="15.5" font-family="Consolas, 'Courier New', monospace">70</text>
+<text x="52" y="707.5" font-size="15.5" font-family="Consolas, 'Courier New', monospace">63.301</text>
+<text x="122" y="707.5" font-size="15.5">ESP32 → broker</text>
+<text x="282" y="707.5" font-size="15.5" font-weight="700" fill="#2E7D46">TLSv1.2</text>
+<text x="364" y="707.5" font-size="15.5" font-family="Consolas, 'Courier New', monospace">Client Hello (TLS 1.2, đề nghị 59 bộ mã)</text>
+<rect x="8" y="715.5" width="784" height="108.3" fill="#EEF6EE" stroke="#D5DCE4" stroke-width="0.6"/>
+<text x="12" y="734.0" font-size="15.5" font-family="Consolas, 'Courier New', monospace">72</text>
+<text x="52" y="734.0" font-size="15.5" font-family="Consolas, 'Courier New', monospace">63.302</text>
+<text x="122" y="734.0" font-size="15.5">broker → ESP32</text>
+<text x="282" y="734.0" font-size="15.5" font-weight="700" fill="#2E7D46">TLSv1.2</text>
+<text x="364" y="734.0" font-size="15.5" font-family="Consolas, 'Courier New', monospace">Server Hello (TLS 1.2, TLS_ECDHE_ECDSA_WITH_AES_1</text>
+<text x="364" y="754.4" font-size="15.5" font-family="Consolas, 'Courier New', monospace">28_GCM_SHA256), Certificate (CN khoacua-broker;</text>
+<text x="364" y="774.9" font-size="15.5" font-family="Consolas, 'Courier New', monospace">SAN IP 10.89.0.10, 127.0.0.1; 973 byte, đọc được</text>
+<text x="364" y="795.3" font-size="15.5" font-family="Consolas, 'Courier New', monospace">vì TLS 1.2 gửi chứng chỉ dạng rõ), Server Key</text>
+<text x="364" y="815.8" font-size="15.5" font-family="Consolas, 'Courier New', monospace">Exchange, Server Hello Done</text>
+<rect x="8" y="823.8" width="784" height="26.5" fill="#FFFFFF" stroke="#D5DCE4" stroke-width="0.6"/>
+<text x="12" y="842.3" font-size="15.5" font-family="Consolas, 'Courier New', monospace">74</text>
+<text x="52" y="842.3" font-size="15.5" font-family="Consolas, 'Courier New', monospace">64.795</text>
+<text x="122" y="842.3" font-size="15.5">broker → ESP32</text>
+<text x="282" y="842.3" font-size="15.5" font-weight="700" fill="#2E7D46">TLSv1.2</text>
+<text x="364" y="842.3" font-size="15.5" font-family="Consolas, 'Courier New', monospace">Alert</text>
+<text x="364" y="866.7" font-size="14.5" fill="#777777">⋯</text>
+<rect x="8" y="870.7" width="784" height="26.5" fill="#F5F7FA" stroke="#D5DCE4" stroke-width="0.6"/>
+<text x="12" y="889.2" font-size="15.5" font-family="Consolas, 'Courier New', monospace">81</text>
+<text x="52" y="889.2" font-size="15.5" font-family="Consolas, 'Courier New', monospace">70.172</text>
+<text x="122" y="889.2" font-size="15.5">broker → ESP32</text>
+<text x="282" y="889.2" font-size="15.5" font-weight="700" fill="#2E7D46">TLSv1.2</text>
+<text x="364" y="889.2" font-size="15.5" font-family="Consolas, 'Courier New', monospace">TCP [RST]</text>
+<rect x="8" y="897.2" width="784" height="26.5" fill="#FFFFFF" stroke="#D5DCE4" stroke-width="0.6"/>
+<text x="12" y="915.6" font-size="15.5" font-family="Consolas, 'Courier New', monospace">82</text>
+<text x="52" y="915.6" font-size="15.5" font-family="Consolas, 'Courier New', monospace">78.059</text>
+<text x="122" y="915.6" font-size="15.5">ESP32 → broker</text>
+<text x="282" y="915.6" font-size="15.5" font-weight="700" fill="#2E7D46">TLSv1.2</text>
+<text x="364" y="915.6" font-size="15.5" font-family="Consolas, 'Courier New', monospace">Client Key Exchange</text>
+<rect x="8" y="923.6" width="784" height="26.5" fill="#F5F7FA" stroke="#D5DCE4" stroke-width="0.6"/>
+<text x="12" y="942.1" font-size="15.5" font-family="Consolas, 'Courier New', monospace">83</text>
+<text x="52" y="942.1" font-size="15.5" font-family="Consolas, 'Courier New', monospace">78.087</text>
+<text x="122" y="942.1" font-size="15.5">ESP32 → broker</text>
+<text x="282" y="942.1" font-size="15.5" font-weight="700" fill="#2E7D46">TLSv1.2</text>
+<text x="364" y="942.1" font-size="15.5" font-family="Consolas, 'Courier New', monospace">Change Cipher Spec</text>
+<rect x="8" y="950.1" width="784" height="26.5" fill="#FFFFFF" stroke="#D5DCE4" stroke-width="0.6"/>
+<text x="12" y="968.6" font-size="15.5" font-family="Consolas, 'Courier New', monospace">85</text>
+<text x="52" y="968.6" font-size="15.5" font-family="Consolas, 'Courier New', monospace">78.095</text>
+<text x="122" y="968.6" font-size="15.5">ESP32 → broker</text>
+<text x="282" y="968.6" font-size="15.5" font-weight="700" fill="#2E7D46">TLSv1.2</text>
+<text x="364" y="968.6" font-size="15.5" font-family="Consolas, 'Courier New', monospace">Encrypted Handshake Message</text>
+<rect x="8" y="976.6" width="784" height="46.9" fill="#F5F7FA" stroke="#D5DCE4" stroke-width="0.6"/>
+<text x="12" y="995.0" font-size="15.5" font-family="Consolas, 'Courier New', monospace">86</text>
+<text x="52" y="995.0" font-size="15.5" font-family="Consolas, 'Courier New', monospace">78.096</text>
+<text x="122" y="995.0" font-size="15.5">broker → ESP32</text>
+<text x="282" y="995.0" font-size="15.5" font-weight="700" fill="#2E7D46">TLSv1.2</text>
+<text x="364" y="995.0" font-size="15.5" font-family="Consolas, 'Courier New', monospace">New Session Ticket, Change Cipher Spec,</text>
+<text x="364" y="1015.5" font-size="15.5" font-family="Consolas, 'Courier New', monospace">Encrypted Handshake Message</text>
+<rect x="8" y="1023.5" width="784" height="26.5" fill="#FFFFFF" stroke="#D5DCE4" stroke-width="0.6"/>
+<text x="12" y="1041.9" font-size="15.5" font-family="Consolas, 'Courier New', monospace">88</text>
+<text x="52" y="1041.9" font-size="15.5" font-family="Consolas, 'Courier New', monospace">78.140</text>
+<text x="122" y="1041.9" font-size="15.5">ESP32 → broker</text>
+<text x="282" y="1041.9" font-size="15.5" font-weight="700" fill="#2E7D46">TLSv1.2</text>
+<text x="364" y="1041.9" font-size="15.5" font-family="Consolas, 'Courier New', monospace">Application Data (164 byte mã hóa)</text>
+<rect x="8" y="1049.9" width="784" height="26.5" fill="#F5F7FA" stroke="#D5DCE4" stroke-width="0.6"/>
+<text x="12" y="1068.4" font-size="15.5" font-family="Consolas, 'Courier New', monospace">89</text>
+<text x="52" y="1068.4" font-size="15.5" font-family="Consolas, 'Courier New', monospace">78.141</text>
+<text x="122" y="1068.4" font-size="15.5">broker → ESP32</text>
+<text x="282" y="1068.4" font-size="15.5" font-weight="700" fill="#2E7D46">TLSv1.2</text>
+<text x="364" y="1068.4" font-size="15.5" font-family="Consolas, 'Courier New', monospace">Application Data (28 byte mã hóa)</text>
+<rect x="8" y="1076.4" width="784" height="26.5" fill="#FFFFFF" stroke="#D5DCE4" stroke-width="0.6"/>
+<text x="12" y="1094.9" font-size="15.5" font-family="Consolas, 'Courier New', monospace">91</text>
+<text x="52" y="1094.9" font-size="15.5" font-family="Consolas, 'Courier New', monospace">78.165</text>
+<text x="122" y="1094.9" font-size="15.5">ESP32 → broker</text>
+<text x="282" y="1094.9" font-size="15.5" font-weight="700" fill="#2E7D46">TLSv1.2</text>
+<text x="364" y="1094.9" font-size="15.5" font-family="Consolas, 'Courier New', monospace">Application Data (69 byte mã hóa)</text>
+<rect x="8" y="1102.9" width="784" height="26.5" fill="#F5F7FA" stroke="#D5DCE4" stroke-width="0.6"/>
+<text x="12" y="1121.3" font-size="15.5" font-family="Consolas, 'Courier New', monospace">92</text>
+<text x="52" y="1121.3" font-size="15.5" font-family="Consolas, 'Courier New', monospace">78.166</text>
+<text x="122" y="1121.3" font-size="15.5">broker → server</text>
+<text x="282" y="1121.3" font-size="15.5" font-weight="700" fill="#2E7D46">TLS</text>
+<text x="364" y="1121.3" font-size="15.5" font-family="Consolas, 'Courier New', monospace">Application Data (62 byte mã hóa)</text>
+<rect x="8" y="1129.3" width="784" height="26.5" fill="#FFFFFF" stroke="#D5DCE4" stroke-width="0.6"/>
+<text x="12" y="1147.8" font-size="15.5" font-family="Consolas, 'Courier New', monospace">94</text>
+<text x="52" y="1147.8" font-size="15.5" font-family="Consolas, 'Courier New', monospace">78.169</text>
+<text x="122" y="1147.8" font-size="15.5">ESP32 → broker</text>
+<text x="282" y="1147.8" font-size="15.5" font-weight="700" fill="#2E7D46">TLSv1.2</text>
+<text x="364" y="1147.8" font-size="15.5" font-family="Consolas, 'Courier New', monospace">Application Data (64 byte mã hóa)</text>
+<rect x="8" y="1155.8" width="784" height="26.5" fill="#F5F7FA" stroke="#D5DCE4" stroke-width="0.6"/>
+<text x="12" y="1174.2" font-size="15.5" font-family="Consolas, 'Courier New', monospace">96</text>
+<text x="52" y="1174.2" font-size="15.5" font-family="Consolas, 'Courier New', monospace">78.170</text>
+<text x="122" y="1174.2" font-size="15.5">broker → ESP32</text>
+<text x="282" y="1174.2" font-size="15.5" font-weight="700" fill="#2E7D46">TLSv1.2</text>
+<text x="364" y="1174.2" font-size="15.5" font-family="Consolas, 'Courier New', monospace">Application Data (29 byte mã hóa)</text>
+<rect x="8" y="1182.2" width="784" height="26.5" fill="#FFFFFF" stroke="#D5DCE4" stroke-width="0.6"/>
+<text x="12" y="1200.7" font-size="15.5" font-family="Consolas, 'Courier New', monospace">98</text>
+<text x="52" y="1200.7" font-size="15.5" font-family="Consolas, 'Courier New', monospace">78.223</text>
+<text x="122" y="1200.7" font-size="15.5">ESP32 → broker</text>
+<text x="282" y="1200.7" font-size="15.5" font-weight="700" fill="#2E7D46">TLSv1.2</text>
+<text x="364" y="1200.7" font-size="15.5" font-family="Consolas, 'Courier New', monospace">Application Data (211 byte mã hóa)</text>
+<rect x="8" y="1208.7" width="784" height="26.5" fill="#F5F7FA" stroke="#D5DCE4" stroke-width="0.6"/>
+<text x="12" y="1227.2" font-size="15.5" font-family="Consolas, 'Courier New', monospace">99</text>
+<text x="52" y="1227.2" font-size="15.5" font-family="Consolas, 'Courier New', monospace">78.223</text>
+<text x="122" y="1227.2" font-size="15.5">broker → server</text>
+<text x="282" y="1227.2" font-size="15.5" font-weight="700" fill="#2E7D46">TLS</text>
+<text x="364" y="1227.2" font-size="15.5" font-family="Consolas, 'Courier New', monospace">Application Data (204 byte mã hóa)</text>
+<text x="12" y="1255" font-size="13.5" fill="#555555">In bằng bao-cao/word/ve-bat-goi-esp32.py (giải bằng kiem-thu/giai-pcap.py), cột theo Wireshark; ⋯ = bỏ bớt gói.</text>
+<text x="12" y="1274" font-size="13.5" fill="#555555">Tìm trong toàn bộ pcap: topic khoacua/, nhatky, "lenh", nonce, cua-chinh, mật khẩu MQTT — không thấy chuỗi nào.</text>
+<text x="12" y="1293" font-size="13.5" fill="#555555">Chứng chỉ server đọc được vì TLS 1.2 gửi chứng chỉ dạng rõ (đó là thông tin công khai, không phải bí mật).</text>
+</g></svg>

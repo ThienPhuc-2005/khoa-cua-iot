@@ -1,0 +1,177 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="860" height="942" viewBox="0 0 860 942" role="img">
+<title>Sơ đồ quan hệ CSDL SQLite</title>
+<g font-family="Segoe UI, Arial, Helvetica, sans-serif">
+<rect x="0" y="0" width="860" height="942" fill="#FFFFFF"/>
+<text x="430.0" y="30.0" font-size="19.0" text-anchor="middle" font-weight="700" fill="#1F2328">Sơ đồ quan hệ CSDL SQLite của máy ghi (dashboard/du-lieu/nhat-ky.sqlite)</text>
+<text x="430.0" y="53.0" font-size="14.0" text-anchor="middle" fill="#555555">PK: khóa chính · FK: khóa ngoại · nét liền: khóa ngoại khai báo · nét đứt: quan hệ logic qua cột chung</text>
+<rect x="14" y="72" width="260" height="296" rx="6" fill="#FFFFFF" stroke="#2B5C9E" stroke-width="1.6"/>
+<path d="M15,73 h258 v28 h-258 z" fill="#2B5C9E"/>
+<rect x="15" y="73" width="258" height="28" rx="5" fill="#2B5C9E"/>
+<text x="24.0" y="92.0" font-size="16.0" text-anchor="start" font-weight="700" font-family="Consolas, 'Courier New', monospace" fill="#FFFFFF">tin</text>
+<text x="264.0" y="92.0" font-size="13.5" text-anchor="end" fill="#FFFFFF">nhatky + canhbao</text>
+<text x="24.0" y="121.0" font-size="15.0" text-anchor="start" font-weight="700" font-family="Consolas, 'Courier New', monospace" fill="#A65A0E">id</text>
+<text x="264.0" y="121.0" font-size="13.5" text-anchor="end" fill="#555555">INTEGER  PK</text>
+<text x="24.0" y="142.0" font-size="15.0" text-anchor="start" font-family="Consolas, 'Courier New', monospace" fill="#1F2328">nha</text>
+<text x="264.0" y="142.0" font-size="13.5" text-anchor="end" fill="#555555">TEXT</text>
+<text x="24.0" y="163.0" font-size="15.0" text-anchor="start" font-family="Consolas, 'Courier New', monospace" fill="#1F2328">cua</text>
+<text x="264.0" y="163.0" font-size="13.5" text-anchor="end" fill="#555555">TEXT</text>
+<text x="24.0" y="184.0" font-size="15.0" text-anchor="start" font-family="Consolas, 'Courier New', monospace" fill="#1F2328">kenh</text>
+<text x="264.0" y="184.0" font-size="13.5" text-anchor="end" fill="#555555">nhatky|canhbao</text>
+<text x="24.0" y="205.0" font-size="15.0" text-anchor="start" font-family="Consolas, 'Courier New', monospace" fill="#1F2328">noi_dung</text>
+<text x="264.0" y="205.0" font-size="13.5" text-anchor="end" fill="#555555">TEXT (JSON gốc)</text>
+<text x="24.0" y="226.0" font-size="15.0" text-anchor="start" font-family="Consolas, 'Courier New', monospace" fill="#1F2328">nhan_luc</text>
+<text x="264.0" y="226.0" font-size="13.5" text-anchor="end" fill="#555555">INTEGER ms</text>
+<text x="24.0" y="247.0" font-size="15.0" text-anchor="start" font-family="Consolas, 'Courier New', monospace" fill="#1F2328">boot, stt</text>
+<text x="264.0" y="247.0" font-size="13.5" text-anchor="end" fill="#555555">INTEGER</text>
+<text x="24.0" y="268.0" font-size="15.0" text-anchor="start" font-family="Consolas, 'Courier New', monospace" fill="#1F2328">t</text>
+<text x="264.0" y="268.0" font-size="13.5" text-anchor="end" fill="#555555">INTEGER giây</text>
+<text x="24.0" y="289.0" font-size="15.0" text-anchor="start" font-family="Consolas, 'Courier New', monospace" fill="#1F2328">su_kien, cach</text>
+<text x="264.0" y="289.0" font-size="13.5" text-anchor="end" fill="#555555">TEXT</text>
+<text x="24.0" y="310.0" font-size="15.0" text-anchor="start" font-family="Consolas, 'Courier New', monospace" fill="#1F2328">ma</text>
+<text x="264.0" y="310.0" font-size="13.5" text-anchor="end" fill="#555555">TEXT (UID / ID)</text>
+<text x="24.0" y="331.0" font-size="15.0" text-anchor="start" font-family="Consolas, 'Courier New', monospace" fill="#1F2328">mo_phong</text>
+<text x="264.0" y="331.0" font-size="13.5" text-anchor="end" fill="#555555">0 | 1</text>
+<text x="24.0" y="354.0" font-size="13.0" text-anchor="start" fill="#2B5C9E">chỉ mục (nha, nhan_luc), (nha, cua, kenh)</text>
+<rect x="14" y="426" width="260" height="170" rx="6" fill="#FFFFFF" stroke="#2E7D46" stroke-width="1.6"/>
+<path d="M15,427 h258 v28 h-258 z" fill="#2E7D46"/>
+<rect x="15" y="427" width="258" height="28" rx="5" fill="#2E7D46"/>
+<text x="24.0" y="446.0" font-size="16.0" text-anchor="start" font-weight="700" font-family="Consolas, 'Courier New', monospace" fill="#FFFFFF">the_nguoi</text>
+<text x="264.0" y="446.0" font-size="13.5" text-anchor="end" fill="#FFFFFF">tên người</text>
+<text x="24.0" y="475.0" font-size="15.0" text-anchor="start" font-weight="700" font-family="Consolas, 'Courier New', monospace" fill="#A65A0E">nha</text>
+<text x="264.0" y="475.0" font-size="13.5" text-anchor="end" fill="#555555">TEXT  PK</text>
+<text x="24.0" y="496.0" font-size="15.0" text-anchor="start" font-weight="700" font-family="Consolas, 'Courier New', monospace" fill="#A65A0E">loai</text>
+<text x="264.0" y="496.0" font-size="13.5" text-anchor="end" fill="#555555">the|van_tay  PK</text>
+<text x="24.0" y="517.0" font-size="15.0" text-anchor="start" font-weight="700" font-family="Consolas, 'Courier New', monospace" fill="#A65A0E">ma</text>
+<text x="264.0" y="517.0" font-size="13.5" text-anchor="end" fill="#555555">TEXT  PK</text>
+<text x="24.0" y="538.0" font-size="15.0" text-anchor="start" font-family="Consolas, 'Courier New', monospace" fill="#1F2328">ten</text>
+<text x="264.0" y="538.0" font-size="13.5" text-anchor="end" fill="#555555">TEXT</text>
+<text x="24.0" y="559.0" font-size="15.0" text-anchor="start" font-family="Consolas, 'Courier New', monospace" fill="#1F2328">ghi_chu</text>
+<text x="264.0" y="559.0" font-size="13.5" text-anchor="end" fill="#555555">TEXT</text>
+<text x="24.0" y="580.0" font-size="15.0" text-anchor="start" font-family="Consolas, 'Courier New', monospace" fill="#1F2328">cap_nhat</text>
+<text x="264.0" y="580.0" font-size="13.5" text-anchor="end" fill="#555555">INTEGER ms</text>
+<rect x="300" y="72" width="260" height="254" rx="6" fill="#FFFFFF" stroke="#6B3FA0" stroke-width="1.6"/>
+<path d="M301,73 h258 v28 h-258 z" fill="#6B3FA0"/>
+<rect x="301" y="73" width="258" height="28" rx="5" fill="#6B3FA0"/>
+<text x="310.0" y="92.0" font-size="16.0" text-anchor="start" font-weight="700" font-family="Consolas, 'Courier New', monospace" fill="#FFFFFF">phanhoi</text>
+<text x="550.0" y="92.0" font-size="13.5" text-anchor="end" fill="#FFFFFF">phản hồi thiết bị</text>
+<text x="310.0" y="121.0" font-size="15.0" text-anchor="start" font-weight="700" font-family="Consolas, 'Courier New', monospace" fill="#A65A0E">id</text>
+<text x="550.0" y="121.0" font-size="13.5" text-anchor="end" fill="#555555">INTEGER  PK</text>
+<text x="310.0" y="142.0" font-size="15.0" text-anchor="start" font-family="Consolas, 'Courier New', monospace" fill="#1F2328">nha, cua</text>
+<text x="550.0" y="142.0" font-size="13.5" text-anchor="end" fill="#555555">TEXT</text>
+<text x="310.0" y="163.0" font-size="15.0" text-anchor="start" font-family="Consolas, 'Courier New', monospace" fill="#1F2328">id_lenh</text>
+<text x="550.0" y="163.0" font-size="13.5" text-anchor="end" fill="#555555">TEXT</text>
+<text x="310.0" y="184.0" font-size="15.0" text-anchor="start" font-family="Consolas, 'Courier New', monospace" fill="#1F2328">ok</text>
+<text x="550.0" y="184.0" font-size="13.5" text-anchor="end" fill="#555555">INTEGER</text>
+<text x="310.0" y="205.0" font-size="15.0" text-anchor="start" font-family="Consolas, 'Courier New', monospace" fill="#1F2328">lydo</text>
+<text x="550.0" y="205.0" font-size="13.5" text-anchor="end" fill="#555555">TEXT</text>
+<text x="310.0" y="226.0" font-size="15.0" text-anchor="start" font-family="Consolas, 'Courier New', monospace" fill="#1F2328">nonce_moi</text>
+<text x="550.0" y="226.0" font-size="13.5" text-anchor="end" fill="#555555">TEXT</text>
+<text x="310.0" y="247.0" font-size="15.0" text-anchor="start" font-family="Consolas, 'Courier New', monospace" fill="#1F2328">kiem</text>
+<text x="550.0" y="247.0" font-size="13.5" text-anchor="end" fill="#555555">hop_le|ky_sai|…</text>
+<text x="310.0" y="268.0" font-size="15.0" text-anchor="start" font-family="Consolas, 'Courier New', monospace" fill="#1F2328">noi_dung</text>
+<text x="550.0" y="268.0" font-size="13.5" text-anchor="end" fill="#555555">TEXT</text>
+<text x="310.0" y="289.0" font-size="15.0" text-anchor="start" font-family="Consolas, 'Courier New', monospace" fill="#1F2328">nhan_luc</text>
+<text x="550.0" y="289.0" font-size="13.5" text-anchor="end" fill="#555555">INTEGER ms</text>
+<text x="310.0" y="312.0" font-size="13.0" text-anchor="start" fill="#2B5C9E">chỉ mục (nha, nhan_luc)</text>
+<rect x="300" y="384" width="260" height="254" rx="6" fill="#FFFFFF" stroke="#6B3FA0" stroke-width="1.6"/>
+<path d="M301,385 h258 v28 h-258 z" fill="#6B3FA0"/>
+<rect x="301" y="385" width="258" height="28" rx="5" fill="#6B3FA0"/>
+<text x="310.0" y="404.0" font-size="16.0" text-anchor="start" font-weight="700" font-family="Consolas, 'Courier New', monospace" fill="#FFFFFF">lenh_gui</text>
+<text x="550.0" y="404.0" font-size="13.5" text-anchor="end" fill="#FFFFFF">lệnh server đã ký</text>
+<text x="310.0" y="433.0" font-size="15.0" text-anchor="start" font-weight="700" font-family="Consolas, 'Courier New', monospace" fill="#A65A0E">id</text>
+<text x="550.0" y="433.0" font-size="13.5" text-anchor="end" fill="#555555">TEXT 16 hex  PK</text>
+<text x="310.0" y="454.0" font-size="15.0" text-anchor="start" font-family="Consolas, 'Courier New', monospace" fill="#1F2328">nha, cua</text>
+<text x="550.0" y="454.0" font-size="13.5" text-anchor="end" fill="#555555">TEXT</text>
+<text x="310.0" y="475.0" font-size="15.0" text-anchor="start" font-family="Consolas, 'Courier New', monospace" fill="#1F2328">lenh, tham_so</text>
+<text x="550.0" y="475.0" font-size="13.5" text-anchor="end" fill="#555555">TEXT</text>
+<text x="310.0" y="496.0" font-size="15.0" text-anchor="start" font-family="Consolas, 'Courier New', monospace" fill="#1F2328">nguoi_gui</text>
+<text x="550.0" y="496.0" font-size="13.5" text-anchor="end" fill="#555555">TEXT</text>
+<text x="310.0" y="517.0" font-size="15.0" text-anchor="start" font-family="Consolas, 'Courier New', monospace" fill="#1F2328">gui_luc</text>
+<text x="550.0" y="517.0" font-size="13.5" text-anchor="end" fill="#555555">INTEGER ms</text>
+<text x="310.0" y="538.0" font-size="15.0" text-anchor="start" font-family="Consolas, 'Courier New', monospace" fill="#1F2328">ket_qua</text>
+<text x="550.0" y="538.0" font-size="13.5" text-anchor="end" fill="#555555">xong|chet|…</text>
+<text x="310.0" y="559.0" font-size="15.0" text-anchor="start" font-family="Consolas, 'Courier New', monospace" fill="#1F2328">lydo, nhan</text>
+<text x="550.0" y="559.0" font-size="13.5" text-anchor="end" fill="#555555">TEXT</text>
+<text x="310.0" y="580.0" font-size="15.0" text-anchor="start" font-family="Consolas, 'Courier New', monospace" fill="#1F2328">xong_luc</text>
+<text x="550.0" y="580.0" font-size="13.5" text-anchor="end" fill="#555555">INTEGER ms</text>
+<text x="310.0" y="601.0" font-size="15.0" text-anchor="start" font-family="Consolas, 'Courier New', monospace" fill="#1F2328">tre</text>
+<text x="550.0" y="601.0" font-size="13.5" text-anchor="end" fill="#555555">JSON</text>
+<text x="310.0" y="624.0" font-size="13.0" text-anchor="start" fill="#2B5C9E">chỉ mục (nha, gui_luc)</text>
+<rect x="586" y="72" width="260" height="170" rx="6" fill="#FFFFFF" stroke="#A65A0E" stroke-width="1.6"/>
+<path d="M587,73 h258 v28 h-258 z" fill="#A65A0E"/>
+<rect x="587" y="73" width="258" height="28" rx="5" fill="#A65A0E"/>
+<text x="596.0" y="92.0" font-size="16.0" text-anchor="start" font-weight="700" font-family="Consolas, 'Courier New', monospace" fill="#FFFFFF">ket_noi</text>
+<text x="836.0" y="92.0" font-size="13.5" text-anchor="end" fill="#FFFFFF">online / offline</text>
+<text x="596.0" y="121.0" font-size="15.0" text-anchor="start" font-weight="700" font-family="Consolas, 'Courier New', monospace" fill="#A65A0E">id</text>
+<text x="836.0" y="121.0" font-size="13.5" text-anchor="end" fill="#555555">INTEGER  PK</text>
+<text x="596.0" y="142.0" font-size="15.0" text-anchor="start" font-family="Consolas, 'Courier New', monospace" fill="#1F2328">nha, cua</text>
+<text x="836.0" y="142.0" font-size="13.5" text-anchor="end" fill="#555555">TEXT</text>
+<text x="596.0" y="163.0" font-size="15.0" text-anchor="start" font-family="Consolas, 'Courier New', monospace" fill="#1F2328">trang_thai</text>
+<text x="836.0" y="163.0" font-size="13.5" text-anchor="end" fill="#555555">online|offline</text>
+<text x="596.0" y="184.0" font-size="15.0" text-anchor="start" font-family="Consolas, 'Courier New', monospace" fill="#1F2328">luc</text>
+<text x="836.0" y="184.0" font-size="13.5" text-anchor="end" fill="#555555">INTEGER ms</text>
+<text x="596.0" y="205.0" font-size="15.0" text-anchor="start" font-family="Consolas, 'Courier New', monospace" fill="#1F2328">mo_phong</text>
+<text x="836.0" y="205.0" font-size="13.5" text-anchor="end" fill="#555555">0 | 1</text>
+<text x="596.0" y="228.0" font-size="13.0" text-anchor="start" fill="#2B5C9E">chỉ mục (nha, cua, luc)</text>
+<rect x="586" y="268" width="260" height="212" rx="6" fill="#FFFFFF" stroke="#C62828" stroke-width="1.6"/>
+<path d="M587,269 h258 v28 h-258 z" fill="#C62828"/>
+<rect x="587" y="269" width="258" height="28" rx="5" fill="#C62828"/>
+<text x="596.0" y="288.0" font-size="16.0" text-anchor="start" font-weight="700" font-family="Consolas, 'Courier New', monospace" fill="#FFFFFF">bao_mat</text>
+<text x="836.0" y="288.0" font-size="13.5" text-anchor="end" fill="#FFFFFF">nhật ký bảo mật</text>
+<text x="596.0" y="317.0" font-size="15.0" text-anchor="start" font-weight="700" font-family="Consolas, 'Courier New', monospace" fill="#A65A0E">id</text>
+<text x="836.0" y="317.0" font-size="13.5" text-anchor="end" fill="#555555">INTEGER  PK</text>
+<text x="596.0" y="338.0" font-size="15.0" text-anchor="start" font-family="Consolas, 'Courier New', monospace" fill="#1F2328">nha, cua</text>
+<text x="836.0" y="338.0" font-size="13.5" text-anchor="end" fill="#555555">TEXT</text>
+<text x="596.0" y="359.0" font-size="15.0" text-anchor="start" font-family="Consolas, 'Courier New', monospace" fill="#1F2328">loai</text>
+<text x="836.0" y="359.0" font-size="13.5" text-anchor="end" fill="#555555">TEXT</text>
+<text x="596.0" y="380.0" font-size="15.0" text-anchor="start" font-family="Consolas, 'Courier New', monospace" fill="#1F2328">muc</text>
+<text x="836.0" y="380.0" font-size="13.5" text-anchor="end" fill="#555555">thong_tin|canh_bao</text>
+<text x="596.0" y="401.0" font-size="15.0" text-anchor="start" font-family="Consolas, 'Courier New', monospace" fill="#1F2328">nhan</text>
+<text x="836.0" y="401.0" font-size="13.5" text-anchor="end" fill="#555555">TEXT</text>
+<text x="596.0" y="422.0" font-size="15.0" text-anchor="start" font-family="Consolas, 'Courier New', monospace" fill="#1F2328">chi_tiet</text>
+<text x="836.0" y="422.0" font-size="13.5" text-anchor="end" fill="#555555">JSON</text>
+<text x="596.0" y="443.0" font-size="15.0" text-anchor="start" font-family="Consolas, 'Courier New', monospace" fill="#1F2328">luc</text>
+<text x="836.0" y="443.0" font-size="13.5" text-anchor="end" fill="#555555">INTEGER ms</text>
+<text x="596.0" y="466.0" font-size="13.0" text-anchor="start" fill="#2B5C9E">chỉ mục (nha, luc)</text>
+<rect x="586" y="506" width="260" height="86" rx="6" fill="#FFFFFF" stroke="#5B6573" stroke-width="1.6"/>
+<path d="M587,507 h258 v28 h-258 z" fill="#5B6573"/>
+<rect x="587" y="507" width="258" height="28" rx="5" fill="#5B6573"/>
+<text x="596.0" y="526.0" font-size="16.0" text-anchor="start" font-weight="700" font-family="Consolas, 'Courier New', monospace" fill="#FFFFFF">nha_ghi</text>
+<text x="836.0" y="526.0" font-size="13.5" text-anchor="end" fill="#FFFFFF">nhà đang ghi</text>
+<text x="596.0" y="555.0" font-size="15.0" text-anchor="start" font-weight="700" font-family="Consolas, 'Courier New', monospace" fill="#A65A0E">nha</text>
+<text x="836.0" y="555.0" font-size="13.5" text-anchor="end" fill="#555555">TEXT  PK</text>
+<text x="596.0" y="576.0" font-size="15.0" text-anchor="start" font-family="Consolas, 'Courier New', monospace" fill="#1F2328">tu_luc</text>
+<text x="836.0" y="576.0" font-size="13.5" text-anchor="end" fill="#555555">INTEGER ms</text>
+<rect x="586" y="618" width="260" height="212" rx="6" fill="#FFFFFF" stroke="#5B6573" stroke-width="1.6"/>
+<path d="M587,619 h258 v28 h-258 z" fill="#5B6573"/>
+<rect x="587" y="619" width="258" height="28" rx="5" fill="#5B6573"/>
+<text x="596.0" y="638.0" font-size="16.0" text-anchor="start" font-weight="700" font-family="Consolas, 'Courier New', monospace" fill="#FFFFFF">thiet_bi</text>
+<text x="836.0" y="638.0" font-size="13.5" text-anchor="end" fill="#FFFFFF">thiết bị đã đăng ký</text>
+<text x="596.0" y="667.0" font-size="15.0" text-anchor="start" font-weight="700" font-family="Consolas, 'Courier New', monospace" fill="#A65A0E">nha</text>
+<text x="836.0" y="667.0" font-size="13.5" text-anchor="end" fill="#555555">TEXT  PK, FK</text>
+<text x="596.0" y="688.0" font-size="15.0" text-anchor="start" font-weight="700" font-family="Consolas, 'Courier New', monospace" fill="#A65A0E">cua</text>
+<text x="836.0" y="688.0" font-size="13.5" text-anchor="end" fill="#555555">TEXT  PK</text>
+<text x="596.0" y="709.0" font-size="15.0" text-anchor="start" font-family="Consolas, 'Courier New', monospace" fill="#1F2328">ten</text>
+<text x="836.0" y="709.0" font-size="13.5" text-anchor="end" fill="#555555">TEXT</text>
+<text x="596.0" y="730.0" font-size="15.0" text-anchor="start" font-family="Consolas, 'Courier New', monospace" fill="#1F2328">trang_thai</text>
+<text x="836.0" y="730.0" font-size="13.5" text-anchor="end" fill="#555555">hoat_dong|thu_hoi</text>
+<text x="596.0" y="751.0" font-size="15.0" text-anchor="start" font-family="Consolas, 'Courier New', monospace" fill="#1F2328">dang_ky_luc</text>
+<text x="836.0" y="751.0" font-size="13.5" text-anchor="end" fill="#555555">INTEGER ms</text>
+<text x="596.0" y="772.0" font-size="15.0" text-anchor="start" font-family="Consolas, 'Courier New', monospace" fill="#1F2328">thu_hoi_luc</text>
+<text x="836.0" y="772.0" font-size="13.5" text-anchor="end" fill="#555555">INTEGER ms</text>
+<text x="596.0" y="793.0" font-size="15.0" text-anchor="start" font-family="Consolas, 'Courier New', monospace" fill="#1F2328">ly_do</text>
+<text x="836.0" y="793.0" font-size="13.5" text-anchor="end" fill="#555555">TEXT</text>
+<text x="596.0" y="816.0" font-size="13.0" text-anchor="start" fill="#2B5C9E">lược đồ v2 (vòng sửa 2)</text>
+<path d="M274.0,305.0 L288.0,305.0 L288.0,512.0 L274.0,512.0" fill="none" stroke="#2E7D46" stroke-width="1.6" stroke-dasharray="6 4"/>
+<text x="32.0" y="390.0" font-size="13.5" text-anchor="start" fill="#2E7D46">tin (cach, ma) → the_nguoi (loai, ma)</text>
+<text x="32.0" y="408.0" font-size="13.5" text-anchor="start" fill="#2E7D46">nhiều — 0..1</text>
+<path d="M560.0,158.0 L574.0,158.0 L574.0,428.0 L560.0,428.0" fill="none" stroke="#6B3FA0" stroke-width="1.6" stroke-dasharray="6 4"/>
+<text x="318.0" y="348.0" font-size="13.5" text-anchor="start" fill="#6B3FA0">phanhoi.id_lenh → lenh_gui.id</text>
+<text x="318.0" y="366.0" font-size="13.5" text-anchor="start" fill="#6B3FA0">nhiều — 0..1</text>
+<path d="M846.0,662.0 L856.0,662.0 L856.0,550.0 L846.0,550.0" fill="none" stroke="#5B6573" stroke-width="1.8"/>
+<text x="596.0" y="610.0" font-size="13.0" text-anchor="start" fill="#5B6573">FK: thiet_bi.nha → nha_ghi.nha</text>
+<text x="14.0" y="856.0" font-size="13.5" text-anchor="start" fill="#555555">Mọi bảng (trừ nha_ghi) có cột nha; tin, ket_noi, phanhoi, lenh_gui, bao_mat có thêm (nha, cua) — liên hệ logic với thiet_bi.</text>
+<text x="14.0" y="876.0" font-size="13.5" text-anchor="start" fill="#555555">Khóa ngoại chỉ khai báo ở thiet_bi.nha → nha_ghi.nha (PRAGMA foreign_keys = ON). Các bảng nhật ký không khai báo: tin</text>
+<text x="14.0" y="896.0" font-size="13.5" text-anchor="start" fill="#555555">từ broker có thể của cửa lạ / đã thu hồi, phản hồi cho lệnh không do server gửi vẫn phải ghi để báo động, và SQLite</text>
+<text x="14.0" y="916.0" font-size="13.5" text-anchor="start" fill="#555555">phải dựng lại bảng mới thêm được khóa ngoại. Không có UNIQUE(boot, stt): Velxio xóa flash nên boot lặp lại (mục 6.5).</text>
+</g></svg>

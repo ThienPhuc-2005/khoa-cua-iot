@@ -1,0 +1,46 @@
+# CHƯƠNG 1: KHẢO SÁT VÀ PHƯƠNG PHÁP THỰC HIỆN
+
+## 1.1. Khảo sát các giải pháp có sẵn
+
+Nhóm so hệ thống của mình với hai khóa thương mại có tài liệu công bố rõ và một kiểu khóa tự làm phổ biến trong các bài thực hành ({#khao-sat}); slide chương 5 cũng nêu hệ sinh thái Bkav SmartHome làm ví dụ trong nước [1]. Thông số sản phẩm thương mại lấy từ catalogue và bài đánh giá, nhóm không tự kiểm và không so giá bán lẻ.
+
+TABLE: So sánh một số khóa cửa thông minh có sẵn với hệ thống của nhóm | 2.2,3.3,3.3,3.1,3.6 | #khao-sat | nho
+| Tiêu chí | Samsung SHP-DP609 [18] | Aqara Smart Lock U100 [19] | Khóa tự làm điển hình (Arduino / ESP32 + RC522) | Hệ thống của nhóm |
+| Cách mở | Vân tay, mã PIN, thẻ RF, ứng dụng điện thoại, chìa cơ | Vân tay, mã PIN, thẻ NFC của hãng, Apple Home Key, Bluetooth, chìa cơ | Thẻ RFID, đôi khi thêm vân tay hoặc mã PIN | Thẻ RFID, vân tay, chế độ 2 lớp (thẻ + vân tay), nút Exit, lệnh từ web |
+| Kết nối | Wi-Fi; mở từ xa cần gói "IoT Service Pack" mua riêng | Bluetooth 5.0; Zigbee 3.0 tới hub của hãng để điều khiển từ xa | Thường không có, hoặc HTTP / MQTT qua broker công cộng | Wi-Fi, MQTT 3.1.1 tới broker riêng của nhóm |
+| Bảo mật được công bố | Bấm hai số ngẫu nhiên trước mã PIN; sai 5 lần khóa 3 phút; giao thức ứng dụng không công bố | Mẫu vân tay lưu tại khóa; sai nhiều lần khóa 1–30 phút; mã hóa vô tuyến không công bố chi tiết | Thường không mã hóa, không xác thực lệnh (như Bài 5 của nhóm) | TLS, tài khoản và ACL; lệnh ký HMAC-SHA256 + nonce; khóa tạm tăng dần |
+| Khi mất Internet | Vẫn mở tại chỗ | Vẫn mở tại chỗ; Bluetooth trong tầm | Tùy thiết kế | Mở tại chỗ đầy đủ; cả hệ thống chạy trên một máy, không cần Internet |
+| Nguồn điện | 8 pin AA | 4 pin AA, USB-C khẩn cấp | Thường dùng adapter | Adapter 12 V, chốt fail-secure |
+| Kiểm chứng bảo mật | Mã đóng, phải tin nhà sản xuất | Mã đóng, phải tin nhà sản xuất | Mã mở nhưng hiếm khi có kiểm thử | Mã mở, có bộ kiểm thử và tệp bằng chứng; **chưa có nguyên mẫu phần cứng**, mới kiểm chứng trên mô phỏng |
+NGUON: Nguồn: catalogue khóa thông minh Samsung và trang bán lẻ SHP-DP609 [18]; bài đánh giá Aqara U100 [19]; các bài thực hành Bài 2–5 của nhóm.
+
+Sản phẩm thương mại là hệ thống đóng: người dùng không biết lệnh mở từ xa được bảo vệ ra sao; khóa tự làm thì mở mã nhưng thường bỏ qua bảo mật. Đồ án đi vào khoảng trống giữa hai loại: một hệ thống mở, mỗi lớp bảo mật đều có phép thử chạy thật để người khác kiểm lại; đổi lại, nhóm chưa có sản phẩm phần cứng hoàn chỉnh và chưa có ứng dụng di động.
+
+## 1.2. Phương pháp thực hiện
+
+Nhóm làm theo phương pháp học qua dự án và quy trình ở slide chương 5 (tr.3–4): lập nhóm → xác định bài toán → phân tích, thiết kế → xây dựng → báo cáo [1]. Phần thiết bị đi qua chuỗi bài tăng dần, bài sau giữ mọi tính năng của bài trước ({#bai-hoc}).
+
+TABLE: Chuỗi bài thực hành dẫn tới firmware bản nộp | 1.4c,4,7 | #bai-hoc
+| Bài | Thư mục | Nội dung chính |
+| 0 | `lap-mach/` | Lắp mạch thật từng bước: lắp một phần, đo, đạt mới lắp tiếp (9 bước). **Chưa thực hiện: linh kiện chưa về**, mới có tài liệu hướng dẫn |
+| 1 | `wokwi/bai-1-nut-relay/` | Nút nhấn, chống dội, relay, mở 4 s rồi tự khóa bằng `millis()` |
+| 2 | `wokwi/bai-2-rfid/` | RC522 (SPI), so UID với danh sách, còi, nút Exit |
+| 3 | `wokwi/bai-3-van-tay/` | Vân tay AS608 (UART), quét không chặn, đăng ký / xóa qua Serial |
+| 4 | `wokwi/bai-4-tong-hop/` | Thẻ + vân tay, thẻ master, lưu NVS, sai 5 lần khóa 30 s |
+| 5 | `wokwi/bai-5-mqtt/` | WiFi / MQTT: nhật ký, cảnh báo, mở từ xa (giao thức v1, chưa bảo mật) |
+| 6 | `wokwi/bai-6-tft/` | Màn TFT, nút Exit bắt bằng ngắt |
+| Bản nộp | `firmware-ban-nop/` | TLS, lệnh ký HMAC-SHA256 + nonce, khóa tạm tăng dần, 2 lớp, watchdog, gửi lại tin của khoảng mù sau khi nối lại (`nop-2.3`) |
+NGUON: Nguồn: `wokwi/README.md`, `lap-mach/README.md`, `firmware-ban-nop/README.md`.
+
+Giao thức v1 của Bài 5, 6 gửi lệnh JSON trần qua broker công cộng; nhóm giữ nguyên bản đó làm bài học và làm lại phần bảo mật ở bản nộp: broker riêng có TLS và phân quyền (lớp A), cộng giao thức v2 có chữ ký (lớp B). Mỗi tuyên bố về bảo mật hay hiệu năng phải có một phép thử chạy thật; chỗ nào chưa thử được thì ghi "chưa thử".
+
+## 1.3. Tổ chức nhóm
+
+Nhóm có ba thành viên, mỗi người phụ trách một phần theo khuôn chấm ở slide chương 5 tr.7 ({#vai-tro}).
+
+TABLE: Phân vai trong nhóm | 2.6,2.6,6.8 | #vai-tro
+| Vai | Thành viên | Phụ trách |
+| TV1 — Part 1: Thiết bị | {=tv1-ho-ten} – {=tv1-mssv} | Firmware ESP32 (Bài 1–6, bản nộp), phần cứng (sơ đồ khối, nguyên lý, PCB, nguồn, BOM, hộp), Velxio và mạch thật |
+| TV2 — Part 2: MQTT + bảo mật | {=tv2-ho-ten} – {=tv2-mssv} | Broker Mosquitto (TLS, tài khoản, ACL), giao thức v2, luật phía server, máy ghi; kiểm thử bảo mật, CIA, sáu kiểu tấn công, OWASP |
+| TV3 — Part 3: Web app | {=tv3-ho-ten} – {=tv3-mssv} | Web: đăng nhập, SSE, điều khiển, thống kê và phân tích, quản lý thẻ; CSDL SQLite; launcher |
+NGUON: Nguồn: `bao-cao/phan-cong.md`, mục 1. Tỉ lệ đóng góp và chỗ ký của từng thành viên ở {#dong-gop}.

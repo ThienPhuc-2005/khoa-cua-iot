@@ -1,0 +1,161 @@
+# CHƯƠNG 7: KIỂM THỬ VÀ ĐÁNH GIÁ
+
+## 7.1. Môi trường kiểm thử
+
+Mọi phép thử chạy trên máy phát triển của nhóm, kết quả lưu thành tệp bằng chứng ({#moi-truong}). Tệp bằng chứng không chứa mật khẩu hay khóa; các phép thử phải dùng mật khẩu thật (bắt gói, kiểm lại mô hình B, gỡ tài khoản) chạy trên broker thử hoặc bản sao, tài khoản sinh mới rồi xóa.
+
+TABLE: Môi trường kiểm thử | 3.4,9 | #moi-truong
+| Thành phần | Phiên bản / cấu hình |
+| Máy chủ | Windows 11 + WSL2 (Ubuntu 24.04) + Docker; Node v24.13.0; Python 3.12 |
+| Broker | Eclipse Mosquitto 2.0.22, container `khoacua-broker`, TLS `127.0.0.1:8883`, mạng docker `khoacua` 10.89.0.0/24 |
+| Mô phỏng | Velxio tự host (QEMU ESP32), ESP-IDF 5.5.4 + arduino-esp32 3.3.10, mbedTLS 3.6.5, PubSubClient 2.8; chip RC522 và AS608 do nhóm tự viết (WASM) |
+| Firmware | Firmware bản nộp: `nop-2.2` (18 ca đầu-cuối, HT01–HT17, đo trễ), `nop-2.3` (thêm gửi lại tin khoảng mù cho HT18/HT28, bắt gói), và **`nop-2.4`** (ký HMAC-SHA256 dữ liệu đi lên, `tukiem` 56/56 trên Velxio và biên dịch nhánh mạch thật 0 lỗi [BC25]). Bản Velxio chạy CPU 240 MHz |
+| Server | Bản demo: `npm run build` + `vite preview --port 5320`; bản VPS: `npm run server` (`chay-doc-lap.ts`) trên Oracle Cloud VPS (Ubuntu 24.04) đứng sau Nginx HTTPS (`https://khoa.thienphuc.tech`) + Mosquitto 2.0.18 TLS 8883 [BC26] |
+| Công cụ lái | `wokwi/chay-velxio.py` (chạy Velxio không cần trình duyệt, bấm nút và gõ Serial qua cổng điều khiển); các script trong `kiem-thu/` gọi API như nút bấm trên web |
+NGUON: Nguồn: `bao-cao/bang-test.md`; [BC2].
+
+## 7.2. Kiểm thử broker
+
+Bộ test âm `broker/kiem-tra-broker.sh` (36 ca trong WSL, mạng docker và container Velxio) và `broker/kiem-tra-windows.py` (9 ca từ phía Windows, dùng cả thư viện của server) kiểm từng lớp bảo vệ của broker. Lần chạy cuối ngày 12/10/2026 ở cấu hình bản nộp (1883 tắt, không có `ke-tan-cong`, Velxio chỉ nghe loopback): **45/45 đạt**; ở chế độ demo (bật `ke-tan-cong`) cũng 36/36 [BC1] ({#kiem-broker}).
+
+TABLE: Kết quả kiểm thử broker theo nhóm ca | 2.4,6.6,2.4,1.4c | #kiem-broker
+| Nhóm ca | Kiểm cái gì | Dấu hiệu | Kết quả |
+| TC01–TC06 xác thực | Ẩn danh, sai mật khẩu, tài khoản không tồn tại bị từ chối; đúng mật khẩu vào được; 1883 từ chối cả khi đúng mật khẩu | CONNACK 135 / 0; `Connection refused` | 6/6 |
+| TC07–TC13 ACL ghi | Cửa tự ghi lệnh, server giả trạng thái, cửa này ghi cửa kia, sang nhà khác, giả "cửa" tên server | PUBACK RC 135 + log `Denied PUBLISH` | 7/7 |
+| TC14–TC21 ACL đọc | Cửa đọc lệnh cửa khác, `khoacua/#` không lộ tin, mô hình B, `$SYS`, di chúc giả | Có / không nhận tin, kèm đối chứng | 8/8 |
+| TC22–TC29 TLS | CA khác, tên ngoài SAN, TLS 1.2 / 1.3 được, TLS 1.1 và bộ mã không forward secrecy bị từ chối, broker giả mạo | Lỗi OpenSSL, `openssl s_client` | 8/8 |
+| TC30–TC36 cổng, Velxio, container | Chỉ 8883 ra 127.0.0.1; container Velxio vào được 8883, không vào được 1883; uid 1883, không capability, rootfs chỉ-đọc, log ghi lần bị chặn | `docker port`, `/proc`, `stat`, `docker logs` | 7/7 |
+| W01–W09 Windows | Thư viện paho và mqtt.js nối qua 127.0.0.1:8883; sai mật khẩu, CA khác, tên ngoài SAN bị từ chối; 1883 và IP WSL đóng; Velxio chỉ mở trên loopback | Lỗi `ssl` / ReasonCode, thử TCP | 9/9 |
+NGUON: Nguồn: [BC1]; danh sách từng ca TC01–TC36, W01–W09 trong `bao-cao/bang-test.md`.
+
+Hai ca đáng chú ý: TC21 cho thấy broker kiểm ACL cả lúc **phát di chúc**, nên một thiết bị không đặt được di chúc "offline" giả cho cửa khác; TC29 dựng một broker giả thật sự (CA khác ký, SAN giả cả 10.89.0.10): client tin CA của nhóm bị từ chối với `certificate verify failed` và không gửi mật khẩu, còn client tin CA của kẻ tấn công thì nối được, chứng tỏ broker giả chạy thật và chỉ bị chặn vì CA.
+
+## 7.3. TLS trên ESP32 mô phỏng
+
+Trước khi viết firmware bản nộp, nhóm thử riêng TLS trên Velxio bằng một sketch thử (`wokwi/thu-tls/`) ({#tls-velxio}). Với firmware bản nộp, bắt tay TLS trên Velxio mất khoảng 4,6–6,5 s; nếu lần nối bắt đầu lúc mạng còn đứt thì bắt tay kéo dài 9,8–16,2 s, hoặc hỏng sau khoảng 18 s rồi phải thử lại [BC18], [BC19]. Velxio không mô phỏng tần số CPU, nên thời gian bắt tay ở 80 MHz phải đo trên ESP32 thật.
+
+TABLE: Kết quả thử TLS trên Velxio bằng sketch thử (11/10/2026) | 6,6.4 | #tls-velxio
+| Chỉ số | Kết quả |
+| Nối TLS thành công | 22/22 lần qua 6 lần chạy, 0 lần rớt kết nối |
+| Phiên bản, bộ mã | TLS 1.2, ECDHE-ECDSA-AES128-GCM-SHA256 |
+| TCP + bắt tay TLS | trung vị 3.699 ms (min 3.498, max 4.199), n = 22 |
+| Heap TLS chiếm, stack tác vụ mạng | khoảng 28,6 KB (trả lại đủ khi ngắt); stack dùng tối đa 4.232 / 16.384 byte |
+| Khứ hồi server → ESP32 → server, n = 60 | trung vị 25,4 ms, p95 39,2 ms, mất 0/60 |
+| Thử âm: CA lạ, đúng CA sai tên, sai mật khẩu | 15/15 bị từ chối (`-0x2700 X509 verify failed`; CONNACK 5) |
+| Không có NTP (đồng hồ năm 1970) | Vẫn nối được: mbedTLS của Velxio không kiểm hạn chứng chỉ nhưng vẫn kiểm CA và tên |
+NGUON: Nguồn: [BC2].
+
+## 7.4. Kiểm thử tự động phía server
+
+Lệnh `npm test` chạy toàn bộ test tự động của server, 2FA TOTP, thiết bị giả, thống kê và giao diện trên Node, không cần broker thật. Lần đếm gần nhất ({=ngay-test}): **{=so-test-dat}/{=so-test} đạt**; `npm run typecheck` và `npm run build` sạch. Số test theo từng tệp ở {#npm-test}; con số này do script `bao-cao/word/dem-test.mjs` chạy thật từng tệp rồi ghi lại, không gõ tay. Nhóm test lớn nhất là bộ ký `ky-lenh.test.ts` ({=test:ky-lenh.test.ts} test): khớp vector Python hai chiều (v2.4), tin giả / phát lại / sai dạng / tin đi lên thiếu hoặc sai chữ ký bị từ chối, và tái hiện từng luật phía server (không tự ký lại, nhớ cả tập nonce, tuổi nonce, khởi động lại, hai tiến trình ký).
+
+Tệp `mqtt/vector-thu.json` là vector thử dùng chung cho ba cài đặt viết độc lập: Python (`hmac`, sinh vector), TypeScript (Node `crypto`, server) và C++ (mbedTLS, firmware): 10 lệnh đủ 8 loại, 3 phản hồi, 29 ca sai, 10 tin thô và 4 vector dữ liệu đi lên v2.4 (tổng **56 vector**), mỗi ca ghi sẵn mã kết quả phải ra. Ba cài đặt khớp nhau từng byte; một số chữ ký còn được đối chiếu bằng `openssl dgst -sha256 -mac HMAC`.
+
+## 7.5. Kiểm thử firmware trên Velxio
+
+TABLE: Kiểm thử firmware bản nộp trên Velxio | 3,7.4,2 | #kiem-fw
+| Cách thử | Nội dung | Kết quả |
+| Tự kiểm `tukiem` | 56 ca vector (kèm ký `nhatky` / `trangthai` v2.4 trên `nop-2.4`) bằng chính bộ kiểm của firmware | 56/56 đạt [BC25] |
+| Đầu-cuối (`thu-dau-cuoi.ts`) | Server ký lệnh thật, lái nút và Serial của ESP32 ảo, đóng vai kẻ tấn công bằng `ke-tan-cong`: lệnh ký đúng / ký sai / phát lại / v1 trần, tin lồng sâu, khóa tạm 30 s → 60 s qua reset, hủy khóa từ xa, thêm thẻ, 2 lớp, đăng ký vân tay từ xa ở ID 100, nhịp 60 s | 18/18 (trễ lệnh mở 181 ms) |
+| Chạy ngâm 32 phút | Exit mỗi 25 s, lệnh ký mỗi 40 s, đá phiên mỗi 6 phút | 0 panic; 75/75 sự kiện Exit tới server; 44/47 lệnh xong (3 lệnh gửi đúng lúc vừa bị đá phiên); 0 `trangthai` mang nonce cũ |
+| Watchdog | Chạy thường 249 s và 211 s; lệnh thử `treo` | Không khởi động lại oan; treo → khởi động lại sau 10,5 s |
+NGUON: Nguồn: [BC4] mục 2, 5, 10, 12.
+
+Mỗi lỗi tìm ra khi làm firmware đều có phép thử trước / sau khi sửa, ví dụ `trangthai` cũ mang nonce cũ bị gửi bù sau khi nối lại (trước 3/5, sau 5/5), hay vân tay ở ID ≥ 64 không bao giờ khớp do thiếu `getParameters()`. Một vấn đề **chưa loại trừ được**: Velxio đôi khi panic sau lệnh `reset` (`ESP.restart`) ở cả firmware cũ lẫn mới, heap đã hỏng từ trước điểm lỗi, và ở một lần có hàm của firmware trên stack; đó có thể là lỗi ghi tràn bộ nhớ trong firmware (rủi ro 23). Việc còn làm: chạy ngâm có `reset` trên ESP32 thật, bật kiểm heap đầy đủ của ESP-IDF.
+
+## 7.6. Kiểm thử chức năng đầu-cuối cả hệ thống
+
+Ngày 12/10/2026 nhóm chạy bộ ca HT01–HT28 qua đúng đường người dùng đi: script (thay trình duyệt) → server `:5320` → broker TLS → thiết bị; script **không nối broker, không giữ khóa, không tự ký**, lệnh đi qua `POST /api/lenh` như nút trên web. HT01–HT14 chạy trên cả firmware (Velxio) và thiết bị giả. **Kết quả cuối: 44 ca, 44 đạt** ({#ht-tom-tat}); bảng chi tiết ở {#ht-chi-tiet}. Lần chạy đầu là 43/44: hai lỗi thật (HT18, HT27) đã sửa rồi chạy lại đạt.
+
+TABLE: Tóm tắt kiểm thử hệ thống | 3.6,5.8,1.6c,1.4c | #ht-tom-tat
+| Nhóm ca | Nội dung | Số ca | Đạt |
+| HT01–HT14 tại cửa (× 2 thiết bị) | Thẻ lạ / master / đúng, vân tay đúng / lạ, Exit, khóa tạm 30 s → 60 s, khóa giữ qua reset, hủy khóa từ web, 2 lớp, mở từ web có phản hồi ký, thêm / xóa thẻ từ xa | 28 | 28 |
+| HT15–HT18b kết nối | Nhịp 60 s (× 2), di chúc khi chết đột ngột, mất mạng rồi gửi bù (thiết bị giả, firmware rớt ngắn, firmware rớt dài) | 6 | 6 |
+| HT19–HT28 web | Thống kê + SQL, CSV, khóa đăng nhập, tài khoản xem, tài liệu, nhúng Velxio, nút Mở 2 lần bấm, lớp gác, đếm ngược khóa tạm, phát hiện mất tin | 10 | 10 |
+| **Tổng** | | **44** | **44** |
+NGUON: Nguồn: `bao-cao/bang-test.md`; [BC14], [BC15].
+
+Một số kết quả: khóa tạm 30 s đo được 31,6 s trên Velxio và 30,0 s trên thiết bị giả; reset trong lúc khóa 60 s thì khởi động xong vẫn khóa đủ bậc 2; 2 lớp quá 10 s thì từ chối (đo 10,7 s); lệnh mở từ web xong sau 206 ms (Velxio) / 63 ms (thiết bị giả) với phản hồi được kiểm chữ ký `hop_le`; đăng nhập sai 5 lần thì lần thứ 5 trả 429 và mật khẩu đúng cũng bị chặn 300 s.
+
+**HT18 — mất tin khi rớt mạng ngắn (đã sửa).** Ngắt mạng docker của Velxio khoảng 50 s, bấm Exit và đặt vân tay 3–8 s sau khi ngắt. Lần chạy đầu: cửa vẫn mở tại chỗ nhưng **mất cả 2 sự kiện**, lặp 3/3 lần. Nguyên nhân: `publish()` QoS 0 của PubSubClient trả `true` ngay khi byte vào bộ đệm TCP, còn firmware chỉ biết đường truyền đã chết nhờ keepalive, khoảng 32–61 s sau khi ngắt; tin gửi trong khoảng mù đó rơi vào kết nối chết. Server phát hiện chỗ thiếu nhờ `stt` (HT28) nên tin không mất âm thầm, nhưng vẫn mất. Cách sửa: firmware giữ bản sao 16 tin `nhatky` / `canhbao` vừa gửi; khi thấy mất kết nối thì đánh dấu các tin gửi trong 75 s cuối, nối lại thì gửi lại chúng (kèm `gui_lai: true`, giờ gốc) trước hàng đợi; server bỏ bản trùng với tin đã nhận. Chạy lại với firmware đã sửa: **3/3 lần không mất tin**, mỗi sự kiện tới SSE đúng một lần và SQLite đúng một dòng. HT28 chạy lại theo cách mới: bấm Exit 20 lần trong khoảng mù (vượt 16 ô vòng đệm), server nhận 16 bản gửi lại và báo đúng 4 tin cũ nhất bị thiếu ({#anh-gui-lai}).
+
+IMG: @in/ht18-ht28-gui-lai.png | 11 | Nhật ký trên web sau khi sửa HT18: các sự kiện của khoảng mù tới sau khi nối lại với nhãn "gửi lại"; chỉ 4 tin vượt vòng đệm bị báo "Thiếu tin nhật ký stt 49–52" (HT28) | #anh-gui-lai
+
+**HT27 — đếm ngược sai với đồng hồ của Velxio (đã sửa).** Đồng hồ ESP32 ảo của Velxio chạy chậm khoảng 5 %, nên giờ `t` của firmware trễ dần so với giờ máy; bản đầu của giao diện tính tuổi trạng thái và đếm ngược khóa tạm theo `t`, nên ô cửa hiện "còn 0 s" ngay khi vừa khóa. Cách sửa: server báo qua SSE `trangthai` nào là bản broker giữ lại; với tin sống, giao diện tính theo lúc server nhận. Chạy lại khi đồng hồ Velxio đã chậm 30,2 s: ô cửa đếm 29 → 16 → 4 s khớp đồng hồ máy (ảnh trước / sau ở [BC23]).
+
+## 7.7. Phép thử bảo mật
+
+{#phep-thu-bao-mat} gom mọi phép thử bảo mật đã chạy thật. Ngoài test tự động, nhóm chạy kịch bản tấn công mô hình B trên chính firmware: script `kiem-thu/tan-cong-b.mjs` dùng tài khoản `ke-tan-cong` gửi ba lệnh giả vào `cua-chinh`; firmware chặn cả ba với `sai_dinh_dang` (lệnh tự chế kiểu v1), `nonce_cu` (phát lại lệnh `mo` thật vừa bắt được) và `ky_sai` (sửa một ký tự chữ ký); server ghi 6 cảnh báo; cửa vẫn khóa ({#anh-tan-cong}).
+
+TABLE: Phép thử bảo mật (tổng hợp) | 0.9c,5,4.4,1.2c,2.4 | #phep-thu-bao-mat | nho
+| Mã | Phép thử | Kỳ vọng | Kết quả | Bằng chứng |
+| PT1 | Bắt gói cổng 1883 (không TLS) trên broker thử, luồng dựng sẵn | Đọc rõ tên, mật khẩu, topic, JSON | Đúng | [BC7], [BC8] |
+| PT2 | Bắt gói cổng 8883 (TLS 1.3, client `mosquitto_pub`), cùng luồng | Chỉ thấy bản ghi TLS, 0 dòng đọc được | Đúng | [BC7], [BC9] |
+| PT3 | Quét cổng laptop: tự nối tới IP LAN, nmap 65.535 cổng từ máy ảo WSL2; chưa quét từ máy khác cùng Wi-Fi | Cổng đồ án không nối được | Một phần | [BC12] |
+| PT4 | Cổng đồ án chỉ nghe loopback (Windows và WSL) | 5320, 8883, 3080, 8799 chỉ loopback; 1883 không còn | Đúng | [BC12] |
+| PT5 | Mô hình B: kẻ vào broker gửi lệnh ký sai | Thiết bị trả `ky_sai`, cửa không mở | Đúng | [BC13], [BC3], [BC4] |
+| PT6 | Mô hình B: phát lại một lệnh thật đã dùng | Thiết bị trả `nonce_cu`, cửa không mở thêm | Đúng | như PT5 |
+| PT7 | Nối broker không mật khẩu qua TLS | CONNACK từ chối | Đúng | [BC13], TC01, TC02 |
+| PT8 | Broker giả (CA khác / sai tên SAN) ở đúng địa chỉ broker, với ESP32 trên Velxio: sketch thử TLS và firmware bản nộp | Từ chối bắt tay TLS, không gửi CONNECT | Đúng | [BC2], [BC21], TC22, TC23 |
+| PT9 | Gỡ tài khoản `ke-tan-cong` bằng cờ `DEMO_TAN_CONG=0` | Mật khẩu cũ → CONNACK 5; chạy lại không tạo lại | Đúng | [BC6] |
+| PT10 | ACL + xác thực broker | 36 ca WSL + 9 ca Windows | 45/45 | [BC1] |
+| PT11 | Đăng nhập web, lớp gác CSRF / DNS rebinding, khóa 5 lần sai | Host / Origin lạ → 403; sai 5 lần → khóa 300 s | Đúng | [BC3] |
+| PT12 | `tukiem` + đầu-cuối firmware bản nộp trên Velxio | 56/56 vector (`nop-2.4`); 18/18 ca | Đúng | [BC4], [BC25] |
+| PT13 | Bắt gói lưu lượng thật của firmware trên broker thật (thẻ, vân tay, lệnh mở, nối lại) | Chỉ thấy TLS 1.2; không chuỗi rõ nào, không mật khẩu | Đúng | [BC10], [BC11] |
+| PT14 | Thu hồi một cửa ở tab Cài đặt rồi cho cửa đó gửi tin và gửi lệnh tới nó | Tin bị bỏ (có cảnh báo `bao_mat`), lệnh → 409 `da_thu_hoi`; khôi phục thì như cũ | Đúng | test tự động trong `npm test`; chạy qua giao diện |
+| PT15 | Ký HMAC-SHA256 dữ liệu đi lên (`nhatky`, `canhbao`, `trangthai`, v2.4) trên firmware `nop-2.4` và server | `tukiem` 56/56 đạt; tin thiếu/sai chữ ký bị server bỏ và ghi `bao_mat` | Đúng | [BC25]; `npm test` |
+| PT16 | Xác thực hai yếu tố TOTP (RFC 6238) cho đăng nhập quản trị web + chống phát lại cùng khung 30 s | Bước 2 `can_totp`, mã sai → `401 sai_totp`, mã dùng lại bị chặn | Đúng | `npm test` (`totp.test.ts`, `dang-nhap.test.ts`, `may-chu.test.ts`) |
+| PT17 | Triển khai chế độ điều khiển từ xa trên VPS riêng (`https://khoa.thienphuc.tech`) | HTTP → 301 HTTPS + HSTS; Origin lạ → 403; chưa đăng nhập → 401; MQTT 8883 ẩn danh → `not authorised` | Đúng | [BC26] |
+NGUON: Nguồn: `bao-mat/README.md` mục 10; mã [BCn] tra ở {#ma-bang-chung}.
+
+IMG: @in/11-bao-mat-tan-cong.png | 12.5 | Trang Bảo mật: 6 lớp bảo vệ đạt (gồm Ký hai chiều HMAC-SHA256) và phản hồi từ chối có chữ ký đúng của thiết bị trước các lệnh giả mô hình B | #anh-tan-cong
+
+PT9 đáng nêu riêng vì nó sửa một sai lầm trong tài liệu cũ của nhóm: chỉ xóa dòng `ke-tan-cong` trong mẫu ACL và tệp tài khoản thì tài khoản vẫn đăng nhập được (CONNACK 0), vì bản băm mật khẩu còn trong `passwd`; quy trình đúng gồm 5 bước, nay do cờ `DEMO_TAN_CONG` làm tự động.
+
+## 7.8. Đo độ trễ và thời gian phản ứng
+
+Trễ "bấm Mở trên web → có phản hồi ký đúng" đo đúng đường của nút Mở: `POST /api/lenh` → server ký → broker → thiết bị kiểm 10 bước, mở, ký phản hồi → broker → server kiểm chữ ký → trả HTTP. Giữa hai lần đo chờ cửa tự khóa rồi nghỉ 0,5 s; p95 lấy theo hạng gần nhất. Cả 20/20 lần mỗi thiết bị đều "xong" ({#do-tre}).
+
+TABLE: Trễ "bấm Mở → phản hồi" (n = 20 mỗi thiết bị, ms) | 4.2,1.6c,1.8r,1.6r,1.4r,1.4r,1.8r | #do-tre
+| Thiết bị | Đo | Trung vị | p95 | Min | Max | Trung bình |
+| `cua-chinh`: firmware trên Velxio | client | **152,5** | **188,4** | 124,0 | 195,8 | 153,0 |
+|  | server | 144,5 | 183,0 | 120,0 | 191,0 | 147,7 |
+| `cua-gia`: thiết bị giả | client | **99,2** | **112,1** | 91,7 | 114,4 | 100,7 |
+|  | server | 94,5 | 109,0 | 86,0 | 109,0 | 95,4 |
+NGUON: Nguồn: `bao-cao/do-tre.md`; [BC16] (đo 12/10/2026). "client": từ lúc gửi POST tới lúc nhận trả lời HTTP; "server": từ lúc server gửi lệnh lên broker tới lúc kiểm xong phản hồi.
+
+Phần trình duyệt ↔ server chỉ chiếm 5–8 ms; phần lớn thời gian nằm ở thiết bị, và trễ của firmware **không đại diện cho mạch thật** (Velxio không mô phỏng tần số CPU, WiFi ảo không có trễ sóng). Cả hai thiết bị đều thỏa N06 (dưới 1 s). Thời gian phản ứng khi mất kết nối (bảng đủ ở {#phan-ung}): thiết bị giả bị kill thì web thấy `offline` sau 0,01 s; firmware trên Velxio bị ngắt mạng thì web thấy `offline` sau 30–47 s (broker chờ 1,5 × keepalive), firmware tự biết sau 32–61 s, và có mạng lại thì online sau 5,5–21 s tùy lần bắt tay có bắt đầu lúc mạng còn đứt hay không.
+
+Kịch bản demo (cảnh 0–6) đã được tập ba lần, đều do máy lái, chưa lần nào với ba thành viên: hai lần lái ESP32 ảo bằng runner (phần máy chạy khoảng 99 s và 118 s; mở từ web `xong` sau 156 ms và 178 ms; mô hình B ra đủ `sai_dinh_dang`, `nonce_cu`, `ky_sai`) [BC17], [BC18], và một lần đi đúng đường Velxio trong trình duyệt [BC19]. Lần thứ ba lộ ba vấn đề mà runner che mất (runner tự đặt mức nghỉ cho chân nút): hai nút vân tay trên Velxio trong trình duyệt không ăn, mô phỏng mạch của Velxio sập 2/3 lần chạy, và bố cục ở 1024 × 768 khác mô tả. Cả ba đã sửa ngày 13/10 rồi chạy lại trên trình duyệt [BC24]. Nút vân tay nối vào chân 0 mà board ESP32 của Velxio không có, và vào chân 34/35 chỉ vào, không có mức nghỉ: script sinh bản mô phỏng (`wokwi/sang-velxio.py`) đổi chân và bật điện trở kéo lên cho chân nút trong bản mô phỏng. Mô phỏng mạch sập vì bộ giải mạch dồn kết quả khi lâu không dựng lại mạch: bản mô phỏng tự bắt Velxio dựng lại mạch mỗi 10 s. Sau khi sửa, 3 lần chạy × 10 phút (có quãng 150 s không bấm gì) cùng các lần chạy ngắn không lần nào sập, mọi nút ra đúng sự kiện. Bố cục Demo nay đặt nhật ký của cửa chính ngay dưới ô cửa. Firmware bản nộp không phải sửa. Kịch bản demo đã ghi cách nhận biết, cách gỡ (khoảng 1 phút) và đường dự phòng bằng thiết bị giả. Video quay sẵn chưa có.
+
+## 7.9. Tự đánh giá theo khuôn
+
+TABLE: Tự đánh giá theo khuôn chấm (ch.5 tr.7) | 3,6,3.4 | #tu-danh-gia | nho
+| Mục của khuôn | Đã làm | Bằng chứng |
+| P1 — Firmware: thu thập, điều khiển, mạng, keep-alive | Hai luồng + hai hàng đợi FreeRTOS, ngắt cho Exit; 5 tác vụ ánh xạ đủ | `firmware-ban-nop/README.md`; [BC4] |
+| P1 — Tiết kiệm năng lượng | Modem sleep, CPU 80 MHz (mạch thật), tắt đèn nền; automatic light sleep chưa thử | Mã nguồn; **chưa có số đo dòng** |
+| P1 — Thiết kế phần cứng (PCB, hộp) | Sơ đồ khối, nối dây, nguyên lý, layout PCB 2 lớp sơ bộ, cây nguồn, BOM, ngân sách dòng, fail-secure, bản vẽ hộp có hình 3D. **Chưa có nguyên mẫu, chưa gia công PCB, chưa làm hộp** | Chương 3; bản vẽ chưa qua KiCad; mọi phép thử firmware chỉ trên mô phỏng |
+| P2 — Xác thực | Tài khoản broker trong TLS, CONNACK 0 / 5 | TC01–TC06 |
+| P2 — Thu thập | Máy ghi SQLite, ghi cả khi không mở trình duyệt; gửi lại tin của khoảng mù (HT18 đã sửa); kiểm chữ ký HMAC-SHA256 dữ liệu đi lên (v2.4) trước khi lưu | HT18, HT19, HT20, HT28; PT15 [BC25] |
+| P2 — Điều khiển | Lệnh ký HMAC-SHA256 + nonce, phản hồi ký, mười luật phía server | {=so-test} test; `tukiem` 56/56; HT13; PT5, PT6, PT15 |
+| P2 — Keep_alive | Di chúc LWT + `trangthai` 60 s có ký HMAC-SHA256 | HT15, HT16; PT15 [BC25] |
+| P3 — Hiển thị, quản lý dữ liệu, GUI điều khiển, phân tích | Giao diện chuẩn Home Assistant (rail 4+1, 8 route), đăng nhập 2FA TOTP, chế độ VPS HTTPS `khoa.thienphuc.tech`, biểu đồ, SQL thật trên SQLite, CSV, quản lý thẻ / vân tay / 2 lớp | HT11–HT14, HT19, HT20, HT25; PT16, PT17 [BC26] |
+| Thêm — Bảo mật theo chương 4 | CIA + A, sáu kiểu tấn công, OWASP I1–I10 (I4 đã đạt), rủi ro còn lại | Chương 5; PT1–PT17 |
+NGUON: Nguồn: `bao-cao/kien-truc.md` mục 5, 8.
+
+## 7.10. Đối chiếu mục tiêu và kết quả
+
+Đồ án đã xây dựng đủ ba phần theo khuôn của môn học: firmware ESP32 cho khóa cửa vân tay và RFID, dịch vụ MQTT có xác thực trên broker riêng, và ứng dụng web giám sát, điều khiển, thống kê. {#ket-qua} đối chiếu từng mục tiêu nêu ở phần Mở đầu với kết quả kiểm thử của chương này.
+
+TABLE: Đối chiếu mục tiêu và kết quả | 4.6,6,2 | #ket-qua
+| Mục tiêu | Kết quả | Mức độ |
+| Mở cửa bằng thẻ, vân tay; nút Exit luôn mở | HT01–HT08 đạt trên firmware (Velxio) và thiết bị giả | Đạt trên mô phỏng |
+| Mở cửa từ xa bằng lệnh được xác thực, có phản hồi | Lệnh HMAC-SHA256 + nonce, phản hồi có ký; HT13, HT25; trễ trung vị 152,5 ms; hỗ trợ truy cập xa HTTPS `khoa.thienphuc.tech` | Đạt |
+| Nhật ký, cảnh báo, phát hiện bất thường | Máy ghi SQLite, kênh `canhbao`, nhật ký bảo mật, ký HMAC-SHA256 dữ liệu đi lên v2.4 (PT15), gửi lại tin khoảng mù (HT18), phát hiện thiếu tin (HT28), xóa lịch sử ghi vết `bao_mat` | Đạt |
+| Quản lý thẻ, vân tay tại cửa và từ xa | Thẻ master (HT02); lệnh ký thêm / xóa thẻ, đăng ký / xóa vân tay (HT14, đầu-cuối 18/18) | Đạt |
+| Thống kê và phân tích | SQL thật, nhận xét phân tích theo luật, CSV, tách dữ liệu mô phỏng (HT19, HT20) | Đạt |
+| Bảo mật theo chương 4 | Hai lớp độc lập hai chiều; CIA + A; 2FA TOTP; sáu kiểu tấn công; OWASP I1–I10 (I4 Đạt); 45/45 ca broker, PT1–PT17 | Đạt; I3 một phần; rủi ro còn lại ở phần Kết luận, mục 3.3 |
+| Hoạt động khi mất mạng, khóa khi mất điện | Cửa chạy tại chỗ khi mất mạng, gửi bù và gửi lại khi có mạng (HT17, HT18, HT18b); fail-secure theo thiết kế | Đạt trên mô phỏng; mất điện chưa thử trên mạch thật |
+| Chạy 1 máy không cần Internet khi demo + hỗ trợ VPS xa nhà | Laptop chạy offline trọn bộ bằng một icon; bản VPS chạy độc lập với Nginx HTTPS `khoa.thienphuc.tech` [BC26] | Đạt |
+| Thiết kế phần cứng theo khuôn (PCB, hộp) | Sơ đồ khối, nối dây, nguyên lý, layout PCB 2 lớp sơ bộ, nguồn, BOM, ngân sách dòng, bản vẽ hộp có hình 3D | **Chưa đạt**: chưa lắp mạch thật, chưa gia công PCB, chưa làm hộp; bản vẽ chưa qua KiCad |
+| Mọi kết luận có bằng chứng | {=so-tep-bang-chung} tệp bằng chứng và {=so-anh-kiem-thu} ảnh kiểm thử (mã [BC1]–[BC{=so-ma-bang-chung}]), {=so-test} test tự động, 44 ca hệ thống; các điểm chưa đủ bằng chứng ghi ở phần Kết luận, mục 3 | Đạt một phần |

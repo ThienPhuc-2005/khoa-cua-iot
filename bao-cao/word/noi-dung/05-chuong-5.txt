@@ -1,0 +1,225 @@
+# CHƯƠNG 5: DỊCH VỤ MQTT VÀ AN TOÀN BẢO MẬT
+
+## 5.1. Giao thức MQTT trong hệ thống
+
+### 5.1.1. Cơ sở
+
+MQTT là giao thức nhắn tin publish / subscribe qua một trung gian là broker [3], [4]. Client gửi tin lên một **topic** dạng chuỗi phân cấp; client khác đăng ký topic đó, có thể dùng ký tự đại diện `+` (một cấp) và `#` (mọi cấp con). Đồ án dùng: **QoS** 0 (tối đa một lần) và 1 (ít nhất một lần, có PUBACK); **tin giữ lại** (broker giữ tin cuối của topic, giao ngay cho client mới); **di chúc LWT** (broker phát thay khi client mất kết nối đột ngột); **keepalive** (quá 1,5 lần không có gói thì broker coi client đã chết); **phiên sạch** (broker không giữ đăng ký và tin xếp hàng của lần nối trước).
+
+So với HTTP (ví dụ ESP32 → LAMP ở chương 3), MQTT hợp khóa cửa hơn: với HTTP, thiết bị phải hỏi vòng mới biết có lệnh, hoặc phải mở cổng cho server gọi vào, đúng kiểu tấn công "attack on device open ports". MQTT giữ một kết nối do thiết bị chủ động mở, lệnh tới ngay, có sẵn di chúc và tin giữ lại.
+
+### 5.1.2. Cây topic và định dạng tin
+
+Gốc topic là `khoacua/<nhà>/<cửa>/`, mặc định `<nhà>` là `nhom3-a7f2`; mỗi topic một loại tin, một chiều đi ({#cay-topic}).
+
+TABLE: Cây topic của một cửa | 1.8,2.8,1.4c,1.8c,2.6,3.6 | #cay-topic
+| Topic | Hướng | Giữ lại | QoS | Có ký? | Thuộc dịch vụ |
+| `ketnoi` | thiết bị → mọi bên | có | 0 (di chúc: 1) | không (di chúc tĩnh) | keep_alive |
+| `trangthai` | thiết bị → mọi bên | có | 0 | **HMAC-SHA256** (v2.4) | thu thập, keep_alive, phát nonce |
+| `nhatky` | thiết bị → mọi bên | không | 0 | **HMAC-SHA256** (v2.4) | thu thập |
+| `canhbao` | thiết bị → mọi bên | không | 0 | **HMAC-SHA256** (v2.4) | thu thập (bản sao sự kiện báo động) |
+| `lenh` | server → thiết bị | **không bao giờ** | 1 | **HMAC-SHA256 + nonce** | điều khiển |
+| `phanhoi` | thiết bị → server | không | 0 | **HMAC-SHA256** | điều khiển |
+NGUON: Nguồn: `bao-cao/kien-truc.md` mục 6; `mqtt/README.md`.
+
+`ketnoi` tách khỏi `trangthai` vì di chúc phải là chuỗi cố định ("offline"). `lenh` **không bao giờ** gửi với cờ retained, nếu không cửa sẽ tự mở mỗi lần nối lại. PubSubClient trên ESP32 chỉ gửi được QoS 0, nên nhóm bù bằng hàng đợi trong thiết bị và số thứ tự `stt`: `stt` nhảy cóc là biết mất tin. Từ bản v2.4 (`nop-2.4`), mọi tin `nhatky`, `canhbao` và `trangthai` đều gắn chữ ký `ky = HMAC-SHA256(K_cua, chuỗi chuẩn)` (loại trừ cờ `gui_lai` để tin gửi bù HT18 giữ nguyên chữ ký gốc); ở chế độ broker riêng, server kiểm chữ ký trước khi cập nhật trạng thái, lưu SQLite hay đẩy SSE — tin thiếu hoặc sai chữ ký bị loại và ghi vào `bao_mat` [BC25]. Mọi tin là JSON một dòng, tên trường không dấu; một sự kiện mở bằng thẻ:
+
+```
+{"boot":3,"stt":7,"t":1790846400,"su_kien":"mo","cach":"the",
+ "ma":"DE:AD:BE:EF","lydo":"The hop le","sai":0,"ky":"<64 hex>"}
+```
+
+Trong đó `(boot, stt)` là khóa của sự kiện, `t` là giờ **xảy ra** (giây Unix, NTP; `null` khi chưa có giờ), `su_kien` thuộc tập `khoi_dong`, `mo`, `tu_choi`, `khoa_tam`, `het_khoa_tam`, `quan_tri`, `them_the`, `xoa_the`, `dk_van_tay`, `xoa_van_tay`, `cach` là `the`, `van_tay`, `nut`, `tu_xa`, `serial` hoặc `he_thong`. `trangthai` là ảnh chụp trạng thái (cửa, chế độ, số lần sai, số thẻ, `rssi`, phiên bản firmware), cộng thêm `nonce` mà lệnh kế tiếp phải mang, `uptime`, `heap`, thời gian khóa tạm còn lại và bậc khóa.
+
+## 5.2. Broker riêng Mosquitto
+
+### 5.2.1. Triển khai
+
+Broker công cộng (như `broker.hivemq.com` ở Bài 5) không có mật khẩu: ai biết tên topic cũng đọc và gửi được. Bản nộp thay bằng broker riêng **Eclipse Mosquitto 2.0.22** chạy trong Docker của WSL2 trên laptop, không cần Internet ({#dia-chi-broker}).
+
+TABLE: Các địa chỉ của broker | 3.6,2.8,3.4,4 | #dia-chi-broker
+| Địa chỉ | Giao thức | Ai tới được | Dùng cho |
+| `127.0.0.1:8883` (Windows và WSL) | MQTT qua TLS 1.2 / 1.3 | Chỉ chính máy này | Server Node, công cụ kiểm thử |
+| `10.89.0.10:8883` | MQTT qua TLS 1.2 / 1.3 | Container trong mạng docker `khoacua` | ESP32 ảo trong Velxio |
+| `10.89.0.10:1883` | **Đã tắt** | — | Từng là đường dự phòng không TLS; TLS trên Velxio chạy 22/22 lần nên đã gỡ (rủi ro 19) |
+| WebSocket | **Không mở** | — | Trình duyệt nhận dữ liệu qua SSE của server |
+NGUON: Nguồn: `broker/README.md`, mục "Kiến trúc".
+
+Script `broker/chay-broker.sh` dựng mạng docker có subnet cố định (để ghi thẳng địa chỉ broker vào chứng chỉ), sinh ACL từ mẫu, chép cấu hình, mật khẩu băm và chứng chỉ vào volume với quyền 600/640, và chỉ tạo lại container khi cấu hình đổi. Container được khóa chặt: chạy bằng uid 1883, bỏ mọi capability (`--cap-drop ALL`, `no-new-privileges`), rootfs và cấu hình chỉ-đọc, giới hạn 256 MB RAM và 64 tiến trình, `max_packet_size 32768`, `log_type all` để mọi lần bị từ chối đều có dòng log làm bằng chứng.
+
+### 5.2.2. TLS và chứng chỉ
+
+TLS mã hóa và xác thực kênh truyền giữa client và broker [6], [7]. Khi bắt tay, broker gửi chứng chỉ; client kiểm chữ ký của **CA** trên đó và kiểm tên trong trường **SAN** có khớp địa chỉ đang nối. Bộ mã **ECDHE** trao đổi khóa tạm cho từng phiên nên có **forward secrecy**: lộ khóa riêng của server sau này cũng không giải mã được các gói đã bắt.
+
+Script `tao-chung-chi.sh` tạo **CA riêng của nhóm** (ECDSA P-256, hạn 10 năm) và chứng chỉ server (ECDSA P-256, hạn 5 năm) với SAN gồm `IP:10.89.0.10`, `IP:127.0.0.1`, `DNS:localhost`, `DNS:khoacua-broker`. P-256 an toàn ngang RSA-3072 mà chứng chỉ nhỏ, nhẹ cho ESP32; mbedTLS của arduino-esp32 có sẵn `ECDHE-ECDSA-AES128-GCM-SHA256`; mức tối thiểu là TLS 1.2 vì mbedTLS trong Velxio chỉ có TLS 1.2, và bộ mã TLS 1.2 chỉ giới hạn ở ECDHE + AES-GCM / ChaCha20. Dùng CA riêng thay vì chứng chỉ tự ký trần: client chỉ tin `ca.crt`, đổi chứng chỉ server không phải nạp lại firmware, broker giả dùng CA khác bị từ chối ngay. Khóa riêng của CA không bao giờ chép vào volume của broker; mọi khóa và mật khẩu nằm trong thư mục `bi-mat/`, bị loại khỏi git.
+
+### 5.2.3. Tài khoản và ACL
+
+Script `tao-tai-khoan.sh` sinh mật khẩu ngẫu nhiên 32 ký tự (khoảng 192 bit) cho từng tài khoản; broker chỉ lưu bản băm PBKDF2-SHA512. ACL mặc định là cấm ({#acl}). Thiết bị dùng dòng `pattern ... %u` (`%u` thay bằng tên tài khoản), nên tên tài khoản chính là tên cửa và mỗi cửa chỉ đụng được nhánh của nó; thêm cửa chỉ cần thêm tài khoản. `may-chu` và `ke-tan-cong` có thêm `topic deny` cho nhánh mang tên chính chúng để không ai giả được một "cửa" tên `may-chu`.
+
+TABLE: Tài khoản broker và quyền ACL | 2.2,3,4.4,4.4 | #acl
+| Tài khoản | Vai trò | Được GHI | Được ĐỌC |
+| `cua-chinh` | Thiết bị (ESP32) | `khoacua/<nha>/cua-chinh/{ketnoi, trangthai, nhatky, canhbao, phanhoi}` | `khoacua/<nha>/cua-chinh/lenh` |
+| `cua-sau`, `cua-gia` | Thiết bị thứ hai (thử ACL), thiết bị giả | như trên, nhánh của mình | `lenh` của mình |
+| `may-chu` | Server: máy ghi + ký lệnh | `khoacua/<nha>/+/lenh` | `khoacua/<nha>/#` |
+| `ke-tan-cong` | Thử "mô hình B", **chỉ khi demo** | `khoacua/<nha>/+/lenh` | `khoacua/<nha>/+/trangthai`, `khoacua/<nha>/+/lenh` |
+NGUON: Nguồn: `broker/README.md`, mục "Tài khoản và ACL". Mật khẩu chỉ có trong thư mục bí mật, không đưa vào báo cáo.
+
+Tài khoản `ke-tan-cong` **cố ý** được đọc trạng thái và đọc / ghi lệnh: nó đóng vai kẻ đã vào được broker, mà broker không chặn được (TC17, TC18), để chứng minh lớp chữ ký trên thiết bị vẫn chặn lệnh giả và lệnh phát lại. Cấu hình bản nộp **không có** tài khoản này: nó chỉ được tạo bằng `DEMO_TAN_CONG=1 bash chay-broker.sh` trước buổi demo, và `DEMO_TAN_CONG=0` gỡ nó ngay sau đó. Nhóm từng thấy chỉ xóa dòng ACL là **chưa đủ** (bản băm còn trong tệp `passwd`), nên cờ này làm tự động đủ năm bước gỡ, mật khẩu cũ nhận CONNACK 5 (PT9, [BC6]).
+
+## 5.3. Giao thức v2: lệnh có ký HMAC-SHA256 và nonce
+
+### 5.3.1. Cơ sở: HMAC và tấn công phát lại
+
+HMAC tính một mã xác thực từ thông điệp và một khóa bí mật chung bằng hàm băm, ở đây là SHA-256 [5]. Không có khóa thì không tạo được mã đúng, nên bên nhận biết thông điệp không bị sửa và đến từ bên có khóa. HMAC **không giấu** nội dung (việc của TLS) và không có tính chống chối bỏ như chữ ký số, nhưng nhẹ hơn nhiều; ở đây chỉ server và đúng cửa đó cần kiểm nên HMAC là đủ. HMAC đơn thuần không chống được **tấn công phát lại** (chép một lệnh "mở" thật rồi gửi lại sau). Dấu thời gian cần NTP, bộ đếm lưu NVS thì Velxio xóa flash mỗi lần chạy, nên nhóm dùng **nonce do thiết bị phát**: lệnh phải mang đúng nonce hiện tại, và nonce đổi sau mỗi lệnh hợp lệ (mục 4.8).
+
+TLS và HMAC là hai lớp độc lập: TLS chỉ bảo vệ **đường truyền** giữa từng bên với broker, ai đã vào được broker vẫn đọc và gửi được tin; HMAC bảo vệ **từ server tới tận thiết bị**.
+
+### 5.3.2. Khóa K_goc và K_cua
+
+**K_goc** là 32 byte ngẫu nhiên, chỉ server giữ; trình duyệt không bao giờ thấy. **K_cua = HMAC-SHA256(K_goc, "cua|" + nhà + "|" + cửa)**; thiết bị chỉ được nạp K_cua của chính nó. K_cua ràng theo **cả nhà lẫn cửa**: nhà nào cũng có `cua-chinh`, nếu chỉ ràng theo cửa thì flash của `cua-chinh` nhà này ký được lệnh cho `cua-chinh` nhà kia. Kẻ lấy được flash một thiết bị chỉ ký được cho đúng cửa đó và không suy ngược ra K_goc.
+
+### 5.3.3. Chuỗi chuẩn và tám lệnh
+
+Lệnh v2 có dạng `{"id","lenh","nonce","ky"}` cộng tham số, **không được có trường nào khác**. Chữ ký `ky` là HMAC-SHA256 bằng K_cua của chuỗi chuẩn (UTF-8, phân cách bằng `|`):
+
+```
+v1|<nha>|<cua>|<id>|<lenh>|<nonce>|<thamso>
+v1|nhom3-a7f2|cua-chinh|a1b2c3|mo|0123456789abcdef|
+v1|nhom3-a7f2|cua-chinh|them01|them_the|1111222233334444|DE:AD:BE:EF
+```
+
+Nhà và cửa nằm trong chữ ký nên tin của cửa này đem sang cửa khác hay nhà khác đều sai chữ ký; mọi trường đều có mẫu không chứa `|`, nên không chèn thêm trường vào chuỗi đem ký được; `id` do server sinh ngẫu nhiên 64 bit. Firmware hỗ trợ đúng tám lệnh ({#tam-lenh}); tên người, tên thẻ chỉ lưu ở server.
+
+TABLE: Tám lệnh của giao thức v2 | 2.5,2.7,4.8,3.2 | #tam-lenh
+| Lệnh | Tham số | Làm gì | `lydo` khi xong |
+| `mo` | — | Mở 4 s (kể cả đang khóa tạm) | `da_mo` |
+| `trang_thai` | — | Gửi lại `trangthai` | `da_gui_trang_thai` |
+| `huy_khoa_tam` | — | Thoát khóa tạm, xóa đếm sai, bậc khóa về 0 | `da_huy_khoa_tam` |
+| `them_the` / `xoa_the` | `uid` (4 byte hex viết hoa) | Thêm / xóa thẻ | `da_them_the` / `da_xoa_the` |
+| `dk_van_tay` | `vt`: số nguyên 1–299 | Vào chế độ đăng ký, đặt ngón 2 lần trong 30 s | `cho_dat_ngon` |
+| `xoa_van_tay` | `vt` | Xóa mẫu vân tay | `da_xoa_van_tay` |
+| `che_do_2_lop` | `bat`: true / false | Bật / tắt chế độ 2 lớp | `da_doi_che_do` |
+NGUON: Nguồn: `mqtt/README.md`, mục "lenh v2".
+
+### 5.3.4. Phản hồi có ký
+
+Sau mỗi tin, thiết bị gửi `phanhoi` `{"id","ok","lydo","nonce_moi","ky"}` với `ky = HMAC-SHA256(K_cua, "v1|ph|<nha>|<cua>|<id>|<ok>|<lydo>|<nonce_moi>")`. Server kiểm chữ ký phản hồi trước khi tin `ok` hay dùng `nonce_moi`, nên phản hồi giả không báo được "đã mở" khi cửa chưa mở. `lydo` thuộc ba nhóm: **từ chối** (`ok: false`, nonce giữ nguyên: `sai_dinh_dang`, `khong_ho_tro`, `sai_tham_so`, `ky_sai`, `nonce_cu`); **không làm được** (`ok: false`, nonce đã tiêu: `qua_han`, `the_da_co`, `vt_khong_co`, `khong_co_cam_bien`…); **làm xong** (`ok: true`). Riêng `nonce_cu` nghĩa là chữ ký đúng nhưng nonce cũ, và **không** cho biết tin đó đã được làm hay chưa.
+
+### 5.3.5. Luật phía server
+
+HMAC và nonce là chưa đủ: nhóm phân tích thêm cách kẻ đã vào broker có thể lợi dụng server, rồi viết thành mười luật mà server phải làm; phần thuần nằm trong `ky-lenh.ts`, có test tự động tái hiện từng kịch bản tấn công. Bảng đủ mười luật ở {#luat-server}; bốn luật quan trọng nhất:
+
+- **Không bao giờ tự ký lại** (luật 4). Thiết bị trả `nonce_cu` trong hai trường hợp mà chữ ký phản hồi không phân biệt được: lệnh X **chưa từng** được làm (nonce đã đổi theo nhịp), hoặc X **đã** được làm rồi bị phát lại (kẻ giữ broker vứt phản hồi `da_mo`, gửi tin rác để xóa bộ nhớ id rồi phát lại X). Tự ký lại ở trường hợp sau thì cửa mở lần hai; vì vậy server đóng lệnh và báo người dùng xem cửa.
+- **Mỗi nonce ký tối đa một lệnh, nhớ cả tập** 256 nonce đã ký của mỗi cửa (luật 2): chặn chuỗi N1 → N_giả → N1, kẻ giữ broker đăng `trangthai` giả để đưa lại một nonce thật đã ký.
+- **100 s đầu sau khi khởi động không ký** (luật 8): server khởi động lại mất sổ nonce trong RAM, có thể ký lại trên nonce mà tiến trình cũ đã ký.
+- **Chỉ một tiến trình giữ quyền ký** (luật 10, tệp khóa `may-ky.lock`): hai server là hai sổ nonce.
+
+## 5.4. Phân tích bảo mật theo chương 4
+
+### 5.4.1. Bốn vấn đề bảo mật IoT trong hệ thống
+
+TABLE: Bốn vấn đề bảo mật IoT (ch.4 tr.4) trong hệ thống khóa cửa | 4.4,9.6 | #bon-van-de
+| Vấn đề | Trong hệ thống khóa cửa |
+| Thiết kế cho mạng riêng, sau chuyển sang mạng IP | Bài 5 (v1) gửi lệnh JSON trần qua broker công cộng, coi mạng là tin được. Bản nộp không vá lên v1 mà làm lại: broker riêng TLS + ACL và giao thức v2 có ký; listener 1883 không TLS cuối cùng cũng đã tắt (rủi ro 19) |
+| Cập nhật firmware khó khăn | Nhóm cố ý **không làm OTA** nên không có máy chủ cập nhật để tấn công; cái giá là vá lỗi phải nạp USB tại từng cửa (rủi ro 22) |
+| Yêu cầu cơ bản, sau đó xuất hiện lỗi và yêu cầu phức tạp hơn | v1 → TLS + mật khẩu (lớp A) → HMAC + nonce (lớp B) → mười luật phía server, mỗi luật chặn một cách tấn công cụ thể vào lớp B |
+| Thiết bị bảo mật kém từ thiết kế đã được dùng thực tế | RC522 chỉ đọc UID, chép được (rủi ro 4); AS608 không phát hiện ngón sống (rủi ro 5); ESP32 chưa bật mã hóa flash, Secure Boot (rủi ro 6). Bù bằng 2 lớp, khóa tạm tăng dần, K_cua riêng từng cửa |
+NGUON: Nguồn: `bao-mat/README.md` mục 0.
+
+### 5.4.2. Tài sản cần bảo vệ
+
+TABLE: Tài sản cần bảo vệ | 3.4,4.2,6.4 | #tai-san
+| Tài sản | Mất / lộ thì sao | Nằm ở đâu |
+| Quyền mở cửa | Người lạ vào nhà | Relay trong khối trong; lệnh `mo` qua MQTT |
+| Danh sách thẻ, mẫu vân tay | Thêm được thẻ của kẻ gian | NVS của ESP32; bộ nhớ trong AS608 |
+| Nhật ký ra vào | Lộ thói quen đi lại | SQLite trên máy chủ (không đưa vào git) |
+| K_goc / K_cua | Ký được lệnh cho mọi cửa / cho riêng cửa đó | Thư mục bí mật, chỉ server đọc / flash của đúng thiết bị đó |
+| Mật khẩu broker | Vào broker trong phạm vi ACL của tài khoản đó | Thư mục bí mật, cấu hình firmware |
+| Khóa riêng CA, khóa riêng broker | Dựng được broker giả mà thiết bị tin | Thư mục bí mật; khóa broker chép vào volume, quyền 600 |
+| Mật khẩu đăng nhập web | Điều khiển cửa qua web | Server, lưu dạng băm scrypt |
+NGUON: Nguồn: `bao-mat/README.md` mục 1.
+
+### 5.4.3. Mô hình kẻ tấn công
+
+Hệ thống có **hai lớp độc lập** ({#mo-hinh-tan-cong}, cuối chương). Lớp A ở broker (TLS, tài khoản, ACL, cấm ẩn danh) chặn người ngoài không có mật khẩu. Lớp B là chữ ký đầu-cuối (HMAC-SHA256 + nonce cho `lenh`/`phanhoi` và HMAC-SHA256 v2.4 cho `nhatky`/`canhbao`/`trangthai`) cùng luật phía server chặn kẻ đã vào được broker. Mất một lớp thì lớp kia vẫn giữ cửa và ngăn chèn nhật ký hay trạng thái giả (chỉ riêng `ketnoi` là di chúc LWT tĩnh của broker, không gắn chữ ký được).
+
+TABLE: Ba kịch bản tấn công | 1.4c,3.3,3.5,3.5,3.3 | #kich-ban
+| Kịch bản | Kẻ tấn công | Không chặn thì làm được | Lớp chặn | Thử bằng |
+| A | Người ngoài không có mật khẩu, biết tên topic | Đọc nhật ký; gửi lệnh mở cửa | Broker: cấm ẩn danh, ACL, TLS | TC01, TC02, PT7 |
+| B | Đã vào được broker | Đọc mọi tin; phát lại, giữ, sửa, tự chế lệnh | HMAC-SHA256 + nonce + luật phía server | `ke-tan-cong` (TC17, TC18; PT5, PT6) |
+| C | Đứng tại cửa | Chép thẻ, vân tay giả, cạy khối ngoài, cắt điện | Khóa tạm tăng dần, 2 lớp, khối ngoài không có relay, fail-secure | Bài 0 bước 9 (chờ mạch thật) |
+NGUON: Nguồn: `bao-mat/README.md` mục 2.
+
+### 5.4.4. CIA và Authenticity
+
+Slide chương 4 tr.6 nêu các yêu cầu Confidentiality, Integrity, Availability và Authenticity [1] ({#cia}).
+
+TABLE: CIA + Authenticity trong hệ thống | 2.2,4.8,7 | #cia | nho
+| Yêu cầu | Cơ chế | Bằng chứng |
+| **C** — Bí mật | TLS ở mọi chặng MQTT, chỉ bộ mã ECDHE + AES-GCM / ChaCha20; ACL đọc; trình duyệt chỉ nói với server trên localhost, không cầm mật khẩu hay khóa | TC22–TC29, TC14, TC16, TC19, W01–W06 [BC1]; ESP32 trên Velxio bắt tay TLS 1.2 ECDHE-ECDSA-AES128-GCM-SHA256 [BC2]; bắt gói luồng dựng sẵn: 1883 đọc rõ mật khẩu và JSON, 8883 chỉ còn bản ghi TLS (PT1, PT2) |
+| **I** — Toàn vẹn | HMAC-SHA256 hai chiều trên `lenh`, `phanhoi`, `nhatky`, `canhbao` và `trangthai` (kèm `nonce`, v2.4), so chữ ký thời gian hằng định; tin thiếu / sai chữ ký hoặc có trường thừa bị loại và ghi `bao_mat`; TLS (AEAD) chống sửa gói trên đường. Chỉ riêng `ketnoi` là di chúc LWT tĩnh của broker | {=test:ky-lenh.test.ts} test giao thức (`ky-lenh.test.ts`); vector 56 ca; `tukiem` 56/56 trên Velxio [BC25]; đầu-cuối ký sai → `ky_sai` [BC4]; PT15 |
+| **A** — Sẵn sàng | Thẻ, vân tay kiểm tại chỗ; nút Exit không qua mạng; mạng ở tác vụ riêng; hàng đợi 30 tin gửi bù; LWT; khóa tạm không chặn Exit; watchdog; broker giới hạn tài nguyên | Mất mạng 130 s + Exit 3 lần → gửi bù đủ [BC4]; HT08, HT16, HT17, HT18b; HT18 ở mục 7.6 |
+| **Authenticity** | (1) tài khoản riêng, mật khẩu ~192 bit, băm PBKDF2-SHA512; (2) thiết bị kiểm broker bằng CA riêng + SAN; (3) HMAC với K_cua riêng từng cửa (hai chiều); (4) người ↔ cửa: thẻ, vân tay, 2 lớp; (5) người ↔ web: scrypt, tùy chọn 2FA TOTP (RFC 6238), cookie HttpOnly + SameSite=Strict (+ Secure qua HTTPS), khóa 5 phút sau 5 lần sai | TC01–TC06, TC22–TC24, TC29, W03–W05; ESP32 chạy sketch thử TLS: CA lạ, sai tên, sai mật khẩu đều bị từ chối 15/15 [BC2]; test "K_cua ràng theo cả nhà"; HT12, HT21; PT15, PT16, PT17 |
+NGUON: Nguồn: `bao-mat/README.md` mục 3.
+
+### 5.4.5. Capture, Disrupt, Manipulate
+
+TABLE: Ba nhóm nguy cơ (ch.4 tr.5) áp vào khóa cửa | 2,4,4.4,3.6 | #cdm | nho
+| Nhóm | Ví dụ | Chặn bằng | Còn hở |
+| **Capture** — chiếm thông tin, quyền | Nghe lén UID và nhật ký; trộm mật khẩu broker; đọc K_cua từ flash; chép UID thẻ | TLS; ACL đọc; bí mật ngoài git; trình duyệt không cầm khóa; K_cua riêng từng cửa | Flash không mã hóa; UID Mifare chép được |
+| **Disrupt** — gián đoạn | Cắt mạng, phá sóng, nghẽn broker, đá thiết bị khỏi broker, cắt điện | Cửa chạy offline; gửi bù; LWT; giới hạn tài nguyên broker; fail-secure | Phá sóng thì mất điều khiển từ xa; client id không gắn tài khoản |
+| **Manipulate** — thao túng | Lệnh giả, sửa, phát lại; giả trạng thái / nhật ký | HMAC-SHA256 hai chiều (`lenh`, `phanhoi`, `nhatky`, `canhbao`, `trangthai`) + nonce; luật phía server; ACL ghi; chỉ 8 lệnh cố định | Chỉ còn di chúc `ketnoi` tĩnh (không ký được) và lệnh bị giữ tối đa 90 s (rủi ro 2) |
+NGUON: Nguồn: `bao-mat/README.md` mục 4.
+
+### 5.4.6. Sáu kiểu tấn công
+
+Sáu kiểu tấn công ở slide chương 4 tr.8–13 đều vẽ trên mô hình "Hạ tầng IoT thông dụng" (tr.7) [1]. Trong hệ thống của nhóm, IoT Device là ESP32 cùng các module; Control Server là broker và server Node trên laptop; Remote Control App là web; Configuration App là nạp firmware qua USB, lệnh Serial, thẻ master và 8 lệnh có ký ({#sau-kieu}).
+
+TABLE: Sáu kiểu tấn công (ch.4 tr.8–13) | 2.6,4.8,6.6 | #sau-kieu | nho
+| Kiểu | Chặn bằng gì | Đã thử và bằng chứng |
+| 1. Fake Control Server | ESP32 chỉ tin `ca.crt` của nhóm và kiểm tên trong SAN; bắt tay hỏng thì không gửi CONNECT nên mật khẩu không lộ; broker giả cũng không ký được lệnh | Broker giả 10.89.0.66 (CA khác, SAN giả cả 10.89.0.10) → `certificate verify failed` (TC29); sketch thử TLS: CA lạ, đúng CA sai tên → từ chối, 15/15; firmware bản nộp gặp broker giả dựng ở đúng địa chỉ 10.89.0.10: CA lạ → từ chối 3 lần, đúng CA sai tên → từ chối 2 lần (`-0x2700 X509`), broker giả không nhận được gói CONNECT nào (PT8, [BC21]) |
+| 2. Attack on device open ports | Firmware không mở cổng nghe nào (không WebServer, OTA, mDNS) | Thiết kế: mã không có `WiFiServer`, `WebServer`, `ArduinoOTA`. Quét cổng ESP32 thật: chờ mạch thật |
+| 3. Attack on server open ports | Broker chỉ cổng 8883 trên loopback, 1883 đã tắt, không WebSocket, không `$SYS`; container không capability; web chỉ nghe localhost, lớp gác kiểm Host, Origin, header riêng | **Một phần**: TC02, TC06, TC20, TC30, TC31, TC33, TC34, W07–W09; HT26; cổng đồ án chỉ nghe loopback (PT4); nmap từ máy ảo WSL2 qua card mạng ảo: cổng đồ án đều filtered, broker chỉ còn 8883 (PT3). **Chưa quét từ một máy khác cùng Wi-Fi**; editor Velxio không xác thực (rủi ro 21) |
+| 4. Steal Credential | Mật khẩu ngẫu nhiên 192 bit, băm PBKDF2; ACL đặc quyền tối thiểu; lộ cả `may-chu` vẫn không ký được lệnh; đăng nhập web khóa sau 5 lần sai | TC03, TC04, W03, TC07–TC14, TC17, TC18; `ke-tan-cong` ký sai → `ky_sai`, phát lại → `nonce_cu` trên thiết bị giả và firmware (PT5, PT6); HT21 |
+| 5. Inject bad configuration or firmware | Không có OTA, cổng USB trong hộp; cấu hình từ xa chỉ qua 8 lệnh cố định có ký, kiểm từng tham số | Vector 56 ca (kèm tin đi lên v2.4); `tukiem` 56/56 [BC25]; tin lồng 8 / 9 / 32 tầng. Nạp firmware qua USB khi đã mở hộp: không chặn |
+| 6. Sniff data on private network | TLS ở mọi chặng MQTT; HMAC không dựa vào việc kênh còn bí mật | TLS 1.2 / 1.3 có forward secrecy được, TLS 1.1 và bộ mã không forward secrecy bị từ chối (TC25–TC28); bắt gói trước / sau trên broker thử với luồng dựng sẵn (PT1, PT2); bắt gói lưu lượng thật của firmware trên Velxio: chỉ thấy TLS 1.2, không đọc được topic, JSON, mật khẩu (PT13). Chưa bắt trên sóng Wi-Fi của ESP32 thật |
+NGUON: Nguồn: `bao-mat/README.md` mục 5.
+
+### 5.4.7. OWASP IoT Top 10
+
+TABLE: Đối chiếu OWASP IoT Top 10 (2014) (ch.4 tr.14–24) | 3,7.4,3.6 | #owasp | nho
+| Mục | Nhóm làm | Trạng thái |
+| I1 Insecure Web Interface | Không có mật khẩu mặc định, băm scrypt, sai 5 lần khóa 5 phút (khóa theo IP khi đứng sau HTTPS reverse proxy VPS); Host chỉ chấp nhận loopback hoặc đúng `origin_tu_xa` HTTPS; CSRF: cookie HttpOnly + SameSite=Strict (+ Secure qua HTTPS), kiểm Origin và header `X-Khoa-Cua`; XSS: React tự thoát ký tự; SQLi: mọi giá trị đi qua tham số `?` / `:ten` | Đã thử (HT21, HT26, [BC3], PT17 [BC26]) |
+| I2 Insufficient Authentication / Authorization | Mật khẩu broker ngẫu nhiên, ACL; web có vai trò quản trị và chỉ xem, hỗ trợ xác thực 2 bước TOTP (RFC 6238, mã QR sinh nội bộ, chống dùng lại mã trong cùng khung 30 s); không khôi phục mật khẩu qua mạng; hai yếu tố tại cửa | Đã thử (TC01–TC21, HT12, HT22, PT16) |
+| I3 Insecure Network Services | Bản demo: broker chỉ 8883 loopback, 1883 đã tắt, Velxio chỉ `127.0.0.1:3080`; bản VPS: chỉ mở HTTPS 443 và MQTT TLS 8883, Node chỉ nghe `127.0.0.1:5320`; không WebSocket, UPnP; ESP32 không mở cổng; broker giới hạn gói và tài nguyên | **Một phần**: đã thử TC02, TC06, TC20, TC30, TC31, TC33, TC34, W07–W09, PT4, PT17; PT3 quét nmap từ máy ảo WSL2 trên chính laptop, chưa quét từ máy khác cùng Wi-Fi |
+| I4 Lack of Transport Encryption / Integrity Verification | Mã hóa: TLS 1.2+ ở mọi chặng MQTT (ECDHE + AEAD) và HTTPS + HSTS trên VPS. Toàn vẹn: ký HMAC-SHA256 chuẩn (RFC 2104) **hai chiều** — cả `lenh`, `phanhoi` lẫn `nhatky`, `canhbao`, `trangthai` (v2.4); server bỏ tin đi lên thiếu / sai chữ ký và ghi `bao_mat` (chỉ trừ di chúc `ketnoi` tĩnh) | **Đã thử**: TC22–TC29, W04, W05, PT5, PT6, PT15 [BC25] (`tukiem` 56/56), PT17 [BC26] |
+| I5 Privacy Concerns | Chỉ thu UID, ID vân tay, giờ, loại sự kiện; tên người chỉ ở server; mẫu vân tay không rời AS608; không lên cloud | Thiết kế; ACL đọc đã thử (TC19) |
+| I6 Insecure Cloud Interface | Không dùng cloud | Không áp dụng |
+| I7 Insecure Mobile Interface | Không có app di động; server chỉ nghe localhost | Không áp dụng |
+| I8 Insufficient Security Configurability | Nhật ký bảo mật (broker `log_type all`, bảng `bao_mat`); báo người dùng qua `canhbao`, thông báo trình duyệt, tab Bảo mật; bật / tắt 2 lớp từ xa; đổi mật khẩu broker, làm lại chứng chỉ | Đã thử (TC36, [BC3]) |
+| I9 Insecure Software / Firmware | Không có kênh cập nhật từ xa; ghim phiên bản `eclipse-mosquitto:2.0.22`; kiểm thử tự động ({=so-test} test, vector, `tukiem`) | Thiết kế; chưa có Secure Boot, firmware có ký |
+| I10 Poor Physical Security | ESP32 và relay ở khối trong, cổng USB không lộ ra ngoài; khối ngoài không có bí mật; quản trị tại cửa cần thẻ master | Thiết kế; chưa làm hộp thật, chưa mã hóa flash |
+NGUON: Nguồn: `bao-mat/README.md` mục 6.
+
+## 5.5. Bằng chứng bảo mật đường truyền
+
+### 5.5.1. Bắt gói trước và sau khi bật TLS
+
+Để chứng minh tác dụng của TLS với kiểu tấn công "Sniff data on private network", nhóm bắt gói ngay trong network namespace của broker bằng tcpdump (`broker/bat-goi.sh`). Phép thử chạy trên một **broker thử** dùng đúng cấu hình của broker thật nhưng tài khoản và khóa là đồ bỏ đi, sinh mới và xóa khi xong; mật khẩu lọt vào pcap là mật khẩu thử. Giới hạn cần nói rõ: lưu lượng là **một luồng dựng sẵn bằng script**, không phải lưu lượng của thiết bị — một container phụ dùng tài khoản `may-chu` (thử) gửi một lệnh `mo` mẫu (chữ ký toàn số 0) và **thử** ghi một sự kiện nhật ký có UID thẻ (ACL chặn tin này, nhưng nội dung vẫn đi qua đường truyền). Cùng hai việc đó làm qua cổng 1883 không TLS và cổng 8883 có TLS ({#bat-goi}, {#anh-bat-goi}). Client là `mosquitto_pub` (OpenSSL) nên bắt tay ra **TLS 1.3** (TLS_AES_256_GCM_SHA384, đọc từ gói Server Hello); ESP32 dùng TLS 1.2.
+
+TABLE: Kết quả bắt gói trước / sau TLS | 2.6,4.6,6 | #bat-goi
+| Cổng | Gói bắt được | Đọc được gì |
+| 1883 (không TLS) | 26 gói, 2.771 byte [BC8] | Tên đăng nhập `may-chu` và mật khẩu thử; tên topic; toàn bộ JSON của lệnh mẫu và của sự kiện nhật ký có UID thẻ |
+| 8883 (TLS 1.3) | 40 gói, 13.501 byte [BC9] | Chỉ còn bản ghi TLS: 4 Handshake, 20 Application Data, 2 ChangeCipherSpec. Tìm tên tài khoản, `"lenh"`, `nhatky`, `DE:AD`, `cua-gia`, mật khẩu trong toàn bộ tải TLS: **0 dòng** |
+NGUON: Nguồn: [BC7] (chạy 12/10/2026), kèm hai tệp pcap mở được bằng Wireshark.
+
+IMG: @hinh/bat-goi-giai-ma.png | 14 | Giải mã hai tệp pcap (trên: cổng 1883, dưới: cổng 8883), in theo các cột của Wireshark bằng script đọc pcap; mật khẩu thử đã che | #anh-bat-goi
+
+Không có TLS, kẻ bắt gói lấy được mật khẩu MQTT và đọc được mọi lệnh, nhật ký (lớp HMAC vẫn chặn hắn mở cửa); có TLS thì không lộ gì, vì gói CONNECT chỉ đi **sau** khi bắt tay xong. Đây là lý do mọi chặng MQTT dùng 8883 và bản nộp đã tắt hẳn 1883 (broker thử tự thêm lại 1883 vào bản sao cấu hình để có đối chứng). Sau đó nhóm bắt gói **lưu lượng thật của firmware bản nộp** chạy trên Velxio, ngay trên broker thật, trong lúc quẹt thẻ, đặt vân tay, mở từ web, rồi ngắt và nối lại mạng để bắt cả lần bắt tay mới [BC10], [BC11]: 154 gói trong 93 s; lần bắt tay lại là TLS 1.2 ECDHE-ECDSA-AES128-GCM-SHA256 (chỉ chứng chỉ server đọc được, vì TLS 1.2 gửi chứng chỉ dạng rõ); tìm `khoacua/`, `nhatky`, `"lenh"`, `nonce`, `cua-chinh`, `MQTT` và mật khẩu của từng tài khoản trong toàn bộ byte: **không thấy** chuỗi nào (PT13). Giới hạn: đây là mạng docker trên laptop giữa container Velxio và broker, chưa phải sóng Wi-Fi của ESP32 thật.
+
+### 5.5.2. Kiểm cổng mở trên máy chủ
+
+Với kiểu tấn công "Attack on server open ports" và OWASP I3, nhóm kiểm cổng của laptop ngày 12/10/2026 lúc hệ thống chạy đầy đủ [BC12]. Liệt kê cổng đang nghe (`Get-NetTCPConnection`, `ss` trong WSL): mọi cổng **của đồ án** (5320 dashboard, 8883 broker, 3080 Velxio, 8799 runner Velxio) chỉ nghe trên loopback, 1883 không còn ở đâu (TC02, TC06, TC33). Sau đó quét bằng nmap 7.94 từ máy ảo WSL2 — ngăn xếp mạng riêng, gói đi qua card mạng ảo nên tường lửa Windows xử lý như gói từ ngoài vào: toàn bộ 65.535 cổng TCP của IP Wi-Fi 192.168.100.242 chỉ có một cổng mở, thuộc phần mềm của hãng máy (không thuộc đồ án), còn 5320, 8883, 1883, 3080, 8799 đều filtered; quét broker trong mạng docker thì chỉ còn đúng 8883 (`ssl/mqtt`). Máy ảo này vẫn nằm trên chính laptop, gói không đi qua sóng Wi-Fi, nên PT3 vẫn chỉ tính **một phần**; việc còn lại là quét `nmap -sS -sV -p-` từ một máy hoặc điện thoại khác cùng Wi-Fi.
+
+IMGL: @hinh/mo-hinh-tan-cong.png | 24 | Mô hình kẻ tấn công A / B / C và các lớp chặn (nhóm vẽ) | #mo-hinh-tan-cong

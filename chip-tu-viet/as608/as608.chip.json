@@ -1,0 +1,34 @@
+{
+  "schema": "velxio-chip/v1",
+  "name": "AS608 (tu viet)",
+  "author": "Do an khoa cua",
+  "license": "MIT",
+  "description": "Cam bien van tay AS608 qua UART 57600. Chan NGON1/NGON2 xuong thap = dat ngon 1/2 len 1,5 giay. Ngon 1 dang ky san o ID 1.",
+  "pins": ["VCC", "GND", "TX", "RX", "NGON1", "NGON2"],
+  "attributes": [
+    {
+      "name": "ngon1_id",
+      "label": "ID dang ky san cua ngon 1 (0 = chua)",
+      "type": "int",
+      "default": 1,
+      "min": 0,
+      "max": 299
+    },
+    {
+      "name": "ngon2_id",
+      "label": "ID dang ky san cua ngon 2 (0 = chua)",
+      "type": "int",
+      "default": 0,
+      "min": 0,
+      "max": 299
+    },
+    {
+      "name": "suc_chua",
+      "label": "Suc chua (so o mau; AS608 = 300, ban clone co the 162)",
+      "type": "int",
+      "default": 300,
+      "min": 1,
+      "max": 300
+    }
+  ]
+}

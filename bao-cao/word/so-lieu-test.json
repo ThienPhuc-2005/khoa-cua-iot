@@ -1,0 +1,75 @@
+{
+  "ngay": "02/12/2026",
+  "tong": 178,
+  "dat": 178,
+  "theo_tep": {
+    "cong-mqtt.test.ts": {
+      "test": 10,
+      "dat": 10
+    },
+    "dang-nhap.test.ts": {
+      "test": 13,
+      "dat": 13
+    },
+    "gac-api.test.ts": {
+      "test": 7,
+      "dat": 7
+    },
+    "giao-dien.test.ts": {
+      "test": 12,
+      "dat": 12
+    },
+    "gui-lenh.test.ts": {
+      "test": 17,
+      "dat": 17
+    },
+    "kho.test.ts": {
+      "test": 19,
+      "dat": 19
+    },
+    "ky-lenh.test.ts": {
+      "test": 33,
+      "dat": 33
+    },
+    "luat-cua.test.ts": {
+      "test": 16,
+      "dat": 16
+    },
+    "may-chu.test.ts": {
+      "test": 12,
+      "dat": 12
+    },
+    "may-ghi.test.ts": {
+      "test": 8,
+      "dat": 8
+    },
+    "plugin-vite.test.ts": {
+      "test": 2,
+      "dat": 2
+    },
+    "so-ghi-nang-cap.test.ts": {
+      "test": 4,
+      "dat": 4
+    },
+    "su-kien.test.ts": {
+      "test": 6,
+      "dat": 6
+    },
+    "thiet-bi-gia.test.ts": {
+      "test": 3,
+      "dat": 3
+    },
+    "thong-ke.test.ts": {
+      "test": 8,
+      "dat": 8
+    },
+    "totp.test.ts": {
+      "test": 3,
+      "dat": 3
+    },
+    "velxio-tai-lieu.test.ts": {
+      "test": 5,
+      "dat": 5
+    }
+  }
+}

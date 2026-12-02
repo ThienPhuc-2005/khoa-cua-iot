@@ -1,0 +1,179 @@
+BẰNG CHỨNG — TẬP DƯỢT KỊCH BẢN DEMO LẦN 2 BẰNG MÁY (12/10/2026, 20:16–20:33, giờ +07)
+Ai chạy: một phiên kiểm tra kịch bản demo (tap-duot), làm đúng thao tác của bao-cao/kich-ban-demo.md trên firmware
+nop-2.2 chạy trong Velxio (wokwi/chay-velxio.py, cổng điều khiển) + server dashboard chạy riêng để tập + broker thật.
+Script tập là bản mở rộng của kiem-thu/tap-kich-ban.mjs (nằm trong scratchpad của phiên đó, không commit); số liệu
+chép nguyên văn dưới đây. File KHÔNG chứa mật khẩu / khóa (nonce và chữ ký `ky` là giá trị công khai đi qua broker).
+Lần tập 1 (giai đoạn F, buổi chiều 12/10): tap-kich-ban.json cùng thư mục.
+
+Mốc thời gian cần biết: runner Velxio bật lúc 20:16:21,9; lệnh ngắt mạng Velxio (cuối cảnh 4) lúc ≈ 20:22:01,
+tức ≈ 339 s theo đồng hồ của runner (cột [   s] trong log firmware ở mục D).
+================================================================================================================
+
+A. T−10 (chuẩn bị) — thêm thẻ bằng thẻ master, đặt tên, bật thiết bị giả, xem thống kê
+
+[20:20:48] === T-10 b7(a): them the dung bang the master (DAT THE 1 roi DAT THE 2 trong 10 s)
+  truoc: so_the=0
+  DAT THE 1 -> Serial "QUAN TRI] Quet the" sau 0.26 s
+  DAT THE 2 -> web "them_the/the "Them the bang the master" ma=DE:AD:BE:EF (stt 3)"
+  trangthai so_the=1 (co trangthai moi)
+  -> 3.1 s DAT
+
+[20:20:51] === T-10 b8: dat ten the DE:AD:BE:EF va van tay ID 1 = Chu nha
+  POST /api/the: 200, 200  
+  -> 0 s DAT
+
+[20:20:51] === T-10 b9: bat thiet bi gia cua-gia chay nen
+  POST bat: 200; cua-gia online sau 0.5 s
+  -> 0.5 s DAT
+
+[20:20:52] === T-10 b10: Thong ke co du lieu
+  thong-ke cua-chinh (mac dinh): tong={"suKien":876,"mo":448,"moBangTheVanTay":283,"tuChoi":334,"khoaTam":26,"tyLeTuChoi":0.5413290113452188}; 5 nhan xet
+  -> 0 s DAT
+
+Tong 3.6 s; dat 4/4
+
+B. CẢNH 0–6 TRÊN FIRMWARE (Velxio) — đo bằng máy, có 15 s dừng cho người nói ở cảnh 3
+
+[20:21:00] === Canh 0. Gioi thieu: online, khoa, 1 the
+  ketNoi=online choKy=duoc cua=khoa so_the=1 fw=nop-2.2 nonce=co; lech t (gio may - t thiet bi, luc nhan) ~ 22.2 s
+  -> 0.1 s DAT
+
+[20:21:00] === Canh 1. DAT THE 2 -> NGON 1 -> EXIT, moi lan cho tu khoa
+  DAT THE 2: web "mo/the "The hop le" ma=DE:AD:BE:EF (stt 4)" sau 0.14 s; Serial [MO]=true, khoa lai sau 4.3 s ke tu luc bam (thay "Chot da khoa")
+  NGON 1: web "mo/van_tay "Van tay hop le" ma=1 (stt 5)" sau 0.19 s; Serial [MO]=true, khoa lai sau 4.4 s ke tu luc bam (thay "Chot da khoa")
+  EXIT: web "mo/nut "Nut Exit ben trong" ma=- (stt 6)" sau 0.07 s; Serial [MO]=true, khoa lai sau 4.3 s ke tu luc bam (thay "Chot da khoa")
+  -> 17.7 s DAT
+
+[20:21:17] === Canh 2. NGON 2 x5 cach 2 s -> khoa tam; DAT THE 2 bi tu choi; EXIT van mo; Huy khoa tam 1 lan
+  5 lan NGON 2 -> khoa_tam/van_tay "Sai 5 lan lien tiep, khoa 30 giay (muc 1)" ma=0 (stt 12); canhbao khoa_tam: co; web thay sau lan 5: -0.04 s; Serial: co [KHOA TAM]
+  trangthai luc khoa: cua=khoa con_lai=30 muc_khoa=1; lech t ~ 17.2 s (HT27)
+  DAT THE 2 luc khoa -> tu_choi/the "Dang khoa tam" ma=DE:AD:BE:EF (stt 13)
+  EXIT luc khoa -> mo/nut "Nut Exit ben trong" ma=- (stt 14)
+  Huy khoa tam: 200 xong/da_huy_khoa_tam (175 ms) -> het_khoa_tam/tu_xa "Huy khoa tam tu xa (lenh ky)" ma=89f31e29b80944a7 (stt 15); muc_khoa trong tt cu nhat=1
+  trangthai sau huy co muc_khoa=0: co, sau 0.0 s; tt hien tai muc_khoa=0 sai=0
+  -> 19.1 s DAT
+
+[20:21:36] === Canh 3. (TV2 chay tan-cong-b.mjs tu goc repo) TV3 bam Mo; nonce moi ngay sau lenh
+  ke tan cong vao broker: +0.2s [20:21:37] ke-tan-cong da vao broker (TLS). Nghe khoacua/nhom3-a7f2/cua-chinh/lenh va khoacua/nhom3-a7f2/cua-chinh/trangthai ...
+  Mo: 200 xong/da_mo nhan="Đã mở cửa" sau 178 ms; trangthai nonce moi sau 0.0… co (khac nonce truoc)
+  phan hoi moi nhat (api/phan-hoi): {"cua":"cua-chinh","id_lenh":"93b6fdb72888c110","ok":1,"lydo":"da_mo","kiem":"hop_le","nhan_luc":1791811312466}
+  terminal TV2: +15.3s [20:21:52] BAT DUOC lenh mo that: {"id":"93b6fdb72888c110","nonce":"4b5b121b388f48f5","ky":"4b2a9059…","lenh":"mo"}
+  -> 17 s DAT
+
+[20:21:53] === Canh 4. Script tu gui c1, b, c2; roi (a) an danh 8883, grep log, ngat mang Velxio (lenh muc 4 nguyen van)
+  [TV2 terminal] +0.2s [20:21:37] ke-tan-cong da vao broker (TLS). Nghe khoacua/nhom3-a7f2/cua-chinh/lenh va khoacua/nhom3-a7f2/cua-chinh/trangthai ...
+  [TV2 terminal] +15.3s [20:21:52] BAT DUOC lenh mo that: {"id":"93b6fdb72888c110","nonce":"4b5b121b388f48f5","ky":"4b2a9059…","lenh":"mo"}
+  [TV2 terminal] +18.4s [20:21:55] (c1) lenh tu che kieu v1 -> mong doi sai_dinh_dang: {"id":"ktcd2ef9a62a8","lenh":"mo"}
+  [TV2 terminal] +20.4s [20:21:57] (b)  phat lai nguyen ven lenh vua bat -> mong doi nonce_cu: {"id":"93b6fdb72888c110","nonce":"4b5b121b388f48f5","ky":"4b2a905991a78ba19ca44aa6b4f0573effa272866b7c9a98370f76a40299e3fd","lenh":"mo"}
+  [TV2 terminal] +22.4s [20:21:59] (c2) nonce hien tai + sua 1 ky tu chu ky -> mong doi ky_sai: {"id":"ktc3f66fa699b","nonce":"7eb54dbb905365f3","ky":"0b2a905991a78ba19ca44aa6b4f0573effa272866b7c9a98370f76a40299e3fd","lenh":"mo"}
+  [TV2 terminal] +23.4s [20:22:00] xong. Ket qua (phanhoi) xem tren web: tab Bao mat / nhat ky phan hoi. Cua phai VAN KHOA.
+  phanhoi: sai_dinh_dang ok=false (+1.4s), nonce_cu ok=false (+3.5s), ky_sai ok=false (+5.5s); cua=khoa; mo trong luc tan cong: false
+  canh bao bao mat tu luc chay script: 6 — phanhoi_id_la, lenh_la, phat_lai_bi_chan, lenh_lap_lai, phanhoi_id_la, lenh_la
+  [TV2] trang thai broker: ma 0 (0.33 s) Container : khoacua-broker  Up 5 hours  eclipse-mosquitto:2.0.22 / Cong      : 8883/tcp -> 127.0.0.1:8883  / IP        : khoacua=10.89.0.10  / Velxio    : bridge=172.18.0.2 khoacua=10.89.0.20
+  [TV2] (a) an danh 8883+TLS: ma 5 (0.82 s) "Connection error: Connection Refused: not authorised. / Error: The connection was refused."
+  [TV2] grep log (0.14 s, ma 0): 2026-10-12T13:22:01: Client auto-A4A00A70-AC64-3A72-8B17-F24A2D77E44A disconnected, not authorised.
+  [TV2] ngat mang Velxio: ma 0 (0.25 s) 
+  -> 8 s DAT
+
+[20:22:01] === Canh 5. Cho offline; cho TFT MQTT->WIFI; quet DAT THE 2; noi lai ngay; online; gui bu gio goc
+  web bao offline sau 45.3 s tu luc ngat
+  firmware tu biet (Serial "Dang noi TLS") sau 60.9 s
+  quet the luc offline: mo tai cho = true (+62.7 s tu luc ngat)
+  [TV2] noi mang lai: ma 0 (0.15 s) ; mat mang tong 66 s
+  online lai sau 5.8 s tu luc noi
+  su kien quet luc offline toi web: mo/the "The hop le" ma=DE:AD:BE:EF (stt 17); t goc 20:22:44 (dong ho thiet bi); quet luc 20:23:04 (may); den web luc 20:23:13
+  canh bao "Thieu tin" gan day: khong
+  -> 71.2 s DAT
+
+[20:23:13] === Canh 6. Thong ke & phan tich, xuat CSV
+  thong ke hom nay cua-chinh: {"suKien":187,"mo":98,"moBangTheVanTay":20,"tuChoi":35,"khoaTam":6,"tyLeTuChoi":0.6363636363636364}; 4 nhan xet (ca nha: 6); CSV 200 1041 dong, BOM=true, 117023 byte; 38 ms
+  nhan xet cua-chinh: {"muc":"thong_tin","tieuDe":"Giờ cao điểm","chiTiet":"16 h–17 h: 41 lượt mở (41,8% tổng số lần mở)."} || {"muc":"canh_bao","tieuDe":"Nhiều lần khóa tạm trong một ngày","chiTiet":"Ngày 12/10 có 6 lần khóa tạm (sai 5 lần liên tiếp) — dấu hiệu có người dò thẻ / vân tay. Cả khoảng: 6 lần, trung bình 6 lần/ngày."} || {"muc":"canh_bao","tieuDe":"Tỷ lệ từ chối","chiTiet":"63,6% số lần quẹt thẻ / đặt vân tay bị từ chối (rất cao, > 40%)."} || {"muc":"canh_bao","tieuDe":"Thời gian online — cua-chinh","chiTiet":"62,4% thời gian quan sát — kiểm tra WiFi / nguồn của cửa."}
+  -> 0 s DAT
+
+Tong 133.1 s; dat 7/7
+
+Nhận xét của phiên tập (đã đưa vào kich-ban-demo.md):
+- Cảnh 5: web báo offline sau 45,3 s nhưng firmware tới 60,9 s mới tự biết mất broker (Serial "Dang noi TLS"),
+  chậm hơn web ≈ 15 s. PubSubClient gửi PINGREQ 30 s sau gói nhận cuối rồi chờ thêm tới 30 s mới coi là đứt
+  (≈ 2 × keepalive), còn broker phát di chúc ở 1,5 × keepalive. Lúc 391,7 s firmware còn gửi một trangthai vào
+  kết nối đã chết (publish QoS 0 vẫn trả true) — đúng cơ chế mất tin của HT18.
+- Bắt tay TLS lúc nối lại 9 986 ms vì firmware bắt đầu bắt tay khi mạng còn đứt (lần ngắt thứ hai ở mục C cũng
+  vậy: 9 814 ms). Con số 4,6–4,9 s chỉ đúng khi firmware bắt tay sau lúc mạng đã nối lại.
+- Đồng hồ ESP32 ảo chậm: lệch giờ máy − t thiết bị 22,2 s ở cảnh 0; sự kiện gửi bù mang t gốc 20:22:44 trong khi
+  quẹt thật lúc 20:23:04 (lệch ≈ 20 s sau ≈ 7 phút chạy, ≈ 3 s mỗi phút).
+- Tổng phần máy 133,1 s, trừ 15 s dừng ở cảnh 3 còn ≈ 118 s (lần tập 1: ≈ 99 s). Cảnh 1: 17,7 s; cảnh 2: 19,1 s;
+  cảnh 5: 71,2 s; lệnh docker (a) 0,82 s.
+- Với `tan-cong-b.mjs --sau 3`, ba lệnh tấn công đi ở +18,4 / +20,4 / +22,4 s, tức 3–7 s sau cú bấm Mở (cảnh 3).
+
+C. DỰ PHÒNG: thiết bị giả cua-gia (cảnh 0–5) và ngắt / nối lại mạng Velxio lần 2 (chay-broker.sh nối lại)
+
+[20:26:22] === DP canh 0: cua-gia online, khoa, co the
+  ketNoi=online choKy=duoc cua=khoa so_the=3 fw=gia-ts-2.0
+  -> 0 s DAT
+
+[20:26:22] === DP canh 1: quet the dung, ngon 1, Exit
+  {"hanh_dong":"quet","uid":"DE:AD:BE:EF"} -> 200 web "mo/the "The hop le" (stt 2)" sau 0.06 s
+  {"hanh_dong":"ngon","vt":1} -> 200 web "mo/van_tay "Van tay hop le" (stt 3)" sau 0.05 s
+  {"hanh_dong":"exit"} -> 200 web "mo/nut "Nut Exit ben trong" (stt 4)" sau 0.06 s
+  -> 9.7 s DAT
+
+[20:26:32] === DP canh 2: ngon la x5 -> khoa tam; the dung bi tu choi; Exit van mo; huy khoa tam
+  -> khoa_tam/van_tay "Sai 5 lan lien tiep, khoa 30 giay (muc 1)" (stt 10); tt che_do=khoa_tam con_lai=30
+  the dung luc khoa -> tu_choi/the "Dang khoa tam" (stt 11)
+  Exit luc khoa -> mo/nut "Nut Exit ben trong" (stt 12)
+  huy khoa tam: 200 xong/da_huy_khoa_tam  (100 ms); tt muc_khoa=0 che_do=thuong
+  -> 5.1 s DAT
+
+[20:26:37] === DP canh 3+4: Mo tu web + ke tan cong (--cua cua-gia)
+  Mo: 200 xong/da_mo (58 ms)
+  [ke-tan-cong] [20:26:37] ke-tan-cong da vao broker (TLS). Nghe khoacua/nhom3-a7f2/cua-gia/lenh va khoacua/nhom3-a7f2/cua-gia/trangthai ...
+  [ke-tan-cong] [20:26:40] BAT DUOC lenh mo that: {"id":"b6dc3c5068a67dfb","nonce":"f4d2c558647157bf","ky":"01b83f62…","lenh":"mo"}
+  [ke-tan-cong] [20:26:43] (c1) lenh tu che kieu v1 -> mong doi sai_dinh_dang: {"id":"ktcf9e00c7c93","lenh":"mo"}
+  [ke-tan-cong] [20:26:45] (b)  phat lai nguyen ven lenh vua bat -> mong doi nonce_cu: {"id":"b6dc3c5068a67dfb","nonce":"f4d2c558647157bf","ky":"01b83f627408523dff0115209317e3b991446fb2da64102ea431a7cd840b35c1","lenh":"mo"}
+  [ke-tan-cong] [20:26:47] (c2) nonce hien tai + sua 1 ky tu chu ky -> mong doi ky_sai: {"id":"ktce0338dc478","nonce":"41f2ffdd3b4336a7","ky":"11b83f627408523dff0115209317e3b991446fb2da64102ea431a7cd840b35c1","lenh":"mo"}
+  [ke-tan-cong] [20:26:48] xong. Ket qua (phanhoi) xem tren web: tab Bao mat / nhat ky phan hoi. Cua phai VAN KHOA.
+  phanhoi: sai_dinh_dang, nonce_cu, ky_sai; cua=khoa
+  -> 11.5 s DAT
+
+[20:26:48] === DP canh 5: mat_mang 60 s -> offline ngay, thao tac xep hang, online lai, gui bu
+  mat_mang: 200; offline sau 0.00 s
+  online lai sau 60.1 s ke tu luc mat mang
+  su kien quet luc offline: mo/the "The hop le" (stt 15); t goc 20:26:50; quet luc 20:26:50
+  -> 60.1 s DAT
+
+Dat 5/5
+
+[20:28:14] ngat: ma 0
+[20:28:47] offline sau 32.7 s
+[20:28:52] chay-broker.sh: ma 0 (0.5 s)
+Broker khoacua-broker dang chay, cau hinh khong doi (bam 378751581a21fa50) -> giu nguyen
+Da noi Velxio vao mang khoacua
+
+Container : khoacua-broker  Up 5 hours  eclipse-mosquitto:2.0.22
+Cong      : 8883/tcp -> 127.0.0.1:8883 
+IP        : khoacua=10.89.0.10 
+[20:28:58] online lai sau 5.5 s ke tu luc chay chay-broker.sh; mat mang tong 43 s
+
+(Lần ngắt thứ hai: firmware bắt đầu nối lại ở 743,7 s của runner, ≈ 31–32 s sau lệnh ngắt 20:28:14 (≈ 712 s),
+tức trước lúc chay-broker.sh nối lại mạng (20:28:52, ≈ 750 s); bắt tay TLS vì vậy kéo dài 9 814 ms; web online lại
+5,5 s sau khi chạy chay-broker.sh.)
+
+D. TRÍCH LOG FIRMWARE (runner chay-velxio.py, cột [ s] = giây kể từ lúc bật runner)
+[   7.579] [MQTT] Dang noi TLS 10.89.0.10:8883 (tai khoan cua-chinh, client id khoacua-cua-chinh-19fa318e12a59e95) ...
+[  12.891] [MQTT] Da noi TLSv1.2 TLS-ECDHE-ECDSA-WITH-AES-128-GCM-SHA256: bat tay TLS 4893 ms, CONNECT 20 ms, TLS chiem 26924 byte heap
+[  12.907] [NONCE] Doi nonce (vua noi MQTT): 040318a8d5016adf
+[ 391.672] [NONCE] Doi nonce (nhip 60 s): c4e966538ecc3520
+[ 391.688] [MEM] nhip 60 s: heap=124360 heap_min=116612 stack_mang_con=11608/16384 stack_loop_con=6456 vong_max=843 ms (wdt bat 10000 ms)
+[ 391.719] [MQTT] -> trangthai {"t":1791811356,"boot":1,"cua":"khoa","che_do":"thuong","sai":0,"so_the":1,"van_tay":true,"so_van_tay":1,"ip":"192.168.4.15","rssi":-25,"fw":"nop-2.2","nonce":"c4e966538ecc3520","uptime":369,"heap":1
+[ 398.782] [MQTT] Dang noi TLS 10.89.0.10:8883 (tai khoan cua-chinh, client id khoacua-cua-chinh-19fa318e12a59e95) ...
+[ 400.407] [MAN] Bat lai den nen
+[ 400.407] Quet the DE:AD:BE:EF
+[ 400.407] [MO]   The hop le
+[ 409.313] [NONCE] Doi nonce (vua noi MQTT): afce424151507c99
+[ 409.329] [MQTT] Da noi TLSv1.2 TLS-ECDHE-ECDSA-WITH-AES-128-GCM-SHA256: bat tay TLS 9986 ms, CONNECT 12 ms, TLS chiem 26340 byte heap
+[ 409.329] [MQTT] Nghe lenh o khoacua/nhom3-a7f2/cua-chinh/lenh (QoS 1)
+[ 409.344] [MQTT] -> nhatky {"boot":1,"stt":17,"t":1791811364,"su_kien":"mo","cach":"the","ma":"DE:AD:BE:EF","lydo":"The hop le","sai":0}
+[ 409.391] [MQTT] -> trangthai {"t":1791811373,"boot":1,"cua":"khoa","che_do":"thuong","sai":0,"so_the":1,"van_tay":true,"so_van_tay":1,"ip":"192.168.4.15","rssi":-30,"fw":"nop-2.2","nonce":"afce424151507c99","uptime":385,"heap":1
+[ 743.657] [MQTT] Dang noi TLS 10.89.0.10:8883 (tai khoan cua-chinh, client id khoacua-cua-chinh-19fa318e12a59e95) ...
+[ 754.188] [NONCE] Doi nonce (vua noi MQTT): 1852ec7c0628e6b6
+[ 754.204] [MQTT] Da noi TLSv1.2 TLS-ECDHE-ECDSA-WITH-AES-128-GCM-SHA256: bat tay TLS 9814 ms, CONNECT 11 ms, TLS chiem 24456 byte heap

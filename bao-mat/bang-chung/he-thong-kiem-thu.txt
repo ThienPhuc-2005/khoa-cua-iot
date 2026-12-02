@@ -1,0 +1,280 @@
+
+===== Lan chay 2026-10-12T08:41:28.140Z nhom=cuc-bo cua=cua-gia =====
+[15:41:28 +   0.1s] SSE mo: HTTP 200
+[15:41:28 +   0.6s] Velxio: {"EXIT":32,"DAT THE 1":33,"DAT THE 2":13,"NGON 1":34,"NGON 2":35}
+[15:41:28 +   0.6s] ===== NHOM cuc-bo =====
+[15:41:29 +   1.0s] thiet bi gia: the ["DE:AD:BE:EF","11:22:33:44"], van tay [1,2]; uid thu C0:FF:EE:01
+[15:41:29 +   1.0s] trang thai dau: cua=khoa che_do=thuong sai=0 so_the=2 muc_khoa=0 con_lai=0 hai_lop=false boot=1
+[15:41:29 +   1.0s] --- HT01 cua-gia Quet the khong co trong danh sach -> tu choi, cong sai
+[15:41:29 +   1.1s] DAT  HT01 cua-gia: tu_choi/the ma=12:34:56:78 "The khong co trong danh sach" sai=1 (boot 1 stt 2)
+[15:41:29 +   1.6s] --- HT02 cua-gia The master -> che do quan tri -> quet the moi -> them the
+[15:41:30 +   2.2s] DAT  HT02 cua-gia: quan_tri/the ma=A1:B2:C3:D4 "Vao che do quan tri" sai=1 (boot 1 stt 3) -> them_the/the ma=C0:FF:EE:01 "Them the bang the master" sai=1 (boot 1 stt 4); so_the 2 -> 3
+[15:41:31 +   3.3s] --- HT03 cua-gia Quet the dung -> mo 4 s roi tu khoa
+[15:41:35 +   7.4s] DAT  HT03 cua-gia: mo/the ma=C0:FF:EE:01 "The hop le" sai=0 (boot 1 stt 5); trangthai cua=khoa sau 4.0 s
+[15:41:36 +   7.9s] --- HT04 cua-gia Van tay dung (ID 1) -> mo
+[15:41:36 +   7.9s] DAT  HT04 cua-gia: mo/van_tay ma=1 "Van tay hop le" sai=0 (boot 1 stt 6)
+[15:41:36 +   8.4s] --- HT05 cua-gia Van tay la -> tu choi, cong sai
+[15:41:36 +   8.5s] DAT  HT05 cua-gia: tu_choi/van_tay ma=0 "Van tay khong co trong kho" sai=1 (boot 1 stt 7)
+[15:41:37 +   9.0s] --- HT06 cua-gia Nut Exit ben trong -> mo
+[15:41:37 +   9.0s] DAT  HT06 cua-gia: mo/nut "Nut Exit ben trong" sai=1 (boot 1 stt 8)
+[15:41:41 +  13.6s] --- HT07 cua-gia Sai 5 lan lien tiep -> khoa tam 30 s (muc 1) + canh bao; het 30 s tu mo khoa
+[15:42:13 +  45.6s] DAT  HT07 cua-gia: khoa_tam/van_tay ma=0 "Sai 5 lan lien tiep, khoa 30 giay (muc 1)" sai=5 (boot 1 stt 15); canhbao=true; cua=khoa che_do=khoa_tam sai=5 so_the=3 muc_khoa=1 con_lai=30 hai_lop=false boot=1; het_khoa_tam sau 30.0 s (het_khoa_tam/he_thong "Het thoi gian khoa tam" sai=0 (boot 1 stt 18))
+[15:42:13 +  45.6s] DAT  HT08 cua-gia: the dung: tu_choi/the ma=C0:FF:EE:01 "Dang khoa tam" sai=5 (boot 1 stt 16); Exit: mo/nut "Nut Exit ben trong" sai=5 (boot 1 stt 17); van khoa_tam=true
+[15:42:14 +  46.1s] --- HT09 cua-gia Khong ai huy, sai 5 lan nua -> khoa 60 s (muc 2, tang dan)
+[15:42:16 +  48.7s] DAT  HT09 cua-gia: khoa_tam/van_tay ma=0 "Sai 5 lan lien tiep, khoa 60 giay (muc 2)" sai=5 (boot 1 stt 24); cua=khoa che_do=khoa_tam sai=5 so_the=3 muc_khoa=2 con_lai=60 hai_lop=false boot=1
+[15:42:16 +  48.7s] --- HT10 cua-gia Reset (khoi dong lai) trong luc khoa tam -> khoi dong xong VAN khoa
+[15:42:16 +  48.8s] DAT  HT10 cua-gia: boot 1 -> 2: khoa_tam/he_thong "Khoi dong lai luc khoa tam: khoa lai 60 giay (muc 2)" sai=5 (boot 2 stt 2); noi lai sau 0.063 s; cua=khoa che_do=khoa_tam sai=5 so_the=3 muc_khoa=2 con_lai=60 hai_lop=false boot=2
+[15:42:16 +  48.8s] --- HT11 cua-gia Huy khoa tam tu web (lenh ky) -> het khoa, bac khoa ve 0
+[15:42:16 +  48.8s]   lenh cua-gia: huy_khoa_tam -> xong/da_huy_khoa_tam (server 90 ms, client 96 ms)
+[15:42:16 +  48.8s] DAT  HT11 cua-gia: huy_khoa_tam -> xong/da_huy_khoa_tam (server 90 ms, client 96 ms); het_khoa_tam/tu_xa ma=8cb55056f6b282c7 "Huy khoa tam tu xa" sai=0 (boot 2 stt 3); cua=khoa che_do=thuong sai=0 so_the=3 muc_khoa=0 con_lai=0 hai_lop=false boot=2
+[15:42:17 +  49.4s] --- HT12 cua-gia Che do 2 lop: the + van tay trong 10 s -> mo; chi the -> qua 10 s tu choi; van tay khong the -> tu choi
+[15:42:17 +  49.5s]   lenh cua-gia: che_do_2_lop -> xong/da_doi_che_do (server 110 ms, client 115 ms)
+[15:42:31 +  63.5s]   lenh cua-gia: che_do_2_lop -> xong/da_doi_che_do (server 106 ms, client 112 ms)
+[15:42:31 +  63.5s] DAT  HT12 cua-gia: bat: da_doi_che_do; the mot minh mo=false; the+van tay: mo/van_tay ma=1 "Hai lop: the C0:FF:EE:01 + van tay 1" sai=0 (boot 2 stt 4); chi the: tu_choi/the ma=C0:FF:EE:01 "Hai lop: qua 10 s khong dat van tay" sai=1 (boot 2 stt 5) sau 10.0 s; van tay khong the: tu_choi/van_tay ma=1 "Hai lop: can quet the truoc" sai=1 (boot 2 stt 6); tat: da_doi_che_do hai_lop=false
+[15:42:36 +  68.0s] --- HT13 cua-gia Mo tu web (lenh mo ky HMAC) -> cua mo, phanhoi da_mo ky dung
+[15:42:36 +  68.1s]   lenh cua-gia: mo -> xong/da_mo (server 58 ms, client 63 ms)
+[15:42:36 +  68.4s] DAT  HT13 cua-gia: mo -> xong/da_mo (server 58 ms, client 63 ms); mo/tu_xa ma=c60a9af869a3605e "Mo tu xa" sai=0 (boot 2 stt 8); phanhoi id=c60a9af869a3605e kiem=hop_le ok=1
+[15:42:40 +  72.6s] --- HT14 cua-gia Xoa the tu xa -> the bi tu choi; them lai tu xa -> the mo duoc
+[15:42:40 +  72.7s]   lenh cua-gia: xoa_the -> xong/da_xoa_the (server 94 ms, client 98 ms)
+[15:42:42 +  73.9s]   lenh cua-gia: them_the -> xong/da_them_the (server 101 ms, client 107 ms)
+[15:42:42 +  74.5s] DAT  HT14 cua-gia: xoa: da_xoa_the so_the 3->2; quet: tu_choi/the ma=C0:FF:EE:01 "The khong co trong danh sach" sai=1 (boot 2 stt 10); them: da_them_the so_the->3; quet: mo/the ma=C0:FF:EE:01 "The hop le" sai=0 (boot 2 stt 12)
+Tong lan nay: 14 dat / 14
+
+===== Lan chay 2026-10-12T08:42:53.709Z nhom=cuc-bo cua=cua-chinh =====
+[15:42:53 +   0.1s] SSE mo: HTTP 200
+[15:42:54 +   0.6s] Velxio: {"EXIT":32,"DAT THE 1":33,"DAT THE 2":13,"NGON 1":34,"NGON 2":35}
+[15:42:54 +   0.6s] ===== NHOM cuc-bo =====
+[15:42:54 +   0.6s] trang thai dau: cua=khoa che_do=thuong sai=0 so_the=0 muc_khoa=0 con_lai=0 hai_lop=false boot=1
+[15:42:54 +   0.6s] --- HT01 cua-chinh Quet the khong co trong danh sach -> tu choi, cong sai
+[15:42:54 +   0.9s] DAT  HT01 cua-chinh: tu_choi/the ma=DE:AD:BE:EF "The khong co trong danh sach" sai=1 (boot 1 stt 2)
+[15:42:56 +   2.8s] --- HT02 cua-chinh The master -> che do quan tri -> quet the moi -> them the
+[15:42:58 +   5.3s] DAT  HT02 cua-chinh: quan_tri/the ma=A1:B2:C3:D4 "Vao che do quan tri" sai=1 (boot 1 stt 3) -> them_the/the ma=DE:AD:BE:EF "Them the bang the master" sai=1 (boot 1 stt 4); so_the 0 -> 1
+[15:43:01 +   7.8s] --- HT03 cua-chinh Quet the dung -> mo 4 s roi tu khoa
+[15:43:05 +  12.2s] DAT  HT03 cua-chinh: mo/the ma=DE:AD:BE:EF "The hop le" sai=0 (boot 1 stt 5); trangthai cua=khoa sau 4.2 s
+[15:43:07 +  14.1s] --- HT04 cua-chinh Van tay dung (ID 1) -> mo
+[15:43:08 +  14.3s] DAT  HT04 cua-chinh: mo/van_tay ma=1 "Van tay hop le" sai=0 (boot 1 stt 6)
+[15:43:09 +  16.2s] --- HT05 cua-chinh Van tay la -> tu choi, cong sai
+[15:43:10 +  16.5s] DAT  HT05 cua-chinh: tu_choi/van_tay ma=0 "Van tay khong co trong kho" sai=1 (boot 1 stt 7)
+[15:43:12 +  18.4s] --- HT06 cua-chinh Nut Exit ben trong -> mo
+[15:43:12 +  18.7s] DAT  HT06 cua-chinh: mo/nut "Nut Exit ben trong" sai=1 (boot 1 stt 8)
+[15:43:18 +  24.9s] --- HT07 cua-chinh Sai 5 lan lien tiep -> khoa tam 30 s (muc 1) + canh bao; het 30 s tu mo khoa
+[15:43:59 +  65.4s] DAT  HT07 cua-chinh: khoa_tam/van_tay ma=0 "Sai 5 lan lien tiep, khoa 30 giay (muc 1)" sai=5 (boot 1 stt 15); canhbao=true; cua=khoa che_do=khoa_tam sai=5 so_the=1 muc_khoa=1 con_lai=30 hai_lop=false boot=1; het_khoa_tam sau 31.6 s (het_khoa_tam/he_thong "Het khoa tam 30 giay (muc 1)" sai=0 (boot 1 stt 18))
+[15:43:59 +  65.4s] DAT  HT08 cua-chinh: the dung: tu_choi/the ma=DE:AD:BE:EF "Dang khoa tam" sai=5 (boot 1 stt 16); Exit: mo/nut "Nut Exit ben trong" sai=5 (boot 1 stt 17); van khoa_tam=true
+[15:44:00 +  67.3s] --- HT09 cua-chinh Khong ai huy, sai 5 lan nua -> khoa 60 s (muc 2, tang dan)
+[15:44:11 +  78.1s] DAT  HT09 cua-chinh: khoa_tam/van_tay ma=0 "Sai 5 lan lien tiep, khoa 60 giay (muc 2)" sai=5 (boot 1 stt 24); cua=khoa che_do=khoa_tam sai=5 so_the=1 muc_khoa=2 con_lai=60 hai_lop=false boot=1
+[15:44:11 +  78.1s] --- HT10 cua-chinh Reset (khoi dong lai) trong luc khoa tam -> khoi dong xong VAN khoa
+[15:44:25 +  91.5s] DAT  HT10 cua-chinh: boot 1 -> 2: khoa_tam/he_thong "Khoi dong lai luc khoa tam: khoa lai 60 giay (muc 2)" sai=5 (boot 2 stt 2); noi lai sau 13.438 s; cua=khoa che_do=khoa_tam sai=5 so_the=1 muc_khoa=2 con_lai=53 hai_lop=false boot=2
+[15:44:25 +  91.5s] --- HT11 cua-chinh Huy khoa tam tu web (lenh ky) -> het khoa, bac khoa ve 0
+[15:44:25 +  91.7s]   lenh cua-chinh: huy_khoa_tam -> xong/da_huy_khoa_tam (server 190 ms, client 196 ms)
+[15:44:25 +  91.8s] DAT  HT11 cua-chinh: huy_khoa_tam -> xong/da_huy_khoa_tam (server 190 ms, client 196 ms); het_khoa_tam/tu_xa ma=bbd69100dffc3890 "Huy khoa tam tu xa (lenh ky)" sai=0 (boot 2 stt 3); cua=khoa che_do=thuong sai=0 so_the=1 muc_khoa=0 con_lai=0 hai_lop=false boot=2
+[15:44:27 +  93.7s] --- HT12 cua-chinh Che do 2 lop: the + van tay trong 10 s -> mo; chi the -> qua 10 s tu choi; van tay khong the -> tu choi
+[15:44:27 +  93.7s]   lenh cua-chinh: che_do_2_lop -> xong/da_doi_che_do (server 69 ms, client 77 ms)
+[15:44:51 + 117.6s]   lenh cua-chinh: che_do_2_lop -> xong/da_doi_che_do (server 94 ms, client 106 ms)
+[15:44:51 + 117.7s] DAT  HT12 cua-chinh: bat: da_doi_che_do; the mot minh mo=false; the+van tay: mo/van_tay ma=1 "Hai lop: the DE:AD:BE:EF + van tay" sai=0 (boot 2 stt 4); chi the: tu_choi/the ma=DE:AD:BE:EF "Hai lop: qua 10 s khong dat van tay" sai=1 (boot 2 stt 5) sau 10.7 s; van tay khong the: tu_choi/van_tay ma=1 "Hai lop: quet the truoc" sai=1 (boot 2 stt 6); tat: da_doi_che_do hai_lop=false
+[15:44:57 + 123.7s] --- HT13 cua-chinh Mo tu web (lenh mo ky HMAC) -> cua mo, phanhoi da_mo ky dung
+[15:44:57 + 124.0s]   lenh cua-chinh: mo -> xong/da_mo (server 201 ms, client 206 ms)
+[15:44:57 + 124.3s] DAT  HT13 cua-chinh: mo -> xong/da_mo (server 201 ms, client 206 ms); mo/tu_xa ma=6279fdf617f7b6e2 "Mo tu xa (lenh ky)" sai=0 (boot 2 stt 8); phanhoi id=6279fdf617f7b6e2 kiem=hop_le ok=1
+[15:45:03 + 130.0s] --- HT14 cua-chinh Xoa the tu xa -> the bi tu choi; them lai tu xa -> the mo duoc
+[15:45:03 + 130.1s]   lenh cua-chinh: xoa_the -> xong/da_xoa_the (server 161 ms, client 174 ms)
+[15:45:06 + 133.0s]   lenh cua-chinh: them_the -> xong/da_them_the (server 194 ms, client 198 ms)
+[15:45:07 + 133.8s] DAT  HT14 cua-chinh: xoa: da_xoa_the so_the 1->0; quet: tu_choi/the ma=DE:AD:BE:EF "The khong co trong danh sach" sai=1 (boot 2 stt 10); them: da_them_the so_the->1; quet: mo/the ma=DE:AD:BE:EF "The hop le" sai=0 (boot 2 stt 12)
+Tong lan nay: 14 dat / 14
+
+===== Lan chay 2026-10-12T08:45:20.654Z nhom=nhip,lwt,mang-gia cua=cua-gia,cua-chinh =====
+[15:45:20 +   0.1s] SSE mo: HTTP 200
+[15:45:21 +   0.6s] Velxio: {"EXIT":32,"DAT THE 1":33,"DAT THE 2":13,"NGON 1":34,"NGON 2":35}
+[15:45:21 +   0.6s] ===== NHOM nhip =====
+[15:45:21 +   0.6s] --- HT15 cua-gia Nhip (heartbeat) 60 s: trangthai moi mang nonce moi, khong can lenh
+[15:45:21 +   0.6s] --- HT15 cua-chinh Nhip (heartbeat) 60 s: trangthai moi mang nonce moi, khong can lenh
+[15:46:42 +  81.4s] DAT  HT15 cua-gia: hai trangthai lien tiep doi nonce cach 60.0 s (95930a99da170e67 -> 60b6b4ab1f2bc7ae), uptime 205 -> 265
+[15:47:12 + 112.3s] DAT  HT15 cua-chinh: hai trangthai lien tiep doi nonce cach 63.1 s (971c76c85dc7baaf -> 43210144747a2143), uptime 110 -> 170
+[15:47:12 + 112.3s] ===== NHOM lwt =====
+[15:47:12 + 112.3s] --- HT16 cua-gia Tat thiet bi gia dot ngot (kill, khong DISCONNECT) -> broker phat di chuc offline
+[15:47:14 + 113.4s] DAT  HT16 cua-gia: ketnoi=offline (di chuc) toi web sau 0.01 s; /api/he-thong ketNoi=offline; bat lai -> online sau 0.6 s
+[15:47:14 + 113.4s] ===== NHOM mang-gia =====
+[15:47:14 + 113.4s] --- HT17 cua-gia Mat mang 60 s -> offline; thao tac tai cho van chay; co mang -> online, gui bu dung gio goc, khong mat tin
+[15:48:15 + 175.0s] DAT  HT17 cua-gia: offline toi web sau 0.04 s; trong luc mat mang: dangNoi=false, hang cho 4 tin; online lai sau 60.1 s; 3 su kien den sau khi online, t goc trong luc mat mang=true (stt 2 t=15:47:16, stt 3 t=15:47:16, stt 4 t=15:47:17, online luc 15:48:14); stt boot 3 tu lan chay nay: 3 tin 2..4, thieu [], trung []
+Tong lan nay: 4 dat / 4
+
+===== Lan chay 2026-10-12T08:48:33.273Z nhom=mang-velxio cua=cua-gia,cua-chinh =====
+[15:48:33 +   0.1s] SSE mo: HTTP 200
+[15:48:33 +   0.7s] Velxio: {"EXIT":32,"DAT THE 1":33,"DAT THE 2":13,"NGON 1":34,"NGON 2":35}
+[15:48:33 +   0.7s] ===== NHOM mang-velxio =====
+[15:48:33 +   0.7s] --- HT18 cua-chinh Firmware tren Velxio mat mang (ngat mang docker) -> offline; mo tai cho; noi lai -> online, gui bu, khong mat tin
+[15:48:34 +   0.9s]   ngat mang: ma 0 
+[15:49:09 +  35.9s]   noi mang lai: ma 0 
+[15:49:33 +  59.7s] HONG HT18 cua-chinh: ngat mang luc 15:48:33; web bao offline sau 30.1 s; mo tai cho khi mat mang: Exit=true van tay=true; noi mang lai luc 15:49:09 -> online sau 7.4 s; 2 su kien gui bu dung gio goc=false (thieu, thieu); stt boot 2 tu lan chay nay: 0 tin undefined..undefined, thieu [], trung []
+Tong lan nay: 0 dat / 1
+
+===== Lan chay 2026-10-12T08:52:13.007Z nhom=mang-velxio-dai cua=cua-gia,cua-chinh =====
+[15:52:13 +   0.1s] SSE mo: HTTP 200
+[15:52:13 +   0.6s] Velxio: {"EXIT":32,"DAT THE 1":33,"DAT THE 2":13,"NGON 1":34,"NGON 2":35}
+[15:52:13 +   0.6s] ===== NHOM mang-velxio-dai =====
+[15:52:13 +   0.6s] --- HT18b cua-chinh Velxio mat mang dai: cho firmware tu phat hien mat ket noi roi moi bam -> xep hang -> noi lai gui bu, khong mat tin
+[15:52:20 +   7.2s]   ngat mang: ma 0 
+[15:53:05 +  52.5s]   web bao offline sau 45.6 s
+[15:53:05 +  52.5s]   firmware phat hien mat ket noi sau ~45.6 s: [MQTT] Dang noi TLS
+[15:53:26 +  73.6s]   noi mang lai: ma 0 
+[15:53:35 +  82.7s] HONG HT18b cua-chinh: ngat mang luc 15:52:19; web bao offline sau 45.6 s; firmware tu phat hien mat ket noi sau ~45.6 s; mo tai cho: Exit=true van tay=true; noi mang lai luc 15:53:26 (mat mang tong 67 s) -> online sau 9.2 s; 2 su kien gui bu dung gio goc=false, stt 17,18 noi tiep stt 16 da nhan truoc khi mat mang: true
+Tong lan nay: 0 dat / 1
+
+===== Lan chay 2026-10-12T08:55:42.340Z nhom=mang-velxio,mang-velxio-dai cua=cua-gia,cua-chinh =====
+[15:55:42 +   0.1s] SSE mo: HTTP 200
+[15:55:42 +   0.6s] Velxio: {"EXIT":32,"DAT THE 1":33,"DAT THE 2":13,"NGON 1":34,"NGON 2":35}
+[15:55:42 +   0.6s] ===== NHOM mang-velxio =====
+[15:55:42 +   0.6s] --- HT18 cua-chinh Velxio mat mang NGAN (ngat mang docker ~35 s), bam ngay sau khi ngat -> offline; noi lai -> online, gui bu, khong mat tin
+[15:55:49 +   6.9s]   moc truoc mat mang: stt 19; dong ho firmware lech 33.0 s so voi may nay
+[15:55:49 +   7.2s]   ngat mang: ma 0 
+[15:56:39 +  57.6s]   noi mang lai: ma 0 
+[15:57:03 +  80.7s] HONG HT18 cua-chinh: ngat mang luc 15:55:49, bam Exit + van tay 3-8 s sau do (mo tai cho: true/true); web bao offline sau 45.5 s; noi lai luc 15:56:39 -> online sau 6.0 s; nhan duoc 0/2 su kien luc mat mang; Exit sau khi co mang mang stt 22, truoc mat mang stt 19 -> MAT 2 tin; firmware in "-> nhatky" cho 2 tin TRUOC khi tu biet mat ket noi (gui vao ket noi TCP da chet, QoS 0)
+[15:57:03 +  80.7s] ===== NHOM mang-velxio-dai =====
+[15:57:07 +  84.8s] --- HT18b cua-chinh Velxio mat mang dai: cho firmware tu phat hien mat ket noi roi moi bam -> xep hang -> noi lai gui bu, khong mat tin
+[15:57:13 +  91.4s]   moc truoc mat mang: stt 23; dong ho firmware lech 37.3 s so voi may nay
+[15:57:13 +  91.6s]   ngat mang: ma 0 
+[15:59:43 + 241.6s]   web bao offline sau 45.6 s; firmware tu biet mat ket noi sau undefined s
+[16:00:05 + 262.7s]   noi mang lai: ma 0 
+[16:00:42 + 299.8s] HONG HT18b cua-chinh: ngat mang luc 15:57:13; web bao offline sau 45.6 s; firmware tu biet mat ket noi (bat dau noi lai) sau undefined s; bam Exit + van tay sau ca hai (mo tai cho: true/true); noi mang lai luc 16:00:04 (mat mang tong 171 s) -> online sau 37.2 s; 2 su kien gui bu sau khi online, dung gio goc (da tru lech dong ho firmware 37.3 s)=false; stt 24,25 noi tiep stt 23 truoc mat mang: true
+Tong lan nay: 0 dat / 2
+
+===== Lan chay 2026-10-12T09:02:14.909Z nhom=mang-velxio,mang-velxio-dai cua=cua-gia,cua-chinh =====
+[16:02:15 +   0.1s] SSE mo: HTTP 200
+[16:02:15 +   0.6s] Velxio: {"EXIT":32,"DAT THE 1":33,"DAT THE 2":13,"NGON 1":34,"NGON 2":35}
+[16:02:15 +   0.6s] ===== NHOM mang-velxio =====
+[16:02:15 +   0.6s] --- HT18 cua-chinh Velxio mat mang NGAN (ngat mang docker ~35 s), bam ngay sau khi ngat -> offline; noi lai -> online, gui bu, khong mat tin
+[16:02:21 +   7.0s]   moc truoc mat mang: stt 26; dong ho firmware lech 52.6 s so voi may nay
+[16:02:22 +   7.2s]   ngat mang: ma 0 
+[16:03:12 +  57.9s]   noi mang lai: ma 0 
+[16:03:36 +  81.6s] HONG HT18 cua-chinh: ngat mang luc 16:02:21, bam Exit + van tay 3-8 s sau do (mo tai cho: true/true); web bao offline sau 45.8 s; noi lai luc 16:03:12 -> online sau 6.5 s; nhan duoc 0/2 su kien luc mat mang; Exit sau khi co mang mang stt 29, truoc mat mang stt 26 -> MAT 2 tin; firmware in "-> nhatky" cho 2 tin TRUOC khi tu biet mat ket noi (gui vao ket noi TCP da chet, QoS 0)
+[16:03:36 +  81.6s] ===== NHOM mang-velxio-dai =====
+[16:03:40 +  85.7s] --- HT18b cua-chinh Velxio mat mang dai: cho firmware tu phat hien mat ket noi roi moi bam -> xep hang -> noi lai gui bu, khong mat tin
+[16:03:46 +  91.9s]   moc truoc mat mang: stt 30; dong ho firmware lech 56.7 s so voi may nay
+[16:03:47 +  92.1s]   ngat mang: ma 0 
+[16:04:33 + 138.1s]   web bao offline sau 46.2 s; firmware tu biet mat ket noi sau 35.6 s
+[16:04:54 + 159.2s]   noi mang lai: ma 0 
+[16:05:00 + 165.4s] DAT  HT18b cua-chinh: ngat mang luc 16:03:46; web bao offline sau 46.2 s; firmware tu biet mat ket noi (bat dau noi lai) sau 35.6 s; bam Exit + van tay sau ca hai (mo tai cho: true/true); noi mang lai luc 16:04:53 (mat mang tong 67 s) -> online sau 6.3 s; 2 su kien gui bu sau khi online, t goc (dong ho thiet bi) 16:03:34, 16:03:39 nam giua moc 16:02:44 va luc noi lai 16:03:59: true; stt 31,32 noi tiep stt 30 truoc mat mang: true
+Tong lan nay: 1 dat / 2
+
+===== Lan chay 2026-10-12T09:12:47.841Z nhom=web cua=cua-gia,cua-chinh =====
+[16:12:47 +   0.1s] SSE mo: HTTP 200
+[16:12:48 +   0.7s] Velxio: {"EXIT":32,"DAT THE 1":33,"DAT THE 2":13,"NGON 1":34,"NGON 2":35}
+[16:12:48 +   0.7s] ===== NHOM web =====
+[16:12:48 +   0.7s] --- HT19  Thong ke + nhan xet phan tich (SQL that tren SQLite)
+[16:12:48 +   0.7s] DAT  HT19 : hom nay (2026-10-12) ca nha: 145 su kien, 81 lan mo (the/van tay 21), 39 tu choi, 7 khoa tam, ty le tu choi 0.65; theo cach [{"cach":"web","soLuot":43},{"cach":"exit","soLuot":17},{"cach":"van_tay","soLuot":12},{"cach":"the","soLuot":7},{"cach":"hai_lop","soLuot":2}]; cua-chinh: 49 mo / 22 tu choi; nhan xet: [thong_tin] Giờ cao điểm | [canh_bao] Nhiều lần khóa tạm trong một ngày | [canh_bao] Tỷ lệ từ chối | [chu_y] Thời gian online — cua-chinh | [canh_bao] Thời gian online — cua-gia
+[16:12:48 +   0.7s] --- HT20  Xuat CSV nhat ky (/api/lich-su.csv)
+[16:12:48 +   0.7s] HONG HT20 : HTTP 200 text/csv; charset=utf-8; attachment; filename="nhat-ky-nhom3-a7f2.csv"; BOM=false; 890 dong du lieu (165 dong hom nay); cot: nhan_luc,cua,kenh,boot,stt,t,su_kien,cach,ma,lydo,sai; co dong "Mo tu xa" cua-chinh=true
+[16:12:48 +   0.7s] --- HT22  Tai khoan xem: doc duoc, KHONG gui lenh / doi gi duoc
+[16:12:48 +   1.0s] DAT  HT22 : GET /api/trang-thai 200 (vaiTro=xem); POST /api/lenh mo -> 403 chi_xem "Tài khoản xem chỉ được đọc"; POST /api/thiet-bi-gia -> 403; POST /api/cau-hinh -> 403
+[16:12:48 +   1.0s] --- HT23  Tab Tai lieu: danh sach + noi dung README do an
+[16:12:48 +   1.0s] DAT  HT23 : 12 tai lieu (lap-mach, wokwi, bai-1, bai-2, bai-3, bai-4, bai-5, bai-6, firmware, mqtt, broker, bao-mat); /api/tai-lieu/lap-mach -> 200, 13598 ky tu; thu doc bi-mat qua id -> 404
+[16:12:48 +   1.0s] --- HT24  Nhung Velxio vao tab Mo phong (CSP frame-ancestors), dashboard khong cho trang khac nhung
+[16:12:48 +   1.1s] DAT  HT24 : Velxio /editor/: HTTP 200, CSP "frame-ancestors 'self' http://localhost:5320 http://127.0.0.1:5320", X-Frame-Options=null; /api/he-thong velxioNhung.duoc=true (frame-ancestors cho phép http://localhost:5320), velxio.song=true 5 ms; dashboard / : X-Frame-Options=DENY, CSP "frame-ancestors 'none'"
+[16:12:48 +   1.1s] --- HT26  Lop gac /api: chua dang nhap, Origin la, thieu header rieng
+[16:12:48 +   1.1s] HONG HT26 : khong cookie -> 401; Origin http://evil.example -> 403; thieu X-Khoa-Cua -> 403; Content-Type text/plain -> 403; Sec-Fetch-Site same-site (trang o cong localhost khac) -> 403
+Tong lan nay: 4 dat / 6
+
+===== Lan chay 2026-10-12T09:13:02.311Z nhom=web cua=cua-gia,cua-chinh =====
+[16:13:02 +   0.1s] SSE mo: HTTP 200
+[16:13:02 +   0.6s] Velxio: {"EXIT":32,"DAT THE 1":33,"DAT THE 2":13,"NGON 1":34,"NGON 2":35}
+[16:13:02 +   0.6s] ===== NHOM web =====
+[16:13:02 +   0.6s] --- HT19  Thong ke + nhan xet phan tich (SQL that tren SQLite)
+[16:13:02 +   0.7s] DAT  HT19 : hom nay (2026-10-12) ca nha: 145 su kien, 81 lan mo (the/van tay 21), 39 tu choi, 7 khoa tam, ty le tu choi 0.65; theo cach [{"cach":"web","soLuot":43},{"cach":"exit","soLuot":17},{"cach":"van_tay","soLuot":12},{"cach":"the","soLuot":7},{"cach":"hai_lop","soLuot":2}]; cua-chinh: 49 mo / 22 tu choi; nhan xet: [thong_tin] Giờ cao điểm | [canh_bao] Nhiều lần khóa tạm trong một ngày | [canh_bao] Tỷ lệ từ chối | [chu_y] Thời gian online — cua-chinh | [canh_bao] Thời gian online — cua-gia
+[16:13:02 +   0.7s] --- HT20  Xuat CSV nhat ky (/api/lich-su.csv)
+[16:13:02 +   0.7s] DAT  HT20 : HTTP 200 text/csv; charset=utf-8; attachment; filename="nhat-ky-nhom3-a7f2.csv"; BOM=true; 890 dong du lieu (165 dong hom nay); cot: nhan_luc,cua,kenh,boot,stt,t,su_kien,cach,ma,lydo,sai; co dong "Mo tu xa" cua-chinh=true
+[16:13:02 +   0.7s] --- HT22  Tai khoan xem: doc duoc, KHONG gui lenh / doi gi duoc
+[16:13:03 +   0.8s] DAT  HT22 : GET /api/trang-thai 200 (vaiTro=xem); POST /api/lenh mo -> 403 chi_xem "Tài khoản xem chỉ được đọc"; POST /api/thiet-bi-gia -> 403; POST /api/cau-hinh -> 403
+[16:13:03 +   0.8s] --- HT23  Tab Tai lieu: danh sach + noi dung README do an
+[16:13:03 +   0.8s] DAT  HT23 : 12 tai lieu (lap-mach, wokwi, bai-1, bai-2, bai-3, bai-4, bai-5, bai-6, firmware, mqtt, broker, bao-mat); /api/tai-lieu/lap-mach -> 200, 13598 ky tu; thu doc bi-mat qua id -> 404
+[16:13:03 +   0.8s] --- HT24  Nhung Velxio vao tab Mo phong (CSP frame-ancestors), dashboard khong cho trang khac nhung
+[16:13:03 +   0.8s] DAT  HT24 : Velxio /editor/: HTTP 200, CSP "frame-ancestors 'self' http://localhost:5320 http://127.0.0.1:5320", X-Frame-Options=null; /api/he-thong velxioNhung.duoc=true (frame-ancestors cho phép http://localhost:5320), velxio.song=true 6 ms; dashboard / : X-Frame-Options=DENY, CSP "frame-ancestors 'none'"
+[16:13:03 +   0.8s] --- HT26  Lop gac /api: chua dang nhap, Origin la, thieu header rieng
+[16:13:03 +   0.8s] DAT  HT26 : khong cookie -> 401; Origin http://evil.example -> 403; thieu X-Khoa-Cua -> 403; Content-Type text/plain -> 403; Sec-Fetch-Site same-site (trang o cong localhost khac) -> 403
+Tong lan nay: 6 dat / 6
+
+===== Lan chay 2026-10-12T09:20:50.971Z nhom=dang-nhap cua=cua-gia,cua-chinh =====
+[16:20:51 +   0.1s] SSE mo: HTTP 200
+[16:20:51 +   0.7s] Velxio: {"EXIT":32,"DAT THE 1":33,"DAT THE 2":13,"NGON 1":34,"NGON 2":35}
+[16:20:51 +   0.7s] ===== NHOM dang-nhap =====
+[16:20:51 +   0.7s] --- HT21  Dang nhap sai 5 lan -> khoa 5 phut (ca mat khau dung cung bi tu choi); phien dang mo van dung
+[16:20:52 +   1.0s] DAT  HT21 : 5 lan sai -> [401/sai, 401/sai, 401/sai, 401/sai, 429/bi_khoa]; lan 6 mat khau DUNG -> 429 bi_khoa (con 300 s, Retry-After 300); phien quan tri dang mo GET /api/trang-thai -> 200
+Tong lan nay: 1 dat / 1
+
+===== Chay lai HT27 2026-10-12T14:19:17.051Z (vong sua 1; script ht27 trong thu muc nhap, Chromium headless, phien qua API) =====
+[21:15:53] truoc khi khoa: trangthai t=1791814513, server nhan 1791814542.1 -> dong ho ESP32 ao cham 29.1 s (uptime 550 s)
+[21:15:53] the cua truoc khi khoa: heartbeat 12 s truoc, qua nhip: false, cap nhat 12 giây trước
+[21:15:54] bam NGON 2 (van tay la) lan 1
+[21:15:56] bam NGON 2 (van tay la) lan 2
+[21:15:59] bam NGON 2 (van tay la) lan 3
+[21:16:01] bam NGON 2 (van tay la) lan 4
+[21:16:04] bam NGON 2 (van tay la) lan 5
+[21:16:04] server nhan trangthai khoa_tam: con_lai=30, muc_khoa=1, t=1791814534 (thiet bi), nhan 1791814564.2 -> lech 30.2 s
+[21:16:06] moc 1: 2.5 s sau khi server nhan -> the cua: "con 29 s" (mong doi ~28 s theo dong ho may), heartbeat 2 s truoc, qua nhip: false
+[21:16:06]   chup bang-chung/anh-kiem-thu/velxio-dong-ho-lech-dem-nguoc-dung.png (kiem lo bi mat: OK)
+[21:16:06]   chup bao-cao/anh/14-khoa-tam.png (kiem lo bi mat: OK)
+[21:16:06] khung the cua-chinh trong anh: {"x":176,"y":109,"w":400,"h":552.75}
+[21:16:19] moc 2: 15.0 s sau khi server nhan -> the cua: "con 16 s" (mong doi ~15 s theo dong ho may), heartbeat 15 s truoc, qua nhip: false
+[21:16:31] moc 3: 27.0 s sau khi server nhan -> the cua: "con 4 s" (mong doi ~3 s theo dong ho may), heartbeat 27 s truoc, qua nhip: false
+[21:16:36] firmware het khoa tam (trangthai che_do=thuong) luc 31.9 s sau khi khoa (dong ho may); giao dien dem ve 0 luc 30 s
+[21:16:37] sau khi het khoa: 33.4 s sau khi server nhan -> the cua: "con null" (mong doi ~0 s theo dong ho may), heartbeat 1 s truoc, qua nhip: false
+[21:16:37] KET LUAN HT27: DAT
+Tong lan nay: 1 dat / 1
+
+===== Bam that tren giao dien sau dang nhap (vong sua 1, 12/10 21:17; Chromium headless 1024x768, phien lay qua API, khong go mat khau vao trang; firmware nop-2.2 tren Velxio) =====
+[21:17:33] nhap dup nut Mo: nut hien "Bấm lần nữa để mở", dang cho lenh: false
+[21:17:37] sau 3,6 s: nut tro ve "Mở cửa"
+[21:17:38] bam Mo 2 lan (cach 1 s): "✓ Mở cửa: Đã mở cửada_mo (0 giây trước)" sau 0.2 s
+[21:17:56] sau 5 van tay la: the cua "còn 58 s"
+[21:17:56] nut "Huy khoa tam" hien: true
+[21:17:57] bam Huy khoa tam 1 lan: "✓ Hủy khóa tạm: Đã hủy khóa tạmda_huy_khoa_tam (0 giây trước)" sau 0.2 s
+[21:17:58] sau khi huy: con khoa tam tren the: false, nut Huy con hien: false
+[21:17:58] 1024x768: trang tran ngang: false
+Ghi chu: chua phai buoi tap voi nguoi that (kich-ban-demo.md muc 3).
+
+===== Lan chay 2026-10-12T15:48:22.814Z nhom=mang-velxio cua=cua-chinh =====
+[22:48:23 +   0.2s] SSE mo: HTTP 200
+[22:48:23 +   0.7s] Velxio: {"EXIT":32,"DAT THE 1":33,"DAT THE 2":13,"NGON 1":34,"NGON 2":35}
+[22:48:23 +   0.7s] ===== NHOM mang-velxio =====
+[22:48:23 +   0.7s] --- HT18 cua-chinh Velxio mat mang NGAN (ngat mang docker), bam ngay sau khi ngat -> offline; noi lai -> online, firmware gui lai tin cua khoang mu, khong mat, khong trung (3 lan)
+[22:48:25 +   3.0s]   moc truoc mat mang: stt 2; dong ho firmware lech 0.7 s so voi may nay
+[22:48:26 +   3.4s]   [lan 1] ngat mang: ma 0 
+[22:49:17 +  54.5s]   [lan 1] noi mang lai: ma 0 
+[22:49:38 +  75.4s]   lan 1: ngat 22:48:25, Exit + van tay 3-8 s sau (mo tai cho true/true); firmware in "-> nhatky" cho 1 tin truoc khi tu biet mat ket noi; web offline sau 46.3 s; noi lai 22:49:17 -> online sau 17.1 s; firmware gui lai 4 tin (Mat ket noi MQTT: 5 tin nhatky/canhbao gui trong 75 s cuoi co the chua toi -> gui lai khi noi lai); nhan 2/2 su kien luc mat mang (gui_lai true/true), dung gio goc true; Exit sau khi co mang stt 5, moc truoc mat mang stt 2 -> MAT 0 tin; moi stt 3..5 toi SSE dung 1 lan va ban gui lai cua moc bi bo: true; SQLite moi stt 2..5 dung 1 dong: false
+[22:49:45 +  82.7s]   moc truoc mat mang: stt 6; dong ho firmware lech 5.4 s so voi may nay
+[22:49:45 +  83.0s]   [lan 2] ngat mang: ma 0 
+[22:50:37 + 134.6s]   [lan 2] noi mang lai: ma 0 
+[22:50:56 + 153.6s]   lan 2: ngat 22:49:45, Exit + van tay 3-8 s sau (mo tai cho true/true); firmware in "-> nhatky" cho 2 tin truoc khi tu biet mat ket noi; web offline sau 46.7 s; noi lai 22:50:37 -> online sau 15.1 s; firmware gui lai 8 tin (Mat ket noi MQTT: 9 tin nhatky/canhbao gui trong 75 s cuoi co the chua toi -> gui lai khi noi lai); nhan 2/2 su kien luc mat mang (gui_lai true/true), dung gio goc true; Exit sau khi co mang stt 9, moc truoc mat mang stt 6 -> MAT 0 tin; moi stt 7..9 toi SSE dung 1 lan va ban gui lai cua moc bi bo: true; SQLite moi stt 6..9 dung 1 dong: false
+[22:51:03 + 160.9s]   moc truoc mat mang: stt 10; dong ho firmware lech 10.5 s so voi may nay
+[22:51:03 + 161.2s]   [lan 3] ngat mang: ma 0 
+[22:51:55 + 212.4s]   [lan 3] noi mang lai: ma 0 
+[22:52:17 + 234.9s]   lan 3: ngat 22:51:03, Exit + van tay 3-8 s sau (mo tai cho true/true); firmware in "-> nhatky" cho 2 tin truoc khi tu biet mat ket noi; web offline sau 46.4 s; noi lai 22:51:55 -> online sau 18.4 s; firmware gui lai 12 tin (Mat ket noi MQTT: 13 tin nhatky/canhbao gui trong 75 s cuoi co the chua toi -> gui lai khi noi lai); nhan 2/2 su kien luc mat mang (gui_lai true/true), dung gio goc true; Exit sau khi co mang stt 13, moc truoc mat mang stt 10 -> MAT 0 tin; moi stt 11..13 toi SSE dung 1 lan va ban gui lai cua moc bi bo: true; SQLite moi stt 10..13 dung 1 dong: false
+[22:52:22 + 239.9s] HONG HT18 cua-chinh: 0/3 lan dat, tong mat 0 tin. lan 1: ngat 22:48:25, Exit + van tay 3-8 s sau (mo tai cho true/true); firmware in "-> nhatky" cho 1 tin truoc khi tu biet mat ket noi; web offline sau 46.3 s; noi lai 22:49:17 -> online sau 17.1 s; firmware gui lai 4 tin (Mat ket noi MQTT: 5 tin nhatky/canhbao gui trong 75 s cuoi co the chua toi -> gui lai khi noi lai); nhan 2/2 su kien luc mat mang (gui_lai true/true), dung gio goc true; Exit sau khi co mang stt 5, moc truoc mat mang stt 2 -> MAT 0 tin; moi stt 3..5 toi SSE dung 1 lan va ban gui lai cua moc bi bo: true; SQLite moi stt 2..5 dung 1 dong: false || lan 2: ngat 22:49:45, Exit + van tay 3-8 s sau (mo tai cho true/true); firmware in "-> nhatky" cho 2 tin truoc khi tu biet mat ket noi; web offline sau 46.7 s; noi lai 22:50:37 -> online sau 15.1 s; firmware gui lai 8 tin (Mat ket noi MQTT: 9 tin nhatky/canhbao gui trong 75 s cuoi co the chua toi -> gui lai khi noi lai); nhan 2/2 su kien luc mat mang (gui_lai true/true), dung gio goc true; Exit sau khi co mang stt 9, moc truoc mat mang stt 6 -> MAT 0 tin; moi stt 7..9 toi SSE dung 1 lan va ban gui lai cua moc bi bo: true; SQLite moi stt 6..9 dung 1 dong: false || lan 3: ngat 22:51:03, Exit + van tay 3-8 s sau (mo tai cho true/true); firmware in "-> nhatky" cho 2 tin truoc khi tu biet mat ket noi; web offline sau 46.4 s; noi lai 22:51:55 -> online sau 18.4 s; firmware gui lai 12 tin (Mat ket noi MQTT: 13 tin nhatky/canhbao gui trong 75 s cuoi co the chua toi -> gui lai khi noi lai); nhan 2/2 su kien luc mat mang (gui_lai true/true), dung gio goc true; Exit sau khi co mang stt 13, moc truoc mat mang stt 10 -> MAT 0 tin; moi stt 11..13 toi SSE dung 1 lan va ban gui lai cua moc bi bo: true; SQLite moi stt 10..13 dung 1 dong: false
+[22:52:27 + 244.9s] --- HT28 cua-chinh Phat hien mat tin: trong khoang mu bam Exit 20 lan (> 16 o vong dem gui lai) -> cac tin cu nhat mat that; server thay stt nhay coc, cac tin con lai toi bang ban gui lai
+[22:52:29 + 247.2s]   moc truoc mat mang: stt 14; dong ho firmware lech 16.0 s so voi may nay
+[22:52:30 + 247.6s]   ngat mang: ma 0 
+[22:53:20 + 297.2s]   noi mang lai: ma 0 
+[22:53:50 + 327.2s] HONG HT28 cua-chinh: ngat 22:52:29; bam Exit 20 lan trong 25.7 s; firmware "gui" 19 nhatky vao ket noi chet (stt 15..33) roi moi biet: "Mat ket noi MQTT: 16 tin nhatky/canhbao gui trong 75 s cuoi co the chua toi -> gui lai khi noi lai"; noi lai -> online sau 20.4 s; server thieu stt [] (ky vong 3 tin cu nhat [15,16,17]: false); Exit sau khi co mang stt 35. Giao dien: dong "Thieu tin nhat ky stt undefined-undefined" (xem anh)
+Tong lan nay: 0 dat / 2
+
+===== Lan chay 2026-10-12T15:55:03.059Z nhom=mang-velxio cua=cua-chinh =====
+[22:55:03 +   0.2s] SSE mo: HTTP 200
+[22:55:03 +   0.7s] Velxio: {"EXIT":32,"DAT THE 1":33,"DAT THE 2":13,"NGON 1":34,"NGON 2":35}
+[22:55:03 +   0.7s] ===== NHOM mang-velxio =====
+[22:55:03 +   0.7s] --- HT18 cua-chinh Velxio mat mang NGAN (ngat mang docker), bam ngay sau khi ngat -> offline; noi lai -> online, firmware gui lai tin cua khoang mu, khong mat, khong trung (3 lan)
+[22:55:06 +   3.0s]   moc truoc mat mang: stt 36; dong ho firmware lech 25.9 s so voi may nay
+[22:55:06 +   3.3s]   [lan 1] ngat mang: ma 0 
+[22:55:58 +  55.0s]   [lan 1] noi mang lai: ma 0 
+[22:56:22 +  79.7s]   lan 1: ngat 22:55:06, Exit + van tay 3-8 s sau (mo tai cho true/true); firmware in "-> nhatky" cho 2 tin truoc khi tu biet mat ket noi; web offline sau 46.8 s; noi lai 22:55:57 -> online sau 20.9 s; firmware gui lai 3 tin (Mat ket noi MQTT: 3 tin nhatky/canhbao gui trong 75 s cuoi co the chua toi -> gui lai khi noi lai); nhan 2/2 su kien luc mat mang (gui_lai true/true), dung gio goc true; Exit sau khi co mang stt 39, moc truoc mat mang stt 36 -> MAT 0 tin; moi stt 37..39 toi SSE dung 1 lan va ban gui lai cua moc bi bo: true; SQLite moi stt 36..39 dung 1 dong: true
+[22:56:30 +  87.0s]   moc truoc mat mang: stt 40; dong ho firmware lech 31.9 s so voi may nay
+[22:56:30 +  87.4s]   [lan 2] ngat mang: ma 0 
+[22:57:22 + 139.4s]   [lan 2] noi mang lai: ma 0 
+[22:57:41 + 158.6s]   lan 2: ngat 22:56:30, Exit + van tay 3-8 s sau (mo tai cho true/true); firmware in "-> nhatky" cho 2 tin truoc khi tu biet mat ket noi; web offline sau 47.1 s; noi lai 22:57:22 -> online sau 15.3 s; firmware gui lai 7 tin (Mat ket noi MQTT: 7 tin nhatky/canhbao gui trong 75 s cuoi co the chua toi -> gui lai khi noi lai); nhan 2/2 su kien luc mat mang (gui_lai true/true), dung gio goc true; Exit sau khi co mang stt 43, moc truoc mat mang stt 40 -> MAT 0 tin; moi stt 41..43 toi SSE dung 1 lan va ban gui lai cua moc bi bo: true; SQLite moi stt 40..43 dung 1 dong: true
+[22:57:48 + 165.9s]   moc truoc mat mang: stt 44; dong ho firmware lech 36.8 s so voi may nay
+[22:57:49 + 166.2s]   [lan 3] ngat mang: ma 0 
+[22:58:40 + 217.4s]   [lan 3] noi mang lai: ma 0 
+[22:59:00 + 237.6s]   lan 3: ngat 22:57:48, Exit + van tay 3-8 s sau (mo tai cho true/true); firmware in "-> nhatky" cho 2 tin truoc khi tu biet mat ket noi; web offline sau 46.3 s; noi lai 22:58:40 -> online sau 16.1 s; firmware gui lai 11 tin (Mat ket noi MQTT: 11 tin nhatky/canhbao gui trong 75 s cuoi co the chua toi -> gui lai khi noi lai); nhan 2/2 su kien luc mat mang (gui_lai true/true), dung gio goc true; Exit sau khi co mang stt 47, moc truoc mat mang stt 44 -> MAT 0 tin; moi stt 45..47 toi SSE dung 1 lan va ban gui lai cua moc bi bo: true; SQLite moi stt 44..47 dung 1 dong: true
+[22:59:05 + 242.6s] DAT  HT18 cua-chinh: 3/3 lan dat, tong mat 0 tin. lan 1: ngat 22:55:06, Exit + van tay 3-8 s sau (mo tai cho true/true); firmware in "-> nhatky" cho 2 tin truoc khi tu biet mat ket noi; web offline sau 46.8 s; noi lai 22:55:57 -> online sau 20.9 s; firmware gui lai 3 tin (Mat ket noi MQTT: 3 tin nhatky/canhbao gui trong 75 s cuoi co the chua toi -> gui lai khi noi lai); nhan 2/2 su kien luc mat mang (gui_lai true/true), dung gio goc true; Exit sau khi co mang stt 39, moc truoc mat mang stt 36 -> MAT 0 tin; moi stt 37..39 toi SSE dung 1 lan va ban gui lai cua moc bi bo: true; SQLite moi stt 36..39 dung 1 dong: true || lan 2: ngat 22:56:30, Exit + van tay 3-8 s sau (mo tai cho true/true); firmware in "-> nhatky" cho 2 tin truoc khi tu biet mat ket noi; web offline sau 47.1 s; noi lai 22:57:22 -> online sau 15.3 s; firmware gui lai 7 tin (Mat ket noi MQTT: 7 tin nhatky/canhbao gui trong 75 s cuoi co the chua toi -> gui lai khi noi lai); nhan 2/2 su kien luc mat mang (gui_lai true/true), dung gio goc true; Exit sau khi co mang stt 43, moc truoc mat mang stt 40 -> MAT 0 tin; moi stt 41..43 toi SSE dung 1 lan va ban gui lai cua moc bi bo: true; SQLite moi stt 40..43 dung 1 dong: true || lan 3: ngat 22:57:48, Exit + van tay 3-8 s sau (mo tai cho true/true); firmware in "-> nhatky" cho 2 tin truoc khi tu biet mat ket noi; web offline sau 46.3 s; noi lai 22:58:40 -> online sau 16.1 s; firmware gui lai 11 tin (Mat ket noi MQTT: 11 tin nhatky/canhbao gui trong 75 s cuoi co the chua toi -> gui lai khi noi lai); nhan 2/2 su kien luc mat mang (gui_lai true/true), dung gio goc true; Exit sau khi co mang stt 47, moc truoc mat mang stt 44 -> MAT 0 tin; moi stt 45..47 toi SSE dung 1 lan va ban gui lai cua moc bi bo: true; SQLite moi stt 44..47 dung 1 dong: true
+[22:59:10 + 247.6s] --- HT28 cua-chinh Phat hien mat tin: trong khoang mu bam Exit 20 lan (> 16 o vong dem gui lai) -> cac tin cu nhat mat that; server thay stt nhay coc, cac tin con lai toi bang ban gui lai
+[22:59:12 + 249.8s]   moc truoc mat mang: stt 48; dong ho firmware lech 41.8 s so voi may nay
+[22:59:13 + 250.2s]   ngat mang: ma 0 
+[23:00:02 + 299.7s]   noi mang lai: ma 0 
+[23:00:27 + 324.4s] DAT  HT28 cua-chinh: ngat 22:59:12; bam Exit 20 lan trong 25.6 s (moc truoc mat mang stt 48); firmware tu biet mat ket noi: "Mat ket noi MQTT: 16 tin nhatky/canhbao gui trong 75 s cuoi co the chua toi -> gui lai khi noi lai"; noi lai -> online sau 15.1 s; 20 su kien trong khoang mu (stt 49..68), server nhan 16 ban gui lai (stt 53..68); server thieu stt [49,50,51,52] = 4 tin cu nhat [49,50,51,52]: true; Exit sau khi co mang stt 69. Giao dien: "Thieu tin nhat ky stt 49–52"
+Tong lan nay: 2 dat / 2

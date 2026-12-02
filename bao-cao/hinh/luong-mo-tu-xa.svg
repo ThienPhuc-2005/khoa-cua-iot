@@ -1,0 +1,99 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1100" height="800" viewBox="0 0 1100 800" role="img" aria-labelledby="tieu-de mo-ta">
+  <title id="tieu-de">Luồng mở cửa từ web có ký (sơ đồ tuần tự)</title>
+  <desc id="mo-ta">Trình duyệt gửi POST /api/lenh; server kiểm phiên, quyền ký, sổ nonce rồi ký HMAC-SHA256; broker kiểm ACL và chuyển lệnh; ESP32 kiểm 10 bước, đổi nonce, mở cửa, gửi phanhoi có ký; server kiểm chữ ký phanhoi, kết luận và báo trình duyệt qua SSE.</desc>
+  <defs>
+    <marker id="mDo" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto"><path d="M0,0 L10,5 L0,10 z" fill="#C62828"/></marker>
+    <marker id="mXanh" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto"><path d="M0,0 L10,5 L0,10 z" fill="#1F5FBF"/></marker>
+    <marker id="mXam" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto"><path d="M0,0 L10,5 L0,10 z" fill="#555555"/></marker>
+  </defs>
+  <rect x="0" y="0" width="1100" height="800" fill="#FFFFFF"/>
+  <g font-family="Segoe UI, Arial, Helvetica, sans-serif" fill="#1F2328">
+    <text x="550" y="32" text-anchor="middle" font-size="19" font-weight="700">Luồng mở cửa từ web có ký — dịch vụ điều khiển (giao thức v2)</text>
+    <text x="550" y="54" text-anchor="middle" font-size="12.5" fill="#555555">Xám: HTTP / SSE nội bộ · Đỏ: lệnh đi xuống (QoS 1, không retain) · Xanh: tin đi lên (QoS 0) · mọi chặng MQTT qua TLS</text>
+
+    <!-- Dau cot -->
+    <rect x="40" y="72" width="170" height="46" rx="6" fill="#F1EAFB" stroke="#6A3FA0" stroke-width="1.6"/>
+    <text x="125" y="92" text-anchor="middle" font-size="13.5" font-weight="700" fill="#4A2A78">Trình duyệt</text>
+    <text x="125" y="109" text-anchor="middle" font-size="11.5">người dùng đã đăng nhập</text>
+    <rect x="300" y="72" width="190" height="46" rx="6" fill="#E8F5E9" stroke="#2E7D32" stroke-width="1.6"/>
+    <text x="395" y="92" text-anchor="middle" font-size="13.5" font-weight="700" fill="#1B5E20">Server Node</text>
+    <text x="395" y="109" text-anchor="middle" font-size="11.5">tài khoản may-chu, giữ K_goc</text>
+    <rect x="590" y="72" width="190" height="46" rx="6" fill="#FFF4E5" stroke="#E07B00" stroke-width="1.6"/>
+    <text x="685" y="92" text-anchor="middle" font-size="13.5" font-weight="700" fill="#9A5200">Broker Mosquitto</text>
+    <text x="685" y="109" text-anchor="middle" font-size="11.5">TLS :8883, tài khoản + ACL</text>
+    <rect x="870" y="72" width="190" height="46" rx="6" fill="#EAF1FB" stroke="#2B5C9E" stroke-width="1.6"/>
+    <text x="965" y="92" text-anchor="middle" font-size="13.5" font-weight="700" fill="#1D3F6E">ESP32 (cua-chinh)</text>
+    <text x="965" y="109" text-anchor="middle" font-size="11.5">chỉ giữ K_cua của nó</text>
+
+    <!-- Duong doi -->
+    <g stroke="#8C959F" stroke-width="1.2" stroke-dasharray="5 4">
+      <line x1="125" y1="118" x2="125" y2="720"/>
+      <line x1="395" y1="118" x2="395" y2="720"/>
+      <line x1="685" y1="118" x2="685" y2="720"/>
+      <line x1="965" y1="118" x2="965" y2="720"/>
+    </g>
+
+    <!-- 1 -->
+    <line x1="125" y1="150" x2="391" y2="150" stroke="#555555" stroke-width="2" marker-end="url(#mXam)"/>
+    <text x="258" y="142" text-anchor="middle" font-size="12">(1) POST /api/lenh {cua, lenh: "mo"}</text>
+    <text x="258" y="166" text-anchor="middle" font-size="11" fill="#555555">cookie phiên, Origin, X-Khoa-Cua, JSON</text>
+
+    <!-- 2 -->
+    <rect x="404" y="178" width="270" height="62" rx="5" fill="#F3FAF3" stroke="#2E7D32"/>
+    <text x="414" y="196" font-size="12">(2) lớp gác + phiên (vai trò quản trị)</text>
+    <text x="414" y="213" font-size="12">conGiu(): còn giữ quyền ký (luật 10)</text>
+    <text x="414" y="230" font-size="12">choKy(nonce) = "duoc" (luật 2, 8, 9)</text>
+
+    <!-- 3 -->
+    <rect x="404" y="250" width="270" height="44" rx="5" fill="#F3FAF3" stroke="#2E7D32"/>
+    <text x="414" y="268" font-size="12">(3) ky = HMAC-SHA256(K_cua,</text>
+    <text x="414" y="285" font-size="12">  "v1|nha|cua|id|mo|nonce|"); ghi(nonce)</text>
+
+    <!-- 4 -->
+    <line x1="395" y1="318" x2="681" y2="318" stroke="#C62828" stroke-width="2.2" marker-end="url(#mDo)"/>
+    <text x="540" y="310" text-anchor="middle" font-size="12">(4) PUBLISH …/cua-chinh/lenh, QoS 1</text>
+    <text x="540" y="334" text-anchor="middle" font-size="11" fill="#555555">{id, lenh, nonce, ky} — không retain</text>
+
+    <!-- 5 -->
+    <rect x="694" y="344" width="160" height="40" rx="5" fill="#FFF8EE" stroke="#E07B00"/>
+    <text x="704" y="361" font-size="12">(5) ACL: may-chu được</text>
+    <text x="704" y="377" font-size="12">ghi khoacua/&lt;nha&gt;/+/lenh</text>
+
+    <!-- 6 -->
+    <line x1="685" y1="404" x2="961" y2="404" stroke="#C62828" stroke-width="2.2" marker-end="url(#mDo)"/>
+    <text x="823" y="396" text-anchor="middle" font-size="12">(6) chuyển lenh cho cua-chinh</text>
+
+    <!-- 7 -->
+    <rect x="752" y="416" width="200" height="118" rx="5" fill="#F2F6FC" stroke="#2B5C9E"/>
+    <text x="762" y="434" font-size="12" font-weight="700">(7) kiểm 10 bước trong loop()</text>
+    <text x="762" y="452" font-size="11.5">dạng JSON → trùng id → lệnh</text>
+    <text x="762" y="469" font-size="11.5">→ trường lạ → tham số</text>
+    <text x="762" y="486" font-size="11.5">→ chữ ký (so hằng định) → nonce</text>
+    <text x="762" y="505" font-size="11.5" font-weight="700">(8) hợp lệ: đổi nonce NGAY</text>
+    <text x="762" y="522" font-size="11.5">→ chưa quá 8 s → mở relay 4 s</text>
+
+    <!-- 9 -->
+    <line x1="965" y1="560" x2="689" y2="560" stroke="#1F5FBF" stroke-width="2.2" marker-end="url(#mXanh)"/>
+    <text x="827" y="552" text-anchor="middle" font-size="12">(9) phanhoi {id, ok, "da_mo", nonce_moi, ky}</text>
+    <text x="827" y="576" text-anchor="middle" font-size="11" fill="#555555">+ trangthai (nonce mới) + nhatky mo / tu_xa</text>
+
+    <!-- 10 -->
+    <line x1="685" y1="598" x2="399" y2="598" stroke="#1F5FBF" stroke-width="2.2" marker-end="url(#mXanh)"/>
+    <text x="540" y="590" text-anchor="middle" font-size="12">(10) chuyển cho may-chu (ACL đọc)</text>
+
+    <!-- 11 -->
+    <rect x="404" y="610" width="270" height="44" rx="5" fill="#F3FAF3" stroke="#2E7D32"/>
+    <text x="414" y="628" font-size="12">(11) kiemPhanHoi() → ketLuanPhanHoi() = xong</text>
+    <text x="414" y="645" font-size="12">thay(nonce_moi) · ghi SQLite (lenh_gui, phanhoi)</text>
+
+    <!-- 12 -->
+    <line x1="395" y1="680" x2="129" y2="680" stroke="#555555" stroke-width="2" marker-end="url(#mXam)"/>
+    <text x="262" y="672" text-anchor="middle" font-size="12">(12) trả HTTP + SSE "lenh": ✓ Đã mở cửa</text>
+    <text x="262" y="696" text-anchor="middle" font-size="11" fill="#555555">đo n = 20: trung vị 152,5 ms, p95 188,4 ms</text>
+
+    <!-- Chu thich -->
+    <rect x="40" y="730" width="1020" height="56" rx="8" fill="#FDECEC" stroke="#C62828" stroke-width="1.2"/>
+    <text x="58" y="753" font-size="12.5"><tspan font-weight="700">Gặp nonce_cu:</tspan> server đóng lệnh, báo "chưa chắc cửa đã làm hay chưa", ghi nhật ký bảo mật và KHÔNG BAO GIỜ tự ký lại.</text>
+    <text x="58" y="773" font-size="12.5"><tspan font-weight="700">Gặp ky_sai / sai_dinh_dang mang trùng id:</tspan> coi là tin rác của kẻ khác (nghi_gia), không đóng lệnh đang chờ; chờ tối đa 10 s.</text>
+  </g>
+</svg>

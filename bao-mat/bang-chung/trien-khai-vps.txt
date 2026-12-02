@@ -1,0 +1,49 @@
+﻿=== KIEM CHUNG TRIEN KHAI VPS (https://khoa.thienphuc.tech) ===
+Thoi diem: 2026-12-02 08:10:49 +07:00
+
+--- 1. Trang thai dich vu, RAM va cong tren VPS ---
+active
+active
+active
+               total        used        free      shared  buff/cache   available
+Mem:           954Mi       507Mi        72Mi       4.5Mi       547Mi       446Mi
+Swap:          2.0Gi        36Mi       2.0Gi
+LISTEN 0      511          0.0.0.0:443        0.0.0.0:*                                           
+LISTEN 0      511        127.0.0.1:5320       0.0.0.0:*                                           
+LISTEN 0      100          0.0.0.0:8883       0.0.0.0:*                                           
+LISTEN 0      511          0.0.0.0:80         0.0.0.0:*                                           
+LISTEN 0      511             [::]:443           [::]:*                                           
+LISTEN 0      511             [::]:80            [::]:*                                           
+--- log khoacua-web (12 dong cuoi) ---
+Dec 02 01:09:44 free-amd-runner systemd[1]: Started khoacua-web.service - Khoa Cua IoT — Web App + MQTT Gateway + SQLite Recorder.
+Dec 02 01:09:44 free-amd-runner systemd[1]: Stopping khoacua-web.service - Khoa Cua IoT — Web App + MQTT Gateway + SQLite Recorder...
+Dec 02 01:09:44 free-amd-runner systemd[1]: khoacua-web.service: Deactivated successfully.
+Dec 02 01:09:44 free-amd-runner systemd[1]: Stopped khoacua-web.service - Khoa Cua IoT — Web App + MQTT Gateway + SQLite Recorder.
+Dec 02 01:09:45 free-amd-runner systemd[1]: Started khoacua-web.service - Khoa Cua IoT — Web App + MQTT Gateway + SQLite Recorder.
+Dec 02 01:09:48 free-amd-runner tsx[813491]: [may-chu] bat: nha nhom3-a7f2, che do rieng, 2 cua, du lieu /var/lib/khoacua/du-lieu
+Dec 02 01:09:48 free-amd-runner tsx[813491]: (node:813491) ExperimentalWarning: SQLite is an experimental feature and might change at any time
+Dec 02 01:09:48 free-amd-runner tsx[813491]: (Use `node --trace-warnings ...` to show where the warning was created)
+Dec 02 01:09:48 free-amd-runner tsx[813491]: [server] dang chay doc lap tai http://127.0.0.1:5320 (origin_tu_xa: https://khoa.thienphuc.tech)
+Dec 02 01:09:48 free-amd-runner tsx[813491]: [may-chu] mqtt: da noi mqtts://127.0.0.1:8883 (TLS, tài khoản may-chu), nghe khoacua/nhom3-a7f2/+/#
+--- thu MQTT an danh vao 127.0.0.1:8883 ---
+Connection error: Connection Refused: not authorised.
+Error: The connection was refused.
+
+--- 2. Kiem tu ngoai Internet (Windows -> https://khoa.thienphuc.tech) ---
+HTTP/1.1 301 Moved Permanently
+Location: https://khoa.thienphuc.tech/
+--- HTTPS headers ---
+HTTP/1.1 200 OK
+X-Frame-Options: DENY
+Content-Security-Policy: frame-ancestors 'none'
+X-Content-Type-Options: nosniff
+Strict-Transport-Security: max-age=31536000
+--- GET /api/trang-thai-dang-nhap ---
+{"daCoMatKhau":false,"coTaiKhoanXem":false,"dangNhap":false,"vaiTro":null,"hetHan":null}
+
+--- POST CSRF Origin la -> phai 403 ---
+HTTP 403
+
+--- GET /api/he-thong chua dang nhap -> phai 401 ---
+HTTP 401
+

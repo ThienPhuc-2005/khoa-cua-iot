@@ -1,0 +1,36 @@
+BẰNG CHỨNG — CỔNG ĐIỀU KHIỂN CỦA wokwi/chay-velxio.py (--dieu-khien) CHẶN YÊU CẦU TỪ TRANG WEB (CSRF, DNS rebinding)
+Chạy 2026-10-12 ~21:14 (+07), sau vòng sửa 1. Không chứa mật khẩu / khóa.
+
+Lỗi trước khi sửa: cổng nghe 127.0.0.1 nhưng không kiểm header nào, POST đọc JSON bất kể Content-Type. Một trang web
+bất kỳ mở trong trình duyệt của máy đang chạy thử gửi được fetch('http://127.0.0.1:8799/buoc', {method:'POST',
+mode:'no-cors', body:'[{"serial":"xoathe\n"}]'}) — simple request, không preflight: gõ lệnh Serial, đặt mức chân
+GPIO (nút Exit -> cửa ảo mở), gọi /dung; nhờ DNS rebinding còn đọc được /serial. Tác động chỉ trên mô phỏng (launcher
+không dùng cổng này, chỉ script kiểm thử).
+
+Sửa: _boc() trả 403 khi Host khác 127.0.0.1:<cổng> / localhost:<cổng>, khi có header Origin (trình duyệt luôn gửi
+với POST, kể cả no-cors), hoặc POST không có Content-Type application/json (POST JSON từ trang khác cổng lại cần
+preflight OPTIONS — runner không trả lời OPTIONS). api.mjs / thu-dau-cuoi.ts (Node fetch: không gửi Origin, Host đúng,
+POST kèm application/json) không phải sửa.
+
+1. Runner ĐANG CHẠY firmware bản nộp (python chay-velxio.py ../firmware-ban-nop --giay 2700 --dieu-khien 8799):
+  GET /trang-thai nhu api.mjs (doi chung)                                -> 200 pha=chay reboot=0
+  POST /buoc JSON nhu api.mjs (buoc 'cho' vo hai, doi chung)             -> 200 {"ok":true,"ket_qua":[{"khop":false}]}
+  POST /buoc no-cors cua trang web (text/plain + Origin) - gui 'xoathe'  -> 403 {"loi": "yeu cau tu trang web (co header Origin) bi chan"}
+  POST /buoc text/plain khong Origin - nhan nut Exit (chan 32)           -> 403 {"loi": "POST phai co Content-Type: application/json"}
+  POST /dung JSON + Origin null (iframe sandbox / file://)               -> 403 {"loi": "yeu cau tu trang web (co header Origin) bi chan"}
+  GET /serial voi Host trang-la.example (DNS rebinding)                  -> 403 {"loi": "Host la (trang-la.example:8799): chi nhan 127.0.0.1:8799 hoac
+  GET /trang-thai sau cac lan bi chan (runner van chay)                  -> 200 pha=chay reboot=0
+   Serial của firmware trong lúc đó: không có dòng nào của lệnh xoathe / nút Exit (yêu cầu bị chặn trước khi tới ESP32).
+
+2. Phiên giả (mo_dieu_khien() của chính script, không cần Velxio), đủ các kiểu yêu cầu:
+  GET /trang-thai (như api.mjs)                              -> 200
+  GET /serial?tu=0 (như api.mjs)                             -> 200
+  POST /buoc JSON (như api.mjs, ESP32 chưa chạy)             -> 409 ESP32 chua chay (pha bien_dich)
+  POST /buoc text/plain (no-cors của trang web)              -> 403 POST phai co Content-Type: application/json
+  POST /buoc JSON + Origin http://evil.example               -> 403 yeu cau tu trang web (co header Origin) bi chan
+  POST /dung + Origin null + text/plain                      -> 403 yeu cau tu trang web (co header Origin) bi chan
+  GET /serial + Origin (fetch cors từ trang)                 -> 403 yeu cau tu trang web (co header Origin) bi chan
+  GET /serial + Host evil.example:PORT (DNS rebinding)       -> 403 Host la (evil.example:18798)
+  GET /serial + Host 127.0.0.1 (thiếu cổng)                  -> 403 Host la (127.0.0.1)
+  GET /mach + Host localhost:PORT                            -> 200
+  POST /dung JSON hợp lệ                                     -> 200 (phiên giả dừng)

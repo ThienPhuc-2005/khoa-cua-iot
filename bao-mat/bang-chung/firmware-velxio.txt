@@ -1,0 +1,397 @@
+BẰNG CHỨNG — FIRMWARE BẢN NỘP TRÊN VELXIO (giai đoạn C, sau sửa phản biện vòng 2)
+================================================================================
+Ngày chạy: 2026-10-12. Máy: WSL Ubuntu 24.04, Velxio tự host (QEMU ESP32, arduino-esp32 3.3.10,
+mbedTLS 3.6.5), broker riêng Mosquitto TLS (khoa-cua/broker/). Cửa: cua-chinh, nhà nhom3-a7f2.
+Khóa thật KHÔNG in ra; chỉ in "dấu K_cua" = 8 hex đầu SHA-256(K_cua) = 04f01e1d (so với tao-cau-hinh.py).
+Mục 1-7: lần chạy trên bản nop-2.1 (bản Velxio chạy CPU 240 MHz — xem 11.4). Mục 8: các lỗi phản biện vòng
+1 đã sửa, mỗi lỗi một phép thử chạy được trên Velxio, có số "trước sửa" khi tái hiện được. Mục 9: panic của
+Velxio. Mục 10: chạy ngâm (bản nop-2.0). Mục 11: các lỗi phản biện vòng 2 đã sửa, có phép thử trước/sau.
+Mục 12: bản nộp HIỆN TẠI nop-2.2 (sketch.ino = nop-2.1 + watchdog loop()): chạy lại tukiem 52/52, đầu-cuối
+18/18, chạy thường không reset oan (hai lần), thử treo.
+
+Cách tái hiện (hai cửa sổ):
+  1) cd khoa-cua/wokwi
+     python chay-velxio.py ../firmware-ban-nop --giay 1000 --dieu-khien 8799 --log fw.log
+  2) cd khoa-cua/dashboard
+     npx tsx ../firmware-ban-nop/thu-dau-cuoi.ts --dieu-khien http://127.0.0.1:8799 --do-tre 20 --ra kq.json
+Runner cắm chip tự viết (RC522 SPI + AS608 UART) và lái nút/Serial; script phía server nối broker
+127.0.0.1:8883 bằng tài khoản may-chu, ký lệnh bằng dashboard/may-chu/ky-lenh.ts, đóng vai kẻ tấn công
+bằng tài khoản ke-tan-cong (mô hình B). Các script thử riêng của mục 8-10 (thu-noi-lai.ts, thu-ketnoi.ts,
+thu-van-tay.ts, thu-ngam.ts, va-thu.py) nằm trong scratchpad phiên sửa lỗi, không commit; số liệu chép ở đây.
+
+------------------------------------------------------------------
+1. BIÊN DỊCH SẠCH + CẮM CHIP
+------------------------------------------------------------------
+[chay-velxio] biên dịch xong 7 s, ảnh flash 1051 KB, has_wifi=True
+[chay-velxio] chip rc522: biên dịch xong 0.1 s, WASM 49 KB
+[chay-velxio] chip as608: biên dịch xong 0.1 s, WASM 30 KB
+[chip] [as608] san sang. Suc chua 300, 1 mau trong kho (ngon 1 -> ID 1, ngon 2 -> ID 0)
+[VAN TAY] Suc chua cam bien 300 mau -> dung ID 1..299          (getParameters lúc boot, 11.1)
+Nut Velxio: EXIT=32, DAT THE 1=33, DAT THE 2=13, NGON 1=34, NGON 2=35
+(RC522 pin_map THE1->14 THE2->12; AS608 UART2 rx_pin17 tx_pin16, NGON1->0 NGON2->22)
+
+------------------------------------------------------------------
+2. TỰ KIỂM (Serial `tukiem`) — 52/52 vector v2 khớp mqtt/vector-thu.json
+------------------------------------------------------------------
+[TUKIEM] Tong: 52/52 OK - TAT CA DAT
+[TUKIEM] Dau K_cua that (8 hex dau SHA-256) = 04f01e1d | cua cua-chinh nha nhom3-a7f2
+=> 10 lệnh hợp lệ (so cả chuỗi chuẩn đem ký) + 3 phanhoi (so chuỗi chuẩn + chữ ký) + 29 ca sai + 10 tin
+   thô (7.0 / khóa trùng / NaN / CRLF ...) đều ra đúng mã VÀ đúng id phanhoi, bằng CHÍNH bộ đọc JSON +
+   kiemLenhTho của firmware. Ba cài đặt (Python, TS, firmware) khớp từng byte. Đạt 52/52 ở cả 5 lần chạy
+   của phiên sửa lỗi vòng 1 (hmacSha256 giờ trả mã lỗi; đường lỗi không gây ra được trên Velxio, xem 8.5)
+   và ở bản nop-2.1 sau sửa vòng 2 (giới hạn lồng 8 tầng không đụng ca nào: vector sâu nhất 2 tầng).
+
+------------------------------------------------------------------
+3. NỐI TLS 1.2 — broker riêng 10.89.0.10:8883
+------------------------------------------------------------------
+Cua cua-chinh / nha nhom3-a7f2, broker 10.89.0.10:8883 (TLS), dau K_cua 04f01e1d, CPU 240 MHz
+[MQTT] Da noi TLSv1.2 TLS-ECDHE-ECDSA-WITH-AES-128-GCM-SHA256: bat tay TLS 5272 ms, CONNECT 37 ms,
+       TLS chiem 26740 byte heap
+(sau `reset`: bat tay TLS 5841 ms; client id "khoacua-cua-chinh-<16 hex>" GIỐNG HỆT lần trước, lấy lại từ NVS)
+=> TLS 1.2 ECDHE-ECDSA-AES128-GCM-SHA256, kiểm CA của nhóm + SAN IP. Bắt tay ~5,3-5,8 s trên QEMU (CPU giả
+   lập, mạch thật sẽ khác). Modem sleep BẬT. CPU: bản Velxio 240 MHz, mạch thật 80 MHz — 80 MHz CHƯA được
+   kiểm: Velxio không mô phỏng tần số CPU (bắt tay TLS như nhau ở 80 và 240 MHz), xem 11.4. Bản trước ghi
+   "CPU 80 MHz chạy tốt với TLS + màn trên Velxio" — câu đó không chứng minh được gì cho mạch thật, đã bỏ.
+
+------------------------------------------------------------------
+4. NONCE TỪ RNG — khác nhau mỗi lần chạy / mỗi lần nối (esp_random khi RF đang bật)
+------------------------------------------------------------------
+Nonce "vừa nối MQTT" ở các lần chạy khác nhau (flash bị xóa mỗi lần Run):
+  lần nộp đầu:   675975c097e5d2f1  a57cf8f17307bea9  b1d4958c8234488d  de21470e1599bd9b  8a52236fc3ba9069
+  phiên sửa lỗi: 3ccf1e6494fe5c3a  96c1cf9452bbdd87  f93735f4d5f377d1  0630807d85065921  0f4c4b32b33c4da7
+                 7935e411d9b3ab7f
+=> Không trùng, không đoán được.
+
+------------------------------------------------------------------
+5. KIỂM ĐẦU-CUỐI — 18/18 ĐẠT (script phía server, ký bằng ky-lenh.ts; bản nop-2.1)
+------------------------------------------------------------------
+DAT  noi broker TLS (may-chu + ke-tan-cong)          mqtts://127.0.0.1:8883, kiem CA
+DAT  trangthai co nonce + truong v2                   cua=khoa che_do=thuong muc_khoa=0 hai_lop=false
+DAT  lenh mo ky dung -> mo + phanhoi ky dung + nhatky  ketLuan=xong lydo=da_mo tre=181ms (kiem bang kiemPhanHoi)
+DAT  ky sai -> ky_sai, nonce giu nguyen               lenh that sau do van mo
+DAT  phat lai lenh cu (ke-tan-cong) -> nonce_cu        lan1=da_mo, phat lai=nonce_cu (ketLuanPhanHoi=chet)
+DAT  lenh v1 tran (thieu nonce/ky) -> sai_dinh_dang
+DAT  [moi] tin long sau (ke-tan-cong): 8 tang -> id    8_tang=true 9_tang=true 32_tang=true
+     cua tin, 9/32 tang -> id rong; stack loop on dinh  stack_loop_con 6248 -> 6248 (11.3)
+DAT  sai 5 lan (quet the la) -> khoa tam 30 s (muc 1)  con_lai=30, co canh bao khoa_tam
+DAT  reset (ESP.restart qua Serial) trong luc khoa    su_kien khoa_tam boot 1->2:
+     -> van khoa (NVS giu muc_khoa)                    "Khoi dong lai luc khoa tam: khoa lai 30 giay (muc 1)"
+DAT  lan sau khoa 60 s (muc 2 - tang dan)              con_lai=60, muc_khoa=2
+DAT  huy_khoa_tam ky -> het khoa, muc 0
+DAT  them_the tu xa (lenh ky) -> quet the moi -> mo    so_the 0->1, nhat ky "mo" cach "the"
+DAT  che do 2 lop: the + van tay -> mo                 hai_lop=true, mo bang the (lop1) + van tay ID1 (lop2)
+DAT  che do 2 lop: tat                                 hai_lop=false
+DAT  [moi] dk_van_tay tu xa ID 100 (>= 64) -> dat ngon  dk=cho_dat_ngon nhatky_dk=true mo_bang_vt_100=true (11.1)
+     2 lan -> quet -> mo
+DAT  [moi] dk_van_tay tu xa that bai -> nhatky +       "Dang ky van tay ID 101 that bai: 2 lan quet khong khop"
+     canhbao tu_choi (tu_xa)                           canhbao=true (11.2)
+DAT  nhip 60 s doi nonce (heartbeat)                   bc04d16f9e1e82c6 -> 507f711b137e33bd (khong can lenh)
+DAT  do tre "lenh mo -> phanhoi" n=20
+===== 18 DAT / 0 HONG =====
+(Bản nop-2.0: 15/15 ở cả 4 lần chạy của phiên sửa lỗi vòng 1 trên Velxio sạch; một lần ra 13/15 do LỖI CỦA
+SCRIPT — xem 8.7. Bản nop-2.1: 18/18, lần chạy này; trước đó `tukiem` 52/52 cùng phiên.)
+
+Ghi chú kịch bản:
+- "reset trong luc khoa": lệnh Serial reset -> rst:0xc (SW_CPU_RESET). Chứng cứ khởi động lại mà vẫn
+  khóa = chính sự kiện khoa_tam với lydo "Khoi dong lai..." ở boot 2 (NVS giữ dang_khoa + muc_khoa qua
+  ESP.restart), độc lập với thời điểm nối lại TLS. Sau đó muc_khoa lên 2 ở lần khóa kế tiếp.
+- Nhịp 60 s đôi khi đổi nonce ngay giữa lúc lệnh đang bay -> thiết bị trả nonce_cu (đúng giao thức);
+  script ký lại bằng nonce mới (lấy từ nonce_moi của chính phanhoi nonce_cu) rồi thử tiếp.
+
+------------------------------------------------------------------
+6. ĐO TRỄ "lệnh mở -> phanhoi" (n = 20, server -> broker -> ESP32 ảo -> broker -> server)
+------------------------------------------------------------------
+n=20/20 ca hợp lệ (firmware-velxio-do-tre.json, bản nop-2.1, CPU Velxio 240 MHz).
+  min 165 ms | trung vi 192 ms | p95 233 ms | max 248 ms
+(Các lần trước, bản nop-2.0: trung vị 208 / p95 246; 214 / 289; 220 / 241. QEMU trên laptop — tần số CPU
+không ảnh hưởng số đo trên Velxio (11.4); mạch thật trả lời dưới 1 s. Số đo chỉ để so sánh tương đối.)
+
+------------------------------------------------------------------
+7. HEAP / STACK (số của phiên ngâm 2 trên bản nộp, mục 10)
+------------------------------------------------------------------
+[MEM] nhip 60 s: heap=121324 heap_min=114548 stack_mang_con=11384/16384 stack_loop_con=6376
+[MEM] heap lanh (kiem toan ven OK) khoi_lon_nhat=81920 stack_toneTask_con=2640 stack_chepNut_con=1464
+=> heap trống 120-125 KB, thấp nhất từng có ~114,5 KB, khối liền lớn nhất ≥ 80 KB; stack tác vụ mạng dùng
+   tối đa ~5 KB / 16 KB; toneTask còn 2,6 KB / 3,5 KB; chepNut (chỉ Velxio) còn 1,5 KB / 2 KB.
+   stack_loop_con ~6,4 KB: trên Velxio là main_task 8 KB ở lõi 0 (Velxio gọi loop() từ app_main,
+   SET_LOOP_TASK_STACK_SIZE(12 KB) bị bỏ qua); mạch thật là loopTask 12 KB lõi 1 -> còn dư hơn.
+   "Không rò rỉ" chỉ khẳng định cho các phiên chạy SẠCH (không panic); về panic của Velxio xem mục 9.
+   TRƯỜNG HỢP XẤU NHẤT (phản biện vòng 2, bản nop-2.0): tin `lenh` lồng 31 tầng mảng/object (ai ghi được
+   `lenh` cũng gửi được) làm stack_loop_con 6824 -> 4200 (bộ đọc JSON đệ quy ăn thêm ~2,6 KB; vẫn còn
+   4,2 KB/8 KB). Con số ~6,4 KB ở trên CHƯA tính ca này. Bản nop-2.1 chặn lồng ở 8 tầng: sau tukiem + bonho
+   còn 6248, gửi tin 8 / 9 / 32 tầng -> vẫn 6248 (11.3).
+
+------------------------------------------------------------------
+8. SỬA SAU PHẢN BIỆN VÒNG 1 — KIỂM CHỨNG TRƯỚC / SAU
+------------------------------------------------------------------
+8.1 trangthai cũ trong hàng đợi (mang nonce cũ) bị đăng sau khi nối lại
+    Thử: chiếm client id của thiết bị bằng tài khoản của chính cửa đó (broker đá phiên cũ), bấm Exit lúc
+    thiết bị mất kết nối, rồi xem mọi trangthai sau "ketnoi online"; đưa mọi trangthai live qua
+    nhoNonceDaKy().thay() của ky-lenh.ts như gui-lenh.ts làm.
+    TRƯỚC (firmware gốc, cua-sau):            3 DAT / 2 HONG
+      sau online: trangthai cua=mo   nonce=807c72c7676ae9fa (nonce TRƯỚC lúc mất kết nối)
+                  trangthai cua=khoa nonce=807c72c7676ae9fa (nonce TRƯỚC lúc mất kết nối)
+                  trangthai cua=khoa nonce=0af1c00a6a340883 (nonce mới)
+    SAU (firmware nộp, cua-chinh):            5 DAT / 0 HONG (đạt ở cả 3 lần chạy)
+      sau online: nhatky mo/nut ×2 (bấm lúc mất kết nối) rồi trangthai nonce=029ecb206093fe2b (MỚI),
+      0 trangthai mang nonce cũ, 0 lần qua_tuoi.
+    Sửa: (1) guiTrangThaiNeuDoi() không xếp ảnh khi mucMang != 2 (giữ cờ, nối lại gửi đúng 1 ảnh mới);
+    (2) xepHang(TRANG_THAI) bỏ ảnh cũ trong hàng — tối đa 1 bản, nhịp 60 s lúc mất mạng không còn đẩy
+    nhatky/canhbao khỏi 30 ô; (3) vòng gửi bỏ trangthai mang nonce cũ: theHeNonce (tăng mỗi lần đổi
+    nonce) và soLanNoi/soLanNoiDaXet (nối lại mà loop() chưa xét "vừa nối"); (4) xem đầu hàng dưới khoaHang.
+
+8.2 Mất mạng 130 s (> 100 s tuổi nonce phía server) + bấm Exit 3 lần lúc mất mạng
+    (bản THỬ va-thu.py: lệnh Serial `matmang 130` cắt TLS đột ngột, không nối lại tới hết 130 s)
+    SAU:  5 DAT / 0 HONG — nối lại sau 140,8 s; 3/3 nhatky mo/nut tới đủ (stt 10, 11, 12); đúng 1
+          trangthai sau online, nonce 5f5dced76b6588d6 (mới); 0 lần qua_tuoi (bản gốc sẽ đăng live
+          trangthai mang nonce server đã thấy > 100 s trước -> báo động "Thiết bị không đổi nonce theo nhịp").
+
+8.3 [lỗi mới tìm thấy lúc kiểm] Di chúc "offline" của phiên cũ ĐÈ lên "online" sau khi khởi động lại
+    Firmware gốc sinh client id ngẫu nhiên MỖI lần nối. Mất điện / reset (TCP cũ không đóng) -> phiên cũ
+    treo ở broker tới hết keepalive (45 s) rồi broker đăng di chúc "offline" (retain) SAU "online" của
+    phiên mới -> tin giữ lại là "offline" -> gui-lenh.ts từ chối mọi lệnh (cua_offline) mãi.
+    Thử (thu-ketnoi.ts): bấm Exit (broker đếm keepalive lại từ đầu) rồi `reset`, chờ 75 s, đọc tin
+    `ketnoi` giữ lại bằng client mới.
+    TRƯỚC (firmware gốc):  HONG — online lúc 29,8 s, rồi offline lúc 47,4 s -> giữ lại = offline
+    SAU (client id cố định "khoacua-<cua>-<16 hex ngẫu nhiên lưu NVS>"):
+                           DAT — broker đóng phiên cũ ngay khi phiên mới nối: offline 29,7 s -> online
+                           29,8 s -> giữ lại = online (đạt ở bản thử cua-sau và bản nộp cua-chinh).
+
+8.4 Chế độ 2 lớp + mất cảm biến vân tay (bản THỬ va-thu.py: `rutvt`/`camvt` giả lập rút/cắm dây — cảm
+    biến "rút" thì getImage/verifyPassword chờ 1 s rồi báo không có gói, đúng như thư viện Adafruit; giữ
+    qua ESP.restart). Bản gốc: không thấy cảm biến lúc boot -> tự tắt 2 lớp VÀ ghi NVS (mất vĩnh viễn,
+    lặng lẽ). Bản nộp: đóng an toàn + theo dõi cảm biến lúc chạy.            12 DAT / 0 HONG
+    DAT  chuan bi: them the + bat 2 lop (co cam bien)
+    DAT  rut day luc chay -> canhbao mat cam bien, 2 lop van bat   (3,2 s; trangthai van_tay=false hai_lop=true)
+    DAT  mat cam bien: nut Exit van mo ngay (loop khong bi chan)   (nhatky mo/nut sau 93 ms)
+    DAT  2 lop + mat cam bien: the dung KHONG mo, khong tinh sai   ("Hai lop: mat cam bien van tay, the khong du", sai=0)
+    DAT  mat cam bien: lenh mo ky van mo
+    DAT  reset luc mat cam bien -> 2 lop VAN bat (NVS giu), canhbao luc boot
+         ("Mat cam bien van tay luc khoi dong - 2 lop: the khong mo duoc"; boot=2 hai_lop=true van_tay=false)
+    DAT  sau reboot: the dung van khong mo (dong an toan giu qua reboot)
+    DAT  quan tri tat 2 lop tu xa -> the mo lai duoc
+    DAT  bat 2 lop khi mat cam bien -> khong_co_cam_bien
+    DAT  cam lai day -> tu thay lai cam bien (thu lai 30 s)        (16,4 s: "Co lai cam bien van tay (1 mau)")
+    DAT  co lai cam bien: bat 2 lop, the + van tay -> mo
+    DAT  dang dang ky ma rut day -> huy dang ky
+
+8.5 hmacSha256 trả mã lỗi (mbedtls_md_hmac cấp phát, hết heap thì không ghi ra): xóa ra trước khi tính;
+    kiemLenhTho lỗi -> ky_sai (đóng an toàn); guiPhanHoi lỗi -> không gửi; tukiem lỗi -> FAIL. Đường lỗi
+    không gây ra được trên Velxio (heap còn ~120 KB); đường thường: tukiem 52/52 + đầu-cuối 15/15.
+
+8.6 Runner chay-velxio.py (thử không cần Velxio, gọi thẳng hàm của runner):  11 DAT / 0 HONG
+    - runner thứ hai cùng --dieu-khien: bị từ chối WinError 10048 (trước: SO_REUSEADDR cho bind trùng);
+      server có SO_REUSEADDR cũng không chiếm chung được (SO_EXCLUSIVEADDRUSE).
+    - bước sai dạng {"nut":"x"}, {"gpio":5}, {"doi":"abc"}, {"cho":..,"tu":"abc"}, {"han":null},
+      GET /serial?tu=abc -> HTTP 400 có lý do (trước: traceback + cắt kết nối); WebSocket chết -> 503.
+    - bien_dich(): thân không phải JSON (JSONDecodeError) và IncompleteRead -> thử lại, không chết.
+
+8.7 [lỗi script] thu-dau-cuoi.ts nghe khoacua/<nha>/# mà không lọc cửa: lúc thiết bị giả cua-gia của
+    nhánh khác đang chạy, trangthai của cua-gia đè nonce/trạng thái -> lần chạy đó ra 13/15 (ca "lan sau
+    khoa 60 s" + "huy_khoa_tam" HONG oan; Serial thiết bị cho thấy firmware đúng). Sửa: chỉ subscribe +
+    nhận khoacua/<nha>/<cua>/#. Chạy lại: 15/15.
+
+------------------------------------------------------------------
+9. PANIC TRÊN VELXIO — đã gặp, đã giải backtrace (P1–P5), chưa rõ nguyên nhân; chưa loại trừ được lỗi của firmware
+------------------------------------------------------------------
+Mọi panic đều xảy ra SAU một lần `reset` (ESP.restart) trên Velxio, ở cả firmware gốc lẫn firmware đã sửa:
+  P1 (phản biện, fw gốc cua-sau): 87 s sau ESP.restart, lúc nhịp 60 s — LoadStorePIFAddrError, EXCVADDR
+     0x4402e8ec: tlsf_walk_pool <- multi_heap_get_info_impl <- heap_caps_get_largest_free_block <- inBoNho
+     <- kiemNhipNonce <- loop: header một khối heap bị đè (size 0x04050501).
+  P2 (phản biện, bản có heap_caps_check_integrity_all mỗi 10-20 ms): sau reset lúc khóa tạm, máy host quá
+     tải (boot 65 s): 7 panic liền trong ppTask / ieee80211_ioctl_process / esp_coex / vTaskSwitchContext
+     (driver WiFi), WiFi ảo chết tới hết phiên. Bộ kiểm heap KHÔNG bắt được hỏng nào trước đó.
+  P3 (phiên sửa, fw gốc cua-sau): 2,3 s sau reset, ngay sau "San sang" — StoreProhibited EXCVADDR 0xc:
+     tlsf remove_free_block <- tlsf_malloc <- malloc <- NVSPartitionManager::open_handle <- nvs_open (WiFi
+     khởi động đọc NVS): danh sách khối trống của heap đã hỏng.
+  P4 (phiên sửa, fw đã sửa — bản thử cua-sau): 8 s sau reset — LoadStorePIFAddrError: nvs_find_ns_handle
+     <- nvs_get_u8 <- wifi_nvs_compare_cfg_diff <- wifi_set_mode_process <- ieee80211_ioctl_process <-
+     ppTask: danh sách handle NVS có con trỏ = 0x6f69786c = chữ ASCII "lxio".
+  P5 (phiên sửa, fw đã sửa — ngâm lần 1 có reset giữa chừng): boot sau reset mất 54 s (host chậm), rồi
+     "wifi:wifi_nvs_set fail, index=33 ret=4359" (ESP_ERR_NVS_INVALID_HANDLE) -> panic; sau đó VÒNG KHỞI
+     ĐỘNG LẠI 19 lần liền, mỗi lần panic ~1,3 s sau "entry" — TRƯỚC cả dòng in đầu tiên của setup() —
+     trong tlsf_malloc: heap hỏng ngay lúc khởi động, firmware chưa kịp chạy gì. Chỉ hết khi Run mới.
+  P6 (phiên sửa vòng 2, nop-2.1, 240 MHz, kịch bản reset chạy riêng): 0,1 s sau "San sang" của lần boot
+     sau reset (đúng lúc WiFi khởi động) — LoadProhibited ở lõi 0, rồi vòng khởi động lại 7 lần, mỗi lần
+     LoadStorePIFAddrError ~2 s sau "Doc NVS"; Velxio tự in: "That panic is not a bug in your sketch: the
+     firmware read a peripheral at 0x22000140, which this emulated machine does not provide". Chưa giải
+     backtrace (ELF của bản build đó đã bị bản -D TAN_SO_CPU_MHZ=80 ghi đè trong thư mục build của Velxio).
+Đếm trong phiên sửa lỗi vòng 1 (7 phiên Velxio): 11 lần `reset`, 3 lần sau đó có panic (P3-P5), 8 lần không
+sao (trong đó bản nộp cuối: 2/2 lần reset không sao). Phiên sửa vòng 2: 3 lần `reset` — 1 không sao (ca
+reset của đầu-cuối 18/18), 1 panic (P6), 1 không panic nhưng WiFi ảo không nối lại (80 MHz, 11.4). Chưa từng panic khi KHÔNG có reset: nửa đầu ngâm 1 (956 s), ngâm 2 (32 phút), và mọi đoạn chạy
+trước lần reset đầu tiên của mỗi phiên.
+Nhận định: điểm lỗi luôn nằm trong mã ESP-IDF (heap tlsf, NVS, driver WiFi) lúc WiFi khởi động lại sau
+SW_CPU_RESET; P5 hỏng heap trước khi setup() in được gì.
+ĐÍNH CHÍNH (soát lại 12/10/2026 tối): bản đầu ghi "không có hàm firmware nào trên đó" — SAI với chính P1 ở trên:
+backtrace P1 có inBoNho <- kiemNhipNonce <- loop (hàm firmware gọi heap_caps_get_largest_free_block, rồi chết trong
+tlsf_walk_pool vì header khối heap đã bị đè), còn P6 chưa giải backtrace. Heap hỏng mà chưa rõ ai ghi đè thì CHƯA
+loại trừ được lỗi ghi tràn trong firmware => rủi ro còn mở (bao-mat/README.md rủi ro 23). Phù hợp với
+việc giả lập không đặt lại hết trạng thái khi reset mềm (lõi thứ hai / DMA WiFi tiếp tục ghi vào RAM mà
+lần boot mới dùng làm heap). Chưa chứng minh được — phải chạy lại đúng bài ngâm (có reset) trên ESP32
+thật khi linh kiện về. Gặp trên Velxio: dừng rồi chạy lại chay-velxio.py (Run mới = QEMU mới). Để khoanh
+vùng tiếp, lệnh `bonho` giờ chạy heap_caps_check_integrity_all trước (in địa chỉ khối hỏng thay vì chết
+trong tlsf_walk_pool), nhịp 60 s chỉ đọc bộ đếm heap (không đi qua heap).
+
+------------------------------------------------------------------
+10. CHẠY NGÂM (thu-ngam.ts: bonho mỗi 10 s, Exit mỗi 25 s, lệnh ký mỗi 40 s xen mo / trang_thai)
+------------------------------------------------------------------
+Ngâm 1 (bản sửa, trước 2 thay đổi nhỏ cuối*), reset ở phút 16:
+  956 s đầu: 0 panic, 93/93 lần bonho kiểm toàn vẹn heap OK, 37 lần Exit, 23 lệnh ký đều xong
+  (12 da_mo + 11 da_gui_trang_thai), 99 trangthai, heap trống 123-131 KB, heap_min 117 KB, khối lớn nhất
+  ≥ 80 KB, stack mạng còn ≥ 11,5 KB, stack loop còn ≥ 6,4 KB, toneTask còn 2,6 KB, chepNut còn 1,5 KB.
+  Sau reset ở phút 16: P5 (mục 9) -> vòng khởi động lại, dừng phiên.
+  (*) bản ngâm 1 khác bản nộp ở: client id dạng khoacua-<cua>-<MAC> (bản nộp: ngẫu nhiên lưu NVS), xem đầu
+  hàng gửi chưa giữ khóa, DEN_NEN_SANG, cách viết tăng biến volatile.
+Ngâm 2 (BẢN NỘP, 32 phút, KHÔNG reset, đá phiên mỗi 6 phút bằng client id của thiết bị):
+  0 panic, 0 lần khởi động lại ngoài ý muốn, 186/186 lần bonho kiểm toàn vẹn heap OK (0 HEAP HONG);
+  75 lần Exit -> 75/75 nhatky mo/nut tới server; 47 lệnh ký: 44 xong (23 da_mo + 21 da_gui_trang_thai),
+  0 chet, 0 phanhoi ký sai, 3 không trả lời — cả 3 gửi đúng lúc thiết bị vừa bị đá phiên (đang nối lại;
+  phiên sạch nên lệnh lúc offline mất, đúng thiết kế, server báo "không trả lời");
+  5 lần đá phiên -> 5 lần nối lại (5-6 s), 0 trangthai mang nonce cũ sau nối lại, 0 lần qua_tuoi
+  (nhoNonceDaKy.thay trên 214 trangthai live), ketnoi giữ lại cuối = online;
+  heap trống 120-125 KB (cuối phiên 124,7 KB — không trôi), heap_min thấp nhất 114,5 KB, khối lớn
+  nhất ≥ 80 KB, stack mạng còn ≥ 11,4 KB / 16 KB, stack loop (main_task Velxio) còn ≥ 6,4 KB, toneTask còn
+  2,6 KB, chepNut còn 1,5 KB.
+  Sau ngâm 2, cùng phiên: `reset` + chờ 75 s (8.3) -> ketnoi giữ lại = online, client id giữ nguyên, 0 panic.
+
+------------------------------------------------------------------
+11. SỬA SAU PHẢN BIỆN VÒNG 2 — KIỂM CHỨNG TRƯỚC / SAU (bản nop-2.1)
+------------------------------------------------------------------
+11.1 [vừa] Vân tay đăng ký ở ID 64-299 KHÔNG BAO GIỜ khớp trên AS608 thật
+    Gốc: Adafruit Fingerprint 2.1.4 khai báo `uint16_t capacity = 64`, chỉ getParameters() đặt lại;
+    fingerSearch() gửi SEARCH với StartPage 0, PageNum = capacity. Firmware không gọi getParameters() ->
+    chỉ tìm ID 0..63. Chip AS608 tự viết cũ tìm hết 300 ô nên Velxio không bắt được.
+    Sửa chip (chip-tu-viet/as608): Search/HighSpeedSearch chỉ tìm trong [StartPage, StartPage+PageNum) như
+    PS_Search thật; thuộc tính suc_chua (mặc định 300) để thử bản clone ít ô.
+    TRƯỚC (firmware nop-2.0 + chip đã sửa; Serial `dk 100`, đặt NGON 2 hai lần, quét NGON 2):
+      [DK] Xong! Da luu vao ID 100
+      [chip] [as608] tim ngon 2 trong ID 0..63: KHONG THAY - mau nam o ID 100, ngoai vung tim
+      [TU CHOI] Van tay khong co trong kho (sai 1/5)          <- người đã đăng ký bị tính sai, 5 lần = khóa tạm
+    SAU (nop-2.1: docSucChuaVanTay() gọi getParameters() sau mỗi verifyPassword thành công — setup() và lúc
+    cắm lại cảm biến; đọc hỏng 2 lần -> 300):
+      [VAN TAY] Suc chua cam bien 300 mau -> dung ID 1..299
+      [DK] Xong! Da luu vao ID 100
+      Van tay ID 100 (do tin cay 150)
+      [MO]   Van tay hop le     nhatky {"su_kien":"mo","cach":"van_tay","ma":"100",...}
+    Clone 162 ô (--chip-attr vt1.suc_chua=162):
+      [VAN TAY] Suc chua cam bien 162 mau -> dung ID 1..161
+      `dk 200`  -> ID 200 vuot suc chua cam bien (162 mau: ID 1..161)   (từ chối ngay, không bắt đặt ngón)
+      `xoa 200` -> [XOA] vt_khong_co
+      `dk 161` + đặt ngón 2 lần + quét -> Van tay ID 161 (do tin cay 150), [MO] Van tay hop le
+    Lệnh dk_van_tay ID vượt sức chứa -> `loi_cam_bien` (mã nhóm KHÔNG LÀM: nonce đã tiêu ở bước 8). Không
+    dùng sai_tham_so như phản biện gợi ý: ketLuanPhanHoi của server coi sai_tham_so cho lệnh chính nó ký là
+    tin giả trùng id (nghi_gia) và chờ tới hết giờ.
+    Đầu-cuối (ca mới 11b): dk_van_tay từ xa ID 100 -> cho_dat_ngon -> đặt NGON 2 hai lần -> nhatky
+    dk_van_tay ma "100" -> quét NGON 2 -> nhatky mo cach van_tay ma "100": DAT.
+
+11.2 [nhẹ] Đăng ký vân tay từ xa thất bại thì server không bao giờ biết
+    Lệnh trả cho_dat_ngon (ok) ngay; mọi đường hỏng (quá 30 s, ảnh hỏng, 2 lần không khớp, lỗi lưu, mất cảm
+    biến) chỉ in Serial. Sửa: huyDangKy() với cachDk "tu_xa" ghi nhatky + canhbao tu_choi.
+    Đầu-cuối (ca mới 11c, lần 1 NGON 2 rồi lần 2 NGON 1):
+      [DK] Huy dang ky ID 101: 2 lan quet khong khop
+      [MQTT] -> nhatky  {"boot":2,"stt":16,...,"su_kien":"tu_choi","cach":"tu_xa","ma":"101",
+                         "lydo":"Dang ky van tay ID 101 that bai: 2 lan quet khong khop","sai":0}
+      [MQTT] -> canhbao (cùng nội dung)                                                         DAT
+    Hợp đồng (mqtt/README.md bảng su_kien) và thiết bị giả TS (luat-cua.ts: quá 30 s chưa đặt ngón -> cùng
+    sự kiện, test "dk_van_tay từ xa quá 30 s...") đã bổ sung cho khớp (2026-10-12).
+
+11.3 [nhẹ] Stack loop() xấu nhất với tin lồng sâu
+    Giới hạn lồng của bộ đọc JSON hạ 32 -> 8 tầng (TANG_JSON_TOI_DA, tính cả object gốc; lệnh hợp lệ 1
+    tầng, vector sâu nhất 2 tầng). Đầu-cuối (ca mới 5b, gửi bằng ke-tan-cong):
+      {"id":<id>,"lenh":"mo","x":[[[[[[[1]]]]]]]}  (8 tầng) -> phanhoi ký, sai_dinh_dang, id = id của tin
+      9 tầng / 32 tầng                             -> phanhoi ký, sai_dinh_dang, id ""
+      stack_loop_con trước 6248 -> sau 6248 (bản cũ, phản biện đo: tin 31 tầng 6824 -> 4200)          DAT
+    Khác TS (docTinLenh đọc được mọi độ sâu) chỉ ở id phanhoi của tin rác 9+ tầng — ghi trong README
+    "Hạn chế" (mục "Giới hạn riêng của firmware khi nhận lenh").
+
+11.4 [nhẹ] "80 MHz chạy tốt trên Velxio" không có cơ sở
+    QEMU của Velxio không đổi tốc độ theo tần số CPU (phản biện đo cùng bản build: bắt tay TLS 80 MHz 5562 /
+    5825 / 6205 ms, 240 MHz 5900 / 6222 / 6049 / 5254 ms). Sửa: bản Velxio (#define VELXIO) chạy 240 MHz,
+    mạch thật vẫn 80 MHz nhưng ghi rõ "CHƯA kiểm — đo trên ESP32 thật rồi mới chốt" (README, sketch.ino);
+    -D TAN_SO_CPU_MHZ=80 vẫn ép được 80 MHz trên Velxio.
+    Đo lại thời gian khởi động trên Velxio (phiên này):
+      240 MHz (bản nộp, ca reset của đầu-cuối): `reset` 50,03 s -> entry 50,84 -> "Doc NVS" 53,69 ->
+              "San sang" 55,95 (5,9 s sau lệnh reset); lần bật đầu: entry 0,86 -> "Doc NVS" 3,45 s.
+      80 MHz (-D TAN_SO_CPU_MHZ=80, 1 lần): lần bật đầu entry 0,69 -> "Doc NVS" 12,30 s (11,6 s; 240 MHz
+              3 lần: 2,6 / 2,6 / 2,75 s). Sau `reset`: entry -> "Doc NVS" 2,9 s — KHÔNG tái hiện được con số
+              55 s của phản biện — nhưng WiFi ảo không nối lại suốt 390 s còn lại (không panic).
+      240 MHz, cùng kịch bản reset chạy riêng: rơi vào vòng panic sau reset của Velxio (P6, mục 9) và WiFi
+              cũng không về. => Ca reset bị nhiễu của Velxio sau SW_CPU_RESET lấn át, không cho kết luận gì
+              về tần số. Chắc chắn được: lần bật đầu ở 80 MHz chậm ~4 lần trên Velxio; Velxio không đo được
+              80 MHz có đủ cho mạch thật hay không.
+
+11.5 [nhẹ] Tài liệu
+    - README "Hạn chế": giới hạn riêng của firmware khi nhận lenh (payload > 512 byte -> id ""; > ~1000 byte
+      PubSubClient vứt, không phanhoi; lồng > 8 tầng -> id ""; hàng lệnh đầy 6 tin -> bỏ, không phanhoi),
+      stack xấu nhất, 80 MHz chưa kiểm, sức chứa cảm biến vân tay.
+    - Chú thích chân đèn nền trong sketch.ino khớp lap-mach/README.md: nối thẳng (HIGH) hoặc P-MOSFET phía
+      nguồn (LOW); không dùng NPN phía GND.
+
+------------------------------------------------------------------
+12. WATCHDOG CHO loop() (bản nop-2.2 = nop-2.1 + watchdog; bảo mật rủi ro 18) — chạy 2026-10-12
+------------------------------------------------------------------
+Rủi ro: CPU treo đúng lúc chốt đang hút -> thanh ghi GPIO giữ mức cao -> cửa mở mãi, chốt nóng.
+Sửa: batWatchdog() cuối setup() bật TWDT cho tác vụ đang chạy loop() (mạch thật loopTask; Velxio main_task,
+vì Velxio gọi setup()/loop() từ app_main nên enableLoopWDT() của Arduino không làm gì ở đó), hạn 10 s,
+trigger_panic = true; đầu mỗi vòng loop() cho ăn (choAnWatchdog) và đo khoảng cách lớn nhất giữa hai lần cho
+ăn (vong_max, in trong `bonho` / nhịp 60 s). Velxio dựng với CONFIG_ESP_TASK_WDT_EN=y nhưng tắt
+CONFIG_ESP_TASK_WDT_INIT (sdkconfig của Velxio cho QEMU) -> firmware tự esp_task_wdt_init; mạch thật (Arduino
+IDE, TWDT đã khởi tạo 5 s) -> esp_task_wdt_reconfigure. Lệnh Serial mới `treo`: hút relay rồi treo loop().
+
+12.1 Chạy bình thường 249 s, KHÔNG khởi động lại oan (python chay-velxio.py ... --dieu-khien 8799; script lái
+     6 vòng, mỗi vòng ~36-45 s: thẻ master -> thêm/xóa thẻ 2, quẹt thẻ, vân tay ID 1, ngón lạ, Exit, ds, the,
+     bonho; vòng 1 thêm `tukiem`, vòng 2 thêm `dk 5` + đặt ngón 2 lần):
+       [WDT] Watchdog loop(): han 10000 ms, treo -> panic -> khoi dong lai (tu khoi tao TWDT, canh idle 0x0)
+       [TUKIEM] Tong: 52/52 OK - TAT CA DAT
+       [DK] Xong! Da luu vao ID 5                      (đăng ký vân tay không chặn loop)
+       24 lần quẹt thẻ, 6 vân tay hợp lệ, 15 lần mở, 9 lần từ chối, 6 lần thêm/xóa thẻ bằng master,
+       37 nhatky + 46 trangthai gửi qua MQTT TLS
+       [MEM] lenh bonho: heap=124356 heap_min=115584 stack_mang_con=11608/16384 stack_loop_con=6328
+             vong_max=840 ms (wdt bat 10000 ms)
+       runner: so_lan_reboot 0; Serial: 1 dòng rst (bật điện), 0 dòng task_wdt, 0 Guru Meditation, 0 Backtrace
+     => vòng loop() dài nhất trên Velxio 840 ms (vòng có `tukiem`), bằng 1/12 hạn 10 s.
+     Cùng lần chạy, nhịp nonce (mqtt/README.md mục "Nonce", lúc đổi 2): đổi lúc nối 12,8 s, rồi 75,7 / 138,8 /
+     201,9 s (cách ~63 s giờ máy chạy runner = 60 s giờ ESP32 ảo; QEMU chạy chậm hơn giờ thật), trong khi
+     `trangthai` gửi dày vì cửa mở / tự khóa, quản trị, sai (46 bản, Exit ở 27,6 / 66,3 / 111,8 / 148,1 /
+     184,5 s) => trangthai vì đổi trạng thái giữ nonce và không dời nhịp.
+12.2 Đầu-cuối trên CÙNG lần chạy (tiếp ngay sau 12.1, thu-dau-cuoi.ts): 18 DAT / 0 HONG, kể cả ca `reset` trong
+     lúc khóa (rst:0xc SW_CPU_RESET, "Ly do khoi dong: Khoi dong lai bang phan mem") và ca "dk_van_tay tu xa
+     that bai -> nhatky + canhbao tu_choi (tu_xa)". Đo trễ n=20: min 169, trung vị 204, p95 245, max 260 ms.
+     Sau reset, vong_max của lần bật thứ hai = 644 ms. Cả lần chạy 535 s: 0 task_wdt, 0 panic.
+12.3 Thử treo (lần chạy riêng, lệnh Serial `treo` sau khi nối MQTT):
+       [  27.078] [TREO] Thu watchdog: hut relay roi treo loop() (watchdog BAT, han 10000 ms)
+       [  27.093] [MO]   Thu treo (watchdog)
+       [  37.593] E (42496) task_wdt: Task watchdog got triggered. ... - main (CPU 0) ... Aborting.
+       [  38.062] Rebooting...            rst:0xc (SW_CPU_RESET)
+                  Ly do khoi dong: Watchdog (treo) (esp_reset_reason 6 = ESP_RST_TASK_WDT)
+       [  41.406] [KHOA] Chot da khoa     (setup() khóa lại; trên mạch thật chân relay đã về input thả nổi
+                                           ngay lúc reset, relay jumper H nhả)
+       [  44.5 s] San sang lại, nối lại MQTT TLS; sự kiện khoi_dong (canhbao) mang lydo "Watchdog (treo)".
+     => Treo lúc chốt đang hút: watchdog khởi động lại sau 10,5 s (hạn 10 s + bước tick). Chưa có watchdog
+        thì relay hút mãi.
+12.4 Chưa làm được trên Velxio: đo mạch thật. Trên ESP32 thật bước vân tay dài nhất khi cảm biến trả lời chậm
+     ~4 s (4 lệnh AS608, mỗi lệnh chờ tối đa 1 s); khi linh kiện về, chạy `bonho` sau một buổi dùng để xem
+     vong_max thật, rồi `treo` để thấy relay nhả.
+12.5 Chạy lại độc lập lúc ghép nối (2026-10-12 15:13, biên dịch lại sketch.ino hiện tại — 7 s, ảnh 1054 KB,
+     fw "nop-2.2"; script lái riêng qua --dieu-khien 8799, khác script của 12.1):
+       [WDT] Watchdog loop(): han 10000 ms, ... (tu khoi tao TWDT, canh idle 0x0)
+       [TUKIEM] Tong: 52/52 OK - TAT CA DAT
+       6 vòng mỗi ~34 s: DAT THE 1 hai lần, DAT THE 2, NGON 1, NGON 2, Exit, ds, the, bonho; vòng 2 thêm `dk 5`
+       + NGON 1 hai lần -> "[DK] Xong! Da luu vao ID 5"
+       211 s sau "San sang" (225 s giờ runner): 12 lần [MO], 7 lần [TU CHOI], 38 nhatky + 46 trangthai qua MQTT TLS
+       [MEM] lenh bonho: heap=124348 heap_min=115576 stack_mang_con=11608/16384 stack_loop_con=6472
+             vong_max=850 ms (wdt bat 10000 ms)
+       runner: so_lan_reboot 0; Serial: 1 dòng rst (rst:0x1 POWERON_RESET), "Ly do khoi dong: Bat dien",
+       0 task_wdt, 0 Guru Meditation, 0 Backtrace, 0 Rebooting
+     => khớp 12.1: vòng dài nhất ~0,85 s (bằng 1/12 hạn), không reset oan.
+
+------------------------------------------------------------------
+TÓM TẮT
+------------------------------------------------------------------
+Firmware bản nộp (firmware-ban-nop/sketch.ino) chạy đầy đủ trên Velxio: giữ mọi tính năng Bài 6 + giao thức
+v2 có bảo mật (TLS, HMAC + nonce, phanhoi ký, 10 bước kiểm, 3 lúc đổi nonce, nhịp 60 s) + tính năng bản nộp
+(khóa tạm tăng dần lưu NVS, 2 lớp đóng an toàn khi mất cảm biến, quản lý thẻ/vân tay từ xa, tiết kiệm năng
+lượng). 52/52 tự kiểm, 18/18 ca đầu-cuối (nop-2.1 và lại ở nop-2.2), các lỗi phản biện vòng 1 (8.1-8.7) và
+vòng 2 (11.1-11.5) có phép thử trước/sau, ngâm 32 phút sạch (nop-2.0), watchdog loop() 10 s: chạy thường
+249 s và 211 s (12.1, 12.5) không reset oan, treo giả thì khởi động lại sau 10,5 s (mục 12). Còn mở: panic của Velxio sau `reset`
+(mục 9) và CPU 80 MHz (11.4) — phải chạy lại bài ngâm + đo TLS/màn trên ESP32 thật.

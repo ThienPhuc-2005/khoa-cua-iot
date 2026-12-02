@@ -1,0 +1,126 @@
+{
+  "cua": "cua-chinh",
+  "so_dat": 18,
+  "so_hong": 0,
+  "ket": [
+    {
+      "ten": "noi broker TLS (may-chu + ke-tan-cong)",
+      "dat": true,
+      "chi_tiet": "mqtts://127.0.0.1:8883, kiem CA"
+    },
+    {
+      "ten": "trangthai co nonce + truong v2",
+      "dat": true,
+      "chi_tiet": "cua=khoa che_do=thuong sai=0 so_the=0 muc_khoa=0 hai_lop=false con_lai=0"
+    },
+    {
+      "ten": "lenh mo ky dung -> mo + phanhoi ky dung + nhatky",
+      "dat": true,
+      "chi_tiet": "ketLuan=xong lydo=da_mo tre=181ms nhatky_mo=true"
+    },
+    {
+      "ten": "ky sai -> ky_sai, nonce giu nguyen (lenh that van mo)",
+      "dat": true,
+      "chi_tiet": "ky_sai=true lenh_that=xong"
+    },
+    {
+      "ten": "phat lai lenh cu (ke-tan-cong) -> nonce_cu",
+      "dat": true,
+      "chi_tiet": "lan1=da_mo phatlai=nonce_cu"
+    },
+    {
+      "ten": "lenh v1 tran -> sai_dinh_dang",
+      "dat": true,
+      "chi_tiet": "lydo=sai_dinh_dang"
+    },
+    {
+      "ten": "tin long sau: 8 tang -> id cua tin, 9/32 tang -> id rong; stack loop on dinh",
+      "dat": true,
+      "chi_tiet": "8_tang=true 9_tang=true 32_tang=true stack_loop_con 6248 -> 6248"
+    },
+    {
+      "ten": "sai 5 lan -> khoa tam 30 s (muc 1)",
+      "dat": true,
+      "chi_tiet": "cua=khoa che_do=khoa_tam sai=5 so_the=0 muc_khoa=1 hai_lop=false con_lai=30 canhbao_khoa=true"
+    },
+    {
+      "ten": "reset trong luc khoa -> van khoa (NVS giu muc_khoa)",
+      "dat": true,
+      "chi_tiet": "su_kien khoa_tam boot 1->2: \"Khoi dong lai luc khoa tam: khoa lai 30 giay (muc 1)\""
+    },
+    {
+      "ten": "lan sau khoa 60 s (muc 2 - tang dan)",
+      "dat": true,
+      "chi_tiet": "cua=khoa che_do=khoa_tam sai=5 so_the=0 muc_khoa=2 hai_lop=false con_lai=60"
+    },
+    {
+      "ten": "huy_khoa_tam ky -> het khoa, muc 0",
+      "dat": true,
+      "chi_tiet": "ketLuan=xong cua=khoa che_do=thuong sai=0 so_the=0 muc_khoa=0 hai_lop=false con_lai=0"
+    },
+    {
+      "ten": "them_the tu xa -> quet the moi -> mo",
+      "dat": true,
+      "chi_tiet": "them=da_them_the so_the=1 mo=true nhatky_the=true"
+    },
+    {
+      "ten": "che do 2 lop: the + van tay -> mo",
+      "dat": true,
+      "chi_tiet": "bat=da_doi_che_do hai_lop=true mo=true nhatky_vt=true"
+    },
+    {
+      "ten": "che do 2 lop: tat",
+      "dat": true,
+      "chi_tiet": "tat=da_doi_che_do hai_lop=false"
+    },
+    {
+      "ten": "dk_van_tay tu xa ID 100 (>= 64) -> dat ngon 2 lan -> quet -> mo",
+      "dat": true,
+      "chi_tiet": "dk=cho_dat_ngon nhatky_dk=true mo_bang_vt_100=true"
+    },
+    {
+      "ten": "dk_van_tay tu xa that bai -> nhatky + canhbao tu_choi (tu_xa)",
+      "dat": true,
+      "chi_tiet": "dk=cho_dat_ngon nhatky=\"Dang ky van tay ID 101 that bai: 2 lan quet khong khop\" canhbao=true"
+    },
+    {
+      "ten": "nhip 60 s doi nonce (heartbeat)",
+      "dat": true,
+      "chi_tiet": "bc04d16f9e1e82c6 -> 507f711b137e33bd"
+    },
+    {
+      "ten": "do tre \"lenh mo -> phanhoi\" n=20",
+      "dat": true,
+      "chi_tiet": "nhan 20, min 165 trung vi 192 p95 233 max 248 ms"
+    }
+  ],
+  "do_tre": {
+    "n": 20,
+    "trung_vi_ms": 191.83819999999832,
+    "p95_ms": 232.62699999997858,
+    "min_ms": 165.17089999999735,
+    "max_ms": 248.2201000000059,
+    "mau_ms": [
+      165,
+      171,
+      172,
+      176,
+      176,
+      183,
+      185,
+      185,
+      185,
+      192,
+      194,
+      195,
+      196,
+      199,
+      204,
+      205,
+      210,
+      227,
+      233,
+      248
+    ]
+  }
+}

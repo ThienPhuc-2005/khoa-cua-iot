@@ -1,0 +1,27 @@
+[Unit]
+Description=Khoa Cua IoT — Web App + MQTT Gateway + SQLite Recorder
+After=network-online.target mosquitto.service
+Wants=network-online.target mosquitto.service
+
+[Service]
+Type=simple
+User=khoacua
+Group=khoacua
+WorkingDirectory=/opt/khoacua/dashboard
+Environment=NODE_ENV=production
+Environment=KHOA_CUA_CONG=5320
+Environment=KHOA_CUA_ORIGIN_TU_XA=https://khoa.thienphuc.tech
+Environment=KHOA_CUA_DU_LIEU=/var/lib/khoacua/du-lieu
+Environment=KHOA_CUA_BI_MAT=/etc/khoacua/bi-mat
+Environment=KHOA_CUA_VELXIO_HEALTH=http://127.0.0.1:8001/health
+Environment=KHOA_CUA_VELXIO_URL=/editor/
+ExecStart=/opt/khoacua/dashboard/node_modules/.bin/tsx may-chu/chay-doc-lap.ts
+Restart=always
+RestartSec=3
+NoNewPrivileges=true
+PrivateTmp=true
+ProtectSystem=strict
+ReadWritePaths=/var/lib/khoacua /etc/khoacua/bi-mat
+
+[Install]
+WantedBy=multi-user.target

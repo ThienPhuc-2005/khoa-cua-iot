@@ -1,0 +1,315 @@
+{
+  "version": 1,
+  "author": "Do an khoa cua - Bai 6",
+  "editor": "wokwi",
+  "parts": [
+    {
+      "type": "board-esp32-devkit-v1",
+      "id": "esp",
+      "top": 0,
+      "left": 0,
+      "attrs": {}
+    },
+    {
+      "type": "board-mfrc522",
+      "id": "rfid1",
+      "top": 200,
+      "left": 220,
+      "attrs": {
+        "uid": "A1:B2:C3:D4"
+      }
+    },
+    {
+      "type": "chip-as608",
+      "id": "vt1",
+      "top": 200,
+      "left": 460,
+      "attrs": {}
+    },
+    {
+      "type": "wokwi-pushbutton",
+      "id": "btn1",
+      "top": 140,
+      "left": -170,
+      "attrs": {
+        "color": "green",
+        "label": "EXIT"
+      }
+    },
+    {
+      "type": "wokwi-buzzer",
+      "id": "coi1",
+      "top": -40,
+      "left": -150,
+      "attrs": {
+        "volume": "0.3"
+      }
+    },
+    {
+      "type": "wokwi-relay-module",
+      "id": "relay1",
+      "top": 20,
+      "left": 220,
+      "attrs": {}
+    },
+    {
+      "type": "wokwi-resistor",
+      "id": "r1",
+      "top": -20,
+      "left": 400,
+      "attrs": {
+        "value": "220"
+      }
+    },
+    {
+      "type": "wokwi-resistor",
+      "id": "r2",
+      "top": 90,
+      "left": 400,
+      "attrs": {
+        "value": "220"
+      }
+    },
+    {
+      "type": "wokwi-led",
+      "id": "ledXanh",
+      "top": -60,
+      "left": 500,
+      "attrs": {
+        "color": "limegreen",
+        "label": "MO"
+      }
+    },
+    {
+      "type": "wokwi-led",
+      "id": "ledDo",
+      "top": 50,
+      "left": 500,
+      "attrs": {
+        "color": "red",
+        "label": "KHOA"
+      }
+    },
+    {
+      "type": "wokwi-ili9341",
+      "id": "tft1",
+      "top": -400,
+      "left": 220,
+      "rotate": 0,
+      "attrs": {}
+    }
+  ],
+  "connections": [
+    [
+      "esp:TX0",
+      "$serialMonitor:RX",
+      "",
+      []
+    ],
+    [
+      "esp:RX0",
+      "$serialMonitor:TX",
+      "",
+      []
+    ],
+    [
+      "vt1:TX",
+      "esp:RX2",
+      "green",
+      []
+    ],
+    [
+      "vt1:RX",
+      "esp:TX2",
+      "yellow",
+      []
+    ],
+    [
+      "vt1:VCC",
+      "esp:3V3",
+      "red",
+      []
+    ],
+    [
+      "vt1:GND",
+      "esp:GND.1",
+      "black",
+      []
+    ],
+    [
+      "rfid1:SDA",
+      "esp:D5",
+      "green",
+      []
+    ],
+    [
+      "rfid1:SCK",
+      "esp:D18",
+      "orange",
+      []
+    ],
+    [
+      "rfid1:MOSI",
+      "esp:D23",
+      "yellow",
+      []
+    ],
+    [
+      "rfid1:MISO",
+      "esp:D19",
+      "blue",
+      []
+    ],
+    [
+      "rfid1:RST",
+      "esp:D27",
+      "purple",
+      []
+    ],
+    [
+      "rfid1:3.3V",
+      "esp:3V3",
+      "red",
+      []
+    ],
+    [
+      "rfid1:GND",
+      "esp:GND.1",
+      "black",
+      []
+    ],
+    [
+      "btn1:1.r",
+      "esp:D32",
+      "green",
+      []
+    ],
+    [
+      "btn1:2.r",
+      "esp:GND.2",
+      "black",
+      []
+    ],
+    [
+      "coi1:2",
+      "esp:D25",
+      "violet",
+      []
+    ],
+    [
+      "coi1:1",
+      "esp:GND.2",
+      "black",
+      []
+    ],
+    [
+      "relay1:VCC",
+      "esp:VIN",
+      "red",
+      []
+    ],
+    [
+      "relay1:GND",
+      "esp:GND.1",
+      "black",
+      []
+    ],
+    [
+      "relay1:IN",
+      "esp:D26",
+      "orange",
+      []
+    ],
+    [
+      "relay1:COM",
+      "esp:3V3",
+      "red",
+      []
+    ],
+    [
+      "relay1:NO",
+      "r1:1",
+      "green",
+      []
+    ],
+    [
+      "r1:2",
+      "ledXanh:A",
+      "green",
+      []
+    ],
+    [
+      "ledXanh:C",
+      "esp:GND.1",
+      "black",
+      []
+    ],
+    [
+      "relay1:NC",
+      "r2:1",
+      "gold",
+      []
+    ],
+    [
+      "r2:2",
+      "ledDo:A",
+      "gold",
+      []
+    ],
+    [
+      "ledDo:C",
+      "esp:GND.1",
+      "black",
+      []
+    ],
+    [
+      "tft1:VCC",
+      "esp:3V3",
+      "red",
+      []
+    ],
+    [
+      "tft1:GND",
+      "esp:GND.1",
+      "black",
+      []
+    ],
+    [
+      "tft1:CS",
+      "esp:D15",
+      "orange",
+      []
+    ],
+    [
+      "tft1:RST",
+      "esp:D4",
+      "purple",
+      []
+    ],
+    [
+      "tft1:D/C",
+      "esp:D2",
+      "yellow",
+      []
+    ],
+    [
+      "tft1:MOSI",
+      "esp:D23",
+      "green",
+      []
+    ],
+    [
+      "tft1:SCK",
+      "esp:D18",
+      "blue",
+      []
+    ],
+    [
+      "tft1:LED",
+      "esp:3V3",
+      "red",
+      []
+    ]
+  ],
+  "dependencies": {}
+}

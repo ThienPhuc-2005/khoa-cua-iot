@@ -1,0 +1,280 @@
+<svg xmlns="http://www.w3.org/2000/svg" xmlns:xlink="http://www.w3.org/1999/xlink" width="1200" height="870" viewBox="0 0 1200 870" role="img" aria-labelledby="tieu-de mo-ta">
+  <title id="tieu-de">Sơ đồ nối dây khóa cửa trên ESP32 DevKit V1 30 chân</title>
+  <desc id="mo-ta">RC522: SS D5, SCK D18, MOSI D23, MISO D19, RST D27, 3,3 V. AS608: TX cảm biến vào RX2 D16, RX cảm biến từ TX2 D17, 3,3 V. TFT ST7735: CS D15, DC D2, RST D4, chung SPI; chân LED (đèn nền) nối D21 ở firmware bản nộp (Bài 6 nối 3V3). Relay IN D26, còi D25, nút Exit D32 xuống GND. Adapter 12 V vào LM2596 ra 5 V cấp VIN và VCC relay; 12 V vào COM relay, NO ra chốt G51, diode 1N5406 song song chốt.</desc>
+  <defs>
+    <g id="gnd"><path d="M0,0 V8 M-8,8 H8 M-5,12 H5 M-2,16 H2" stroke="#222222" stroke-width="1.6" fill="none"/></g>
+  </defs>
+  <rect x="0" y="0" width="1200" height="870" fill="#FFFFFF"/>
+  <g font-family="Segoe UI, Arial, Helvetica, sans-serif" fill="#1F2328">
+    <text x="600" y="34" text-anchor="middle" font-size="19" font-weight="700">Sơ đồ nối dây — ESP32 DevKit V1 30 chân (nhìn từ trên, cổng USB ở dưới)</text>
+    <text x="600" y="56" text-anchor="middle" font-size="12.5" fill="#555555">Chân theo HANDOFF.md · lắp và đo từng bước theo lap-mach/README.md · nhãn cùng tên là cùng một dây · ký hiệu nối đất là GND chung</text>
+
+    <!-- ============ Chu giai + luat an toan ============ -->
+    <rect x="20" y="76" width="450" height="248" rx="8" fill="#FAFAFA" stroke="#BBBBBB"/>
+    <text x="34" y="98" font-size="13" font-weight="700">Màu dây</text>
+    <line x1="34" y1="116" x2="74" y2="116" stroke="#C62828" stroke-width="3"/>
+    <text x="82" y="120" font-size="12">+12 V: adapter → LM2596, COM relay → NO → chốt</text>
+    <line x1="34" y1="136" x2="74" y2="136" stroke="#E07B00" stroke-width="3"/>
+    <text x="82" y="140" font-size="12">+5 V: LM2596 → VIN của ESP32, VCC relay</text>
+    <line x1="34" y1="156" x2="74" y2="156" stroke="#8D6E00" stroke-width="2"/>
+    <text x="82" y="160" font-size="12">3,3 V: chân 3V3 của ESP32 (nhãn 3V3)</text>
+    <line x1="34" y1="176" x2="74" y2="176" stroke="#1F5FBF" stroke-width="2"/>
+    <text x="82" y="180" font-size="12">SPI chung: SCK D18 · MOSI D23 · MISO D19</text>
+    <line x1="34" y1="196" x2="74" y2="196" stroke="#1E8E3E" stroke-width="2"/>
+    <text x="82" y="200" font-size="12">UART2: TX cảm biến → RX2 (D16), RX cảm biến ← TX2 (D17)</text>
+    <line x1="34" y1="216" x2="74" y2="216" stroke="#7B3FA0" stroke-width="2"/>
+    <text x="82" y="220" font-size="12">GPIO: chọn chip, DC, RST, relay, còi, nút Exit</text>
+    <text x="34" y="246" font-size="13" font-weight="700" fill="#B71C1C">Ba luật không được phá</text>
+    <text x="34" y="265" font-size="12">1. Chỉnh LM2596 ra 5,0 V bằng đồng hồ TRƯỚC khi nối vào VIN.</text>
+    <text x="34" y="283" font-size="12">2. RC522, TFT, AS608 chỉ cấp 3,3 V, không bao giờ 5 V.</text>
+    <text x="34" y="301" font-size="12">3. Rút 12 V và cáp USB trước khi đấu hay tháo dây.</text>
+    <text x="34" y="317" font-size="11" fill="#555555">Nạp code qua USB thì rút dây 5 V vào VIN (giữ GND chung).</text>
+
+    <!-- ============ ESP32 ============ -->
+    <rect x="500" y="150" width="200" height="512" rx="10" fill="#E9EEF5" stroke="#2B3A4F" stroke-width="2"/>
+    <rect x="545" y="155" width="110" height="22" rx="3" fill="#CBD5E1" stroke="#8A99AD"/>
+    <text x="600" y="170" text-anchor="middle" font-size="10.5" fill="#44546A">anten WiFi</text>
+    <text x="600" y="195" text-anchor="middle" font-size="13" font-weight="700" fill="#1D3F6E">ESP32 DevKit V1</text>
+    <rect x="572" y="240" width="56" height="170" rx="4" fill="#D5DCE6" stroke="#8A99AD"/>
+    <text x="600" y="325" text-anchor="middle" font-size="11" fill="#44546A" transform="rotate(-90 600 325)">ESP-WROOM-32</text>
+    <rect x="575" y="662" width="50" height="16" rx="2" fill="#9AA5B1" stroke="#5F6B78"/>
+    <text x="600" y="674" text-anchor="middle" font-size="10" fill="#FFFFFF">USB</text>
+
+    <!-- Chan trai -->
+    <g font-size="11.5">
+      <circle cx="500" cy="216" r="4" fill="#BBBBBB"/><text x="512" y="220" fill="#8A8A8A">EN</text>
+      <circle cx="500" cy="246" r="4" fill="#BBBBBB"/><text x="512" y="250" fill="#8A8A8A">VP (36)</text>
+      <circle cx="500" cy="276" r="4" fill="#BBBBBB"/><text x="512" y="280" fill="#8A8A8A">VN (39)</text>
+      <circle cx="500" cy="306" r="4" fill="#BBBBBB"/><text x="512" y="310" fill="#8A8A8A">D34</text>
+      <circle cx="500" cy="336" r="4" fill="#BBBBBB"/><text x="512" y="340" fill="#8A8A8A">D35</text>
+      <circle cx="500" cy="366" r="4" fill="#C9A227"/><text x="512" y="370" font-weight="700">D32</text>
+      <circle cx="500" cy="396" r="4" fill="#BBBBBB"/><text x="512" y="400" fill="#8A8A8A">D33</text>
+      <circle cx="500" cy="426" r="4" fill="#C9A227"/><text x="512" y="430" font-weight="700">D25</text>
+      <circle cx="500" cy="456" r="4" fill="#C9A227"/><text x="512" y="460" font-weight="700">D26</text>
+      <circle cx="500" cy="486" r="4" fill="#C9A227"/><text x="512" y="490" font-weight="700">D27</text>
+      <circle cx="500" cy="516" r="4" fill="#BBBBBB"/><text x="512" y="520" fill="#8A8A8A">D14</text>
+      <circle cx="500" cy="546" r="4" fill="#BBBBBB"/><text x="512" y="550" fill="#8A8A8A">D12</text>
+      <circle cx="500" cy="576" r="4" fill="#BBBBBB"/><text x="512" y="580" fill="#8A8A8A">D13</text>
+      <circle cx="500" cy="606" r="4" fill="#C9A227"/><text x="512" y="610" font-weight="700">GND</text>
+      <circle cx="500" cy="636" r="4" fill="#C9A227"/><text x="512" y="640" font-weight="700">VIN</text>
+    </g>
+    <!-- Chan phai -->
+    <g font-size="11.5" text-anchor="end">
+      <circle cx="700" cy="216" r="4" fill="#C9A227"/><text x="688" y="220" font-weight="700">D23</text>
+      <circle cx="700" cy="246" r="4" fill="#BBBBBB"/><text x="688" y="250" fill="#8A8A8A">D22</text>
+      <circle cx="700" cy="276" r="4" fill="#BBBBBB"/><text x="688" y="280" fill="#8A8A8A">TX0</text>
+      <circle cx="700" cy="306" r="4" fill="#BBBBBB"/><text x="688" y="310" fill="#8A8A8A">RX0</text>
+      <circle cx="700" cy="336" r="4" fill="#C9A227"/><text x="688" y="340" font-weight="700">D21</text>
+      <circle cx="700" cy="366" r="4" fill="#C9A227"/><text x="688" y="370" font-weight="700">D19</text>
+      <circle cx="700" cy="396" r="4" fill="#C9A227"/><text x="688" y="400" font-weight="700">D18</text>
+      <circle cx="700" cy="426" r="4" fill="#C9A227"/><text x="688" y="430" font-weight="700">D5</text>
+      <circle cx="700" cy="456" r="4" fill="#C9A227"/><text x="688" y="460" font-weight="700">TX2 (D17)</text>
+      <circle cx="700" cy="486" r="4" fill="#C9A227"/><text x="688" y="490" font-weight="700">RX2 (D16)</text>
+      <circle cx="700" cy="516" r="4" fill="#C9A227"/><text x="688" y="520" font-weight="700">D4</text>
+      <circle cx="700" cy="546" r="4" fill="#C9A227"/><text x="688" y="550" font-weight="700">D2</text>
+      <circle cx="700" cy="576" r="4" fill="#C9A227"/><text x="688" y="580" font-weight="700">D15</text>
+      <circle cx="700" cy="606" r="4" fill="#C9A227"/><text x="688" y="610" font-weight="700">GND</text>
+      <circle cx="700" cy="636" r="4" fill="#C9A227"/><text x="688" y="640" font-weight="700">3V3</text>
+    </g>
+    <!-- GND, 3V3 cua ESP32 -->
+    <line x1="700" y1="606" x2="722" y2="606" stroke="#222222" stroke-width="1.6"/>
+    <use xlink:href="#gnd" x="722" y="606"/>
+    <line x1="700" y1="636" x2="732" y2="636" stroke="#8D6E00" stroke-width="2"/>
+    <text x="736" y="640" font-size="11.5" font-weight="700" fill="#8D6E00">3V3 (ra)</text>
+    <line x1="500" y1="606" x2="478" y2="606" stroke="#222222" stroke-width="1.6"/>
+    <use xlink:href="#gnd" x="478" y="606"/>
+
+    <!-- ============ RC522 ============ -->
+    <rect x="860" y="160" width="200" height="160" rx="6" fill="#FFFFFF" stroke="#1F5FBF" stroke-width="1.6"/>
+    <text x="960" y="236" text-anchor="middle" font-size="14" font-weight="700">RC522</text>
+    <text x="960" y="254" text-anchor="middle" font-size="11" fill="#555555">đầu đọc thẻ 13,56 MHz</text>
+    <g font-size="11">
+      <text x="868" y="189">RST</text>
+      <text x="868" y="224">MISO</text>
+      <text x="868" y="249">MOSI</text>
+      <text x="868" y="274">SCK</text>
+      <text x="868" y="299">SDA (SS)</text>
+      <text x="1052" y="214" text-anchor="end">3.3V</text>
+      <text x="1052" y="254" text-anchor="end">GND</text>
+      <text x="1052" y="294" text-anchor="end">IRQ</text>
+    </g>
+    <line x1="836" y1="185" x2="860" y2="185" stroke="#7B3FA0" stroke-width="2"/>
+    <text x="832" y="189" text-anchor="end" font-size="11.5" font-weight="700" fill="#7B3FA0">D27</text>
+    <line x1="1060" y1="210" x2="1084" y2="210" stroke="#8D6E00" stroke-width="2"/>
+    <text x="1088" y="214" font-size="11.5" font-weight="700" fill="#8D6E00">3V3</text>
+    <line x1="1060" y1="250" x2="1084" y2="250" stroke="#222222" stroke-width="1.6"/>
+    <use xlink:href="#gnd" x="1084" y="250"/>
+    <text x="1068" y="294" font-size="10.5" fill="#8A8A8A">(trống)</text>
+
+    <!-- ============ AS608 ============ -->
+    <rect x="860" y="380" width="200" height="90" rx="6" fill="#FFFFFF" stroke="#1E8E3E" stroke-width="1.6"/>
+    <text x="960" y="430" text-anchor="middle" font-size="14" font-weight="700">AS608</text>
+    <text x="960" y="448" text-anchor="middle" font-size="11" fill="#555555">vân tay, 57600 baud</text>
+    <g font-size="11">
+      <text x="868" y="419">RX</text>
+      <text x="868" y="444">TX</text>
+      <text x="1052" y="419" text-anchor="end">V+</text>
+      <text x="1052" y="444" text-anchor="end">GND</text>
+    </g>
+    <line x1="1060" y1="415" x2="1084" y2="415" stroke="#8D6E00" stroke-width="2"/>
+    <text x="1088" y="419" font-size="11.5" font-weight="700" fill="#8D6E00">3V3</text>
+    <line x1="1060" y1="440" x2="1084" y2="440" stroke="#222222" stroke-width="1.6"/>
+    <use xlink:href="#gnd" x="1084" y="440"/>
+
+    <!-- ============ TFT ============ -->
+    <rect x="860" y="525" width="200" height="140" rx="6" fill="#FFFFFF" stroke="#7B3FA0" stroke-width="1.6"/>
+    <text x="960" y="626" text-anchor="middle" font-size="14" font-weight="700">TFT 1,8" ST7735</text>
+    <text x="960" y="644" text-anchor="middle" font-size="11" fill="#555555">128×160, chung SPI</text>
+    <g font-size="11">
+      <text x="868" y="564">A0 (DC)</text>
+      <text x="868" y="589">RESET</text>
+      <text x="868" y="614">CS</text>
+      <text x="1052" y="549" text-anchor="end">VCC</text>
+      <text x="1052" y="574" text-anchor="end">LED</text>
+      <text x="1052" y="599" text-anchor="end">GND</text>
+    </g>
+    <line x1="1060" y1="545" x2="1084" y2="545" stroke="#8D6E00" stroke-width="2"/>
+    <text x="1088" y="549" font-size="11.5" font-weight="700" fill="#8D6E00">3V3</text>
+    <line x1="1060" y1="570" x2="1084" y2="570" stroke="#7B3FA0" stroke-width="2"/>
+    <text x="1088" y="574" font-size="11.5" font-weight="700" fill="#7B3FA0">D21 (*)</text>
+    <line x1="1060" y1="595" x2="1084" y2="595" stroke="#222222" stroke-width="1.6"/>
+    <use xlink:href="#gnd" x="1084" y="595"/>
+    <!-- SDA, SCK cua TFT noi bang nhan -->
+    <line x1="1060" y1="625" x2="1084" y2="625" stroke="#1F5FBF" stroke-width="2"/>
+    <text x="1088" y="629" font-size="11" font-weight="700" fill="#1F5FBF">SDA = MOSI D23</text>
+    <line x1="1060" y1="650" x2="1084" y2="650" stroke="#1F5FBF" stroke-width="2"/>
+    <text x="1088" y="654" font-size="11" font-weight="700" fill="#1F5FBF">SCK = D18</text>
+    <text x="1052" y="629" text-anchor="end" font-size="11">SDA</text>
+    <text x="1052" y="654" text-anchor="end" font-size="11">SCK</text>
+
+    <!-- ============ Day ben phai ============ -->
+    <g fill="none" stroke-width="2.2" stroke-linejoin="round">
+      <!-- MOSI D23 -> RC522 MOSI (nhay qua MISO) -->
+      <path d="M700,216 L725,216 L725,245 L739,245 A6,6 0 0 1 751,245 L860,245" stroke="#1F5FBF"/>
+      <!-- MISO D19 -> RC522 MISO -->
+      <path d="M700,366 L745,366 L745,220 L860,220" stroke="#1F5FBF"/>
+      <!-- SCK D18 -> RC522 SCK -->
+      <path d="M700,396 L765,396 L765,270 L860,270" stroke="#1F5FBF"/>
+      <!-- SS D5 -> RC522 SDA -->
+      <path d="M700,426 L785,426 L785,295 L860,295" stroke="#7B3FA0"/>
+      <!-- TX2 D17 -> AS608 RX -->
+      <path d="M700,456 L805,456 L805,415 L860,415" stroke="#1E8E3E"/>
+      <!-- RX2 D16 <- AS608 TX -->
+      <path d="M700,486 L825,486 L825,440 L860,440" stroke="#1E8E3E"/>
+      <!-- D4 -> TFT RESET -->
+      <path d="M700,516 L810,516 L810,585 L860,585" stroke="#7B3FA0"/>
+      <!-- D2 -> TFT A0 (nhay qua D4) -->
+      <path d="M700,546 L785,546 L785,560 L804,560 A6,6 0 0 1 816,560 L860,560" stroke="#7B3FA0"/>
+      <!-- D15 -> TFT CS -->
+      <path d="M700,576 L760,576 L760,610 L860,610" stroke="#7B3FA0"/>
+      <!-- D21 -> nhan "LED cua TFT" (nhay qua MISO, SCK, SS) -->
+      <path d="M700,336 L739,336 A6,6 0 0 1 751,336 L759,336 A6,6 0 0 1 771,336 L779,336 A6,6 0 0 1 791,336 L800,336" stroke="#7B3FA0"/>
+    </g>
+    <text x="806" y="340" font-size="11.5" font-weight="700" fill="#7B3FA0">LED của TFT (*)</text>
+
+    <!-- ============ Nut Exit ============ -->
+    <rect x="340" y="342" width="100" height="48" rx="6" fill="#FFFFFF" stroke="#7B3FA0" stroke-width="1.6"/>
+    <text x="390" y="362" text-anchor="middle" font-size="12.5" font-weight="700">Nút Exit</text>
+    <text x="390" y="380" text-anchor="middle" font-size="10.5" fill="#555555">nhấn = nối GND</text>
+    <line x1="340" y1="366" x2="322" y2="366" stroke="#222222" stroke-width="1.6"/>
+    <use xlink:href="#gnd" x="322" y="366"/>
+    <line x1="440" y1="366" x2="500" y2="366" stroke="#7B3FA0" stroke-width="2.2"/>
+
+    <!-- ============ Coi ============ -->
+    <rect x="340" y="398" width="100" height="44" rx="6" fill="#FFFFFF" stroke="#7B3FA0" stroke-width="1.6"/>
+    <text x="390" y="417" text-anchor="middle" font-size="12.5" font-weight="700">Còi 3 chân</text>
+    <text x="390" y="434" text-anchor="middle" font-size="10.5" fill="#555555">I/O · VCC · GND</text>
+    <line x1="340" y1="410" x2="324" y2="410" stroke="#8D6E00" stroke-width="2"/>
+    <text x="320" y="414" text-anchor="end" font-size="11.5" font-weight="700" fill="#8D6E00">3V3</text>
+    <line x1="340" y1="430" x2="322" y2="430" stroke="#222222" stroke-width="1.6"/>
+    <use xlink:href="#gnd" x="322" y="430"/>
+    <line x1="440" y1="426" x2="500" y2="426" stroke="#7B3FA0" stroke-width="2.2"/>
+
+    <!-- ============ Relay ============ -->
+    <rect x="280" y="452" width="160" height="116" rx="6" fill="#FFFFFF" stroke="#7B3FA0" stroke-width="1.6"/>
+    <text x="360" y="497" text-anchor="middle" font-size="12.5" font-weight="700">Relay opto</text>
+    <text x="360" y="514" text-anchor="middle" font-size="10.5" fill="#555555">1 kênh, jumper H</text>
+    <text x="360" y="530" text-anchor="middle" font-size="10.5" fill="#555555">cuộn 5 V ~70 mA</text>
+    <g font-size="11">
+      <text x="432" y="474" text-anchor="end">IN</text>
+      <text x="432" y="512" text-anchor="end">GND</text>
+      <text x="432" y="549" text-anchor="end">VCC</text>
+      <text x="288" y="479">NO</text>
+      <text x="288" y="514">COM</text>
+      <text x="288" y="549">NC</text>
+    </g>
+    <text x="292" y="563" font-size="9.5" fill="#8A8A8A">(trống)</text>
+    <path d="M500,456 L470,456 L470,470 L440,470" fill="none" stroke="#7B3FA0" stroke-width="2.2"/>
+    <line x1="440" y1="508" x2="466" y2="508" stroke="#222222" stroke-width="1.6"/>
+    <use xlink:href="#gnd" x="466" y="508"/>
+    <!-- D27 -> nhan RST RC522 -->
+    <line x1="500" y1="486" x2="452" y2="486" stroke="#7B3FA0" stroke-width="2"/>
+    <text x="497" y="501" text-anchor="end" font-size="10.5" font-weight="700" fill="#7B3FA0">RST RC522</text>
+
+    <!-- ============ Nguon: adapter, LM2596 ============ -->
+    <rect x="40" y="616" width="130" height="84" rx="6" fill="#FDECEC" stroke="#C62828" stroke-width="1.6"/>
+    <text x="96" y="652" text-anchor="middle" font-size="12.5" font-weight="700">Adapter</text>
+    <text x="96" y="670" text-anchor="middle" font-size="11">12 V 2 A</text>
+    <text x="162" y="640" text-anchor="end" font-size="10.5">+</text>
+    <text x="162" y="680" text-anchor="end" font-size="10.5">−</text>
+
+    <rect x="300" y="616" width="130" height="84" rx="6" fill="#FFF4E5" stroke="#E07B00" stroke-width="1.6"/>
+    <text x="365" y="658" text-anchor="middle" font-size="12.5" font-weight="700">LM2596</text>
+    <text x="365" y="674" text-anchor="middle" font-size="10.5" fill="#555555">→ 5,0 V</text>
+    <g font-size="10.5">
+      <text x="306" y="640">IN+</text>
+      <text x="306" y="680">IN−</text>
+      <text x="424" y="640" text-anchor="end">OUT+</text>
+      <text x="424" y="680" text-anchor="end">OUT−</text>
+    </g>
+    <!-- +12V adapter -> LM2596 IN+ -->
+    <line x1="170" y1="636" x2="300" y2="636" stroke="#C62828" stroke-width="2.6"/>
+    <text x="196" y="628" text-anchor="middle" font-size="11.5" font-weight="700" fill="#C62828">+12 V</text>
+    <!-- GND adapter -> LM2596 IN- -->
+    <line x1="170" y1="676" x2="300" y2="676" stroke="#222222" stroke-width="1.8"/>
+    <circle cx="235" cy="676" r="3.5" fill="#222222"/>
+    <use xlink:href="#gnd" x="235" y="676"/>
+    <!-- LM2596 OUT- -->
+    <line x1="430" y1="676" x2="448" y2="676" stroke="#222222" stroke-width="1.6"/>
+    <use xlink:href="#gnd" x="448" y="676"/>
+    <!-- +5V -> VIN va VCC relay -->
+    <line x1="430" y1="636" x2="500" y2="636" stroke="#E07B00" stroke-width="2.6"/>
+    <path d="M455,636 L455,545 L440,545" fill="none" stroke="#E07B00" stroke-width="2.6"/>
+    <circle cx="455" cy="636" r="3.5" fill="#E07B00"/>
+    <text x="478" y="656" text-anchor="middle" font-size="11.5" font-weight="700" fill="#E07B00">+5 V</text>
+    <!-- +12V -> COM relay -->
+    <path d="M230,636 L230,510 L280,510" fill="none" stroke="#C62828" stroke-width="2.6"/>
+    <circle cx="230" cy="636" r="3.5" fill="#C62828"/>
+
+    <!-- ============ Chot G51 + diode ============ -->
+    <rect x="40" y="440" width="120" height="80" rx="6" fill="#FDECEC" stroke="#C62828" stroke-width="1.6"/>
+    <text x="96" y="474" text-anchor="middle" font-size="12.5" font-weight="700">Chốt G51</text>
+    <text x="96" y="491" text-anchor="middle" font-size="11">12 V 0,6 A</text>
+    <text x="96" y="507" text-anchor="middle" font-size="10" fill="#555555">cấp điện là mở</text>
+    <text x="152" y="464" text-anchor="end" font-size="10.5">+</text>
+    <text x="152" y="504" text-anchor="end" font-size="10.5">−</text>
+    <!-- NO -> chot + -->
+    <path d="M280,475 L250,475 L250,460 L160,460" fill="none" stroke="#C62828" stroke-width="2.6"/>
+    <!-- chot - -> GND -->
+    <line x1="160" y1="500" x2="200" y2="500" stroke="#222222" stroke-width="1.8"/>
+    <use xlink:href="#gnd" x="200" y="500"/>
+    <!-- diode 1N5406: catot (vach) ve phia + -->
+    <line x1="200" y1="460" x2="200" y2="472" stroke="#222222" stroke-width="1.6"/>
+    <path d="M192,488 L208,488 L200,473 z" fill="#222222"/>
+    <line x1="191" y1="472" x2="209" y2="472" stroke="#222222" stroke-width="2.2"/>
+    <line x1="200" y1="488" x2="200" y2="500" stroke="#222222" stroke-width="1.6"/>
+    <circle cx="200" cy="460" r="3.5" fill="#C62828"/>
+    <circle cx="200" cy="500" r="3.5" fill="#222222"/>
+    <text x="40" y="540" font-size="10.5" fill="#333333">1N5406: vạch (catốt) về cực +</text>
+
+    <!-- ============ Ghi chu ============ -->
+    <rect x="20" y="716" width="1160" height="142" rx="8" fill="#FAFAFA" stroke="#BBBBBB"/>
+    <text x="34" y="738" font-size="13" font-weight="700">Ghi chú</text>
+    <text x="34" y="758" font-size="12">• RC522 và TFT dùng chung SPI (SCK D18, MOSI D23); mỗi con một chân chọn chip riêng: SS của RC522 = D5, CS của TFT = D15. MISO D19 chỉ RC522 dùng.</text>
+    <text x="34" y="777" font-size="12">• D2 (DC) và D15 (CS) là chân ESP32 đọc lúc khởi động: kẹt "Connecting..." khi nạp thì giữ nút BOOT, vẫn kẹt thì rút dây DC lúc nạp (lap-mach bước 7).</text>
+    <text x="34" y="796" font-size="12">• Relay jumper H: ESP32 khởi động lại hoặc mất điện thì chân về input thả nổi, relay nghỉ, chốt khóa. ESP32 treo lúc đang mở thì GPIO giữ mức cao, relay hút mãi:</text>
+    <text x="44" y="813" font-size="12">firmware bật watchdog TWDT cho loop() (hạn 10 s, esp_task_wdt_add, dài hơn lần chặn loop() lâu nhất) để tự reset. Diode lắp ngược = chập 12 V khi relay hút: kiểm chiều trước khi cấp điện.</text>
+    <text x="34" y="832" font-size="12">• (*) Đèn nền TFT nối D21 để firmware tắt khi rảnh (Bài 6 nối thẳng 3V3). Đèn nền ~40 mA, quá sức một chân GPIO: đo dòng trước, lớn thì đi qua transistor.</text>
+    <text x="34" y="851" font-size="12">• Màu dây cảm biến vân tay mỗi shop một kiểu: dò theo chữ in trên module. Chân module vẽ kiểu sơ đồ nguyên lý (chân nguồn đặt bên phải), không theo thứ tự hàng chân thật.</text>
+  </g>
+</svg>

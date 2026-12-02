@@ -1,0 +1,97 @@
+BẰNG CHỨNG — BIÊN DỊCH FIRMWARE BẢN NỘP CHO MẠCH THẬT (không định nghĩa VELXIO) + chạy thử ảnh đó trên QEMU
+Sinh bằng: firmware-ban-nop/bien-dich-mach-that.sh (WSL, dùng bộ công cụ trong container velxio). Chạy 12/10/2026 23:25 (+07),
+firmware nop-2.3. File này KHÔNG chứa bí mật: cau-hinh.h lấy từ cau-hinh.mau.h (mật khẩu, K_cua, CA là chữ giữ chỗ).
+
+VÌ SAO CẦN
+  sketch.ino rẽ nhánh theo #ifdef VELXIO: bản Velxio dùng Adafruit_ILI9341 + CPU 240 MHz + esp_task_wdt_init; bản mạch thật
+  dùng Adafruit_ST7735, CPU 80 MHz (TAN_SO_CPU_MHZ) và esp_task_wdt_reconfigure (CONFIG_ESP_TASK_WDT_INIT). Trước vòng sửa 2
+  mọi lần biên dịch đều qua Velxio (có VELXIO), nên nhánh mạch thật CHƯA từng qua trình biên dịch.
+
+CÁCH LÀM (và khác Arduino IDE ở đâu)
+  - Cùng lõi arduino-esp32 3.3.10 (README dặn cài đúng bản này trong Arduino IDE), ESP-IDF 5.5.4, cùng các bản thư viện
+    (Adafruit ST7735 and ST7789 1.11.0, Adafruit GFX 1.12.6, BusIO 1.17.4, Fingerprint 2.1.4, MFRC522 1.4.12,
+    PubSubClient 2.8, ArduinoJson 7.4.3), dựng kiểu "Arduino là component của ESP-IDF" (idf.py), board ESP32_DEV.
+  - .ino -> .cpp như arduino-cli (thêm Arduino.h + nguyên mẫu hàm). KHÔNG có -DVELXIO (kiểm trong compile_commands.json).
+  - sdkconfig theo mạch thật: Arduino tự chạy setup()/loop() trong loopTask (CONFIG_AUTOSTART_ARDUINO=y), TWDT khởi tạo sẵn
+    5 s + canh idle lõi 0 (như lõi Arduino 3.x), INT_WDT bật, bảng phân vùng "Default 4MB" của Arduino.
+  - KHÁC Arduino IDE: Arduino IDE dùng thư viện IDF dựng sẵn (gói esp32-arduino-libs) với sdkconfig của Espressif; ở đây lõi
+    được dựng lại từ mã nguồn với sdkconfig ở trên (gần đúng, không giống từng dòng). Máy không có gói lõi esp32 cho Arduino
+    IDE (cần tải ~1 GB) nên chưa chạy được arduino-cli/Arduino IDE; khi có, chạy: arduino-cli compile --fqbn esp32:esp32:esp32
+    firmware-ban-nop (cần cau-hinh.h) và ghi thêm kết quả vào đây.
+  - Flash DIO 40 MHz (Arduino IDE mặc định QIO 80 MHz) để ảnh chạy được trên QEMU; không ảnh hưởng mã firmware.
+
+KẾT QUẢ BIÊN DỊCH (nguyên văn ket-qua.txt của script)
+  MA_THOAT_IDF=0 THOI_GIAN_S=27
+  ANH_APP_BYTE=1034048
+  ANH_APP_SHA256=ff0db1f72639b13b3e27ad2466bc2a4620d6ed9d5ebcf82ee9f92de4fe686c32
+  --- ky hieu chung minh nhanh MACH THAT (nm)
+  co    esp_task_wdt_reconfigure
+  co    esp_task_wdt_init
+  co    Adafruit_ST7735::Adafruit_ST7735(
+  co    Adafruit_ST7735::initR(
+  KHONG Adafruit_ILI9341::
+  (esp_task_wdt_init co mat vi nhanh phong ho ESP_ERR_INVALID_STATE trong batWatchdog goi no)
+  --- chuoi trong anh
+  co    "doi cau hinh TWDT co san"
+  KHONG "tu khoi tao TWDT"
+  co    "nop-2.3"
+  --- sdkconfig (cac dong lien quan)
+  CONFIG_IDF_TARGET="esp32"
+  CONFIG_AUTOSTART_ARDUINO=y
+  CONFIG_ARDUINO_RUNNING_CORE=1
+  CONFIG_ARDUINO_LOOP_STACK_SIZE=8192
+  CONFIG_ESP_TASK_WDT_EN=y
+  CONFIG_ESP_TASK_WDT_INIT=y
+  CONFIG_ESP_TASK_WDT_TIMEOUT_S=5
+  CONFIG_ESP_TASK_WDT_CHECK_IDLE_TASK_CPU0=y
+  CONFIG_FREERTOS_HZ=1000
+  --- co -DVELXIO trong lenh bien dich sketch khong?
+  khong (dung)
+  --- phien ban
+    "version": "3.3.10",
+  Cảnh báo: 1, nằm trong header của ESP-IDF (freertos/task_snapshot.h "no longer used"), không phải của firmware. Lần chạy
+  đầu (trước khi sửa) có thêm 1 cảnh báo -Wformat-truncation ở sketch.ino (char ma[8] trong xoaVanTayId) — đã sửa thành
+  char ma[12]; lỗi biên dịch: 0.
+  Ảnh app 1.034.048 byte (0xfc740), phân vùng app nhỏ nhất 0x140000 (1,25 MB) -> còn 21 % trống. Bộ nhớ tĩnh (idf.py size):
+  Flash code 725.916 B, Flash data 195.312 B, IRAM 95.223 / 131.072 B (72,7 %), DRAM 49.392 / 180.736 B (27,3 %; .bss 31.944).
+  Ký hiệu / chuỗi trong ảnh chứng minh đúng nhánh mạch thật: có Adafruit_ST7735, KHÔNG có Adafruit_ILI9341; có chuỗi
+  "doi cau hinh TWDT co san" (nhánh esp_task_wdt_reconfigure), KHÔNG có "tu khoi tao TWDT" (nhánh Velxio).
+  (Ảnh Velxio của cùng sketch: 1055 KB — firmware-velxio.txt.)
+
+CHẠY THỬ CHÍNH ẢNH ĐÓ TRÊN QEMU (wokwi/chay-velxio.py ../firmware-ban-nop --anh-flash <ảnh gộp 4 MB> --giay 120)
+  Ảnh gộp: bootloader 0x1000 + bảng phân vùng 0x8000 + app 0x10000 (esptool merge_bin). Velxio KHÔNG biên dịch lại.
+  18 lần khởi động trong 52 s: 12 lần dừng sớm vì "Interrupt wdt timeout on CPU0" (QEMU không chạy theo thời gian
+  thực — chính vì vậy sdkconfig của Velxio tắt INT_WDT/TWDT), 5 lần chạy hết setup(). Mỗi lần chạy hết setup() đều in đúng:
+    CPU 80 MHz (nhánh TAN_SO_CPU_MHZ của mạch thật) và
+    "[WDT] Watchdog loop(): han 10000 ms, ... (doi cau hinh TWDT co san, canh idle 0x1)"
+  tức esp_task_wdt_reconfigure trả ESP_OK trên TWDT đã khởi tạo sẵn, hạn 10 s, giữ canh idle lõi 0 như cấu hình.
+  Ngay sau đó, khi WiFi bật, ESP-IDF dừng ở assert(phy_module_has_clock_bits(...)) trong esp_phy_enable: QEMU không giả lập
+  bit đồng hồ của khối PHY. Bản dựng của Velxio cũng gặp đúng phép kiểm này (dòng "W (..) periph_ctrl: phy module clock bits"
+  chen vào Serial — bẫy 10 trong HANDOFF) nhưng đi tiếp vì không dừng ở assert; bản dựng mạch thật giữ assert như mặc định.
+  Trên ESP32 thật bit đó có thật nên không bị. Vì vậy phần WiFi/TLS/MQTT của ảnh mạch thật VẪN CHƯA chạy ở đâu cả.
+  Một lần khởi động chạy hết setup() (nguyên văn, bỏ dòng trống):
+  [  28.250] rst:0xc (SW_CPU_RESET),boot:0x12 (SPI_FAST_FLASH_BOOT)
+  [  28.297] configsip: 0, SPIWP:0xee
+  [  28.297] clk_drv:0x00,q_drv:0x00,d_drv:0x00,cs0_drv:0x00,hd_drv:0x00,wp_drv:0x00
+  [  28.297] mode:DIO, clock div:2
+  [  28.312] load:0x3fff0030,len:5152
+  [  28.312] load:0x40078000,len:15336
+  [  28.312] load:0x40080400,len:3460
+  [  28.344] entry 0x400805c8
+  [  30.031] [VAN TAY] Suc chua cam bien 300 mau -> dung ID 1..299
+  [  30.047] Van tay OK: 1 mau
+  [  30.094] Doc NVS: 0 the, khoi dong lan 1, sai=0, muc_khoa=0, dang_khoa=0, hai_lop=0
+  [  30.094] Ly do khoi dong: Watchdog (treo) (esp_reset_reason 5)
+  [  30.109] Cua cua-chinh / nha nhom3-a7f2, broker 10.89.0.10:8883 (TLS), dau K_cua 66687aad, CPU 80 MHz
+  [  30.109] [KHOA] Chot da khoa
+  [  31.656] [WDT] Watchdog loop(): han 10000 ms, treo -> panic -> khoi dong lai (doi cau hinh TWDT co san, canh idle 0x1)
+  [  31.672] [chay-velxio] thấy /San sang/ -> dừng sau 20 s
+  [  31.672] Ban nop nop-2.3 - the / van tay / Exit / 2 lop + MQTT TLS khoacua/nhom3-a7f2/cua-chinh/# + man TFT. San sang.
+  [  31.875] assert failed: esp_phy_enable phy_init.c:332 (phy_module_has_clock_bits(PHY_INIT_MODEM_CLOCK_REQUIRED_BITS))
+  [  31.891] Backtrace: 0x40088d8d:0x3ffd3c60 0x40088d55:0x3ffd3c80 0x400901e1:0x3ffd3ca0 0x400f6c69:0x3ffd3dc0 0x4017edbd:0x3ffd3de0 0x40147b11:0x3ffd3e00 0x401484ec:0x3ffd3e20 0x40146082:0x3ffd3e40 0x40091511:0x3ffd3e60
+  [  31.891] ELF file SHA256: 287112c5c
+  [  31.891] Rebooting...
+
+CÒN THIẾU
+  - Biên dịch bằng đúng Arduino IDE / arduino-cli với gói lõi esp32 3.3.10 (đúng thư viện IDF dựng sẵn) — cần tải gói lõi.
+  - Nạp vào ESP32 thật: chạy WiFi/TLS/MQTT ở 80 MHz, đo bắt tay TLS, vong_max, lệnh treo (README "Nạp mạch thật").

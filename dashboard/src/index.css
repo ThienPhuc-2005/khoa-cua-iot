@@ -1,0 +1,222 @@
+@import "tailwindcss";
+
+@theme {
+  --font-sans: "IBM Plex Sans", "Segoe UI", system-ui, -apple-system, sans-serif;
+  --font-mono: "IBM Plex Mono", ui-monospace, "Cascadia Code", Consolas, monospace;
+}
+
+/* Giao diện chuẩn Home Assistant Lovelace Sections: nền #FAFAFA, thẻ #FFFFFF bo 12px viền mảnh, điểm nhấn xanh cyan #009AC7 */
+:root {
+  color-scheme: light;
+  --bg: #fafafa;
+  --surface: #ffffff;
+  --surface-2: #f2f2f2;
+  --surface-hover: #f5f5f5;
+  --rail: #ffffff;
+  --border: #e5e5e5;
+  --border-strong: #d0d0d0;
+  --ink: #212121;
+  --ink-2: #5e5e5e;
+  --ink-3: #757575;
+  --accent: #009ac7;
+  --accent-hover: #0082a8;
+  --accent-soft: #dff3fc;
+  --accent-border: #9bdcf2;
+  --btn-bg: #009ac7;
+  --btn-bg-hover: #0082a8;
+  --btn-ink: #ffffff;
+  --ok: #388e3c;
+  --ok-soft: #e8f5e9;
+  --ok-border: #a5d6a7;
+  --err: #d32f2f;
+  --err-soft: #ffebee;
+  --err-border: #ef9a9a;
+  --warn: #ef6c00;
+  --warn-soft: #fff3e0;
+  --warn-border: #ffcc80;
+  --info: #009ac7;
+  --info-soft: #dff3fc;
+  --info-border: #9bdcf2;
+  --purple: #7b1fa2;
+  --purple-soft: #f3e5f5;
+}
+
+:root[data-theme="dark"] {
+  color-scheme: dark;
+  --bg: #111111;
+  --surface: #1c1c1c;
+  --surface-2: #282828;
+  --surface-hover: #242424;
+  --rail: #181818;
+  --border: #2c2c2c;
+  --border-strong: #3e3e3e;
+  --ink: #e5e5e5;
+  --ink-2: #a8a8a8;
+  --ink-3: #7d7d7d;
+  --accent: #29b6f6;
+  --accent-hover: #4fc3f7;
+  --accent-soft: rgba(41, 182, 246, 0.16);
+  --accent-border: rgba(41, 182, 246, 0.38);
+  --btn-bg: #29b6f6;
+  --btn-bg-hover: #4fc3f7;
+  --btn-ink: #111111;
+  --ok: #66bb6a;
+  --ok-soft: rgba(102, 187, 106, 0.15);
+  --ok-border: rgba(102, 187, 106, 0.35);
+  --err: #ef5350;
+  --err-soft: rgba(239, 83, 80, 0.15);
+  --err-border: rgba(239, 83, 80, 0.35);
+  --warn: #ffa726;
+  --warn-soft: rgba(255, 167, 38, 0.15);
+  --warn-border: rgba(255, 167, 38, 0.35);
+  --info: #29b6f6;
+  --info-soft: rgba(41, 182, 246, 0.16);
+  --info-border: rgba(41, 182, 246, 0.38);
+  --purple: #ba68c8;
+  --purple-soft: rgba(186, 104, 200, 0.16);
+}
+
+@layer base {
+  html,
+  body,
+  #root {
+    height: 100%;
+  }
+  body {
+    background: var(--bg);
+    color: var(--ink);
+    font-family: var(--font-sans);
+    font-size: 15px;
+    line-height: 1.5;
+    -webkit-font-smoothing: antialiased;
+  }
+  button,
+  [role="button"],
+  a[href],
+  select,
+  summary {
+    cursor: pointer;
+  }
+  button:disabled,
+  input:disabled,
+  select:disabled {
+    cursor: not-allowed;
+  }
+  :focus-visible {
+    outline: 2px solid var(--accent);
+    outline-offset: 2px;
+  }
+  select option {
+    background: var(--surface);
+    color: var(--ink);
+  }
+}
+
+.tabular-nums {
+  font-variant-numeric: tabular-nums;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  *,
+  *::before,
+  *::after {
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.01ms !important;
+    scroll-behavior: auto !important;
+  }
+}
+
+/* Tài liệu markdown (#tai-lieu trực tiếp) */
+.tai-lieu {
+  line-height: 1.65;
+  color: var(--ink-2);
+  max-width: 76ch;
+  font-size: 14px;
+}
+.tai-lieu h1,
+.tai-lieu h2,
+.tai-lieu h3 {
+  color: var(--ink);
+  font-weight: 600;
+}
+.tai-lieu h1 {
+  font-size: 1.4rem;
+  margin: 0 0 0.85rem;
+  padding-bottom: 0.45rem;
+  border-bottom: 1px solid var(--border);
+}
+.tai-lieu h2 {
+  font-size: 1.12rem;
+  margin: 1.5rem 0 0.45rem;
+  padding-top: 0.55rem;
+  border-top: 1px solid var(--border);
+}
+.tai-lieu h3 {
+  font-size: 0.98rem;
+  margin: 1.1rem 0 0.3rem;
+}
+.tai-lieu p,
+.tai-lieu ul,
+.tai-lieu ol,
+.tai-lieu pre,
+.tai-lieu blockquote {
+  margin: 0.55rem 0;
+}
+.tai-lieu ul {
+  list-style: disc;
+  padding-left: 1.35rem;
+}
+.tai-lieu ol {
+  list-style: decimal;
+  padding-left: 1.35rem;
+}
+.tai-lieu a {
+  color: var(--accent);
+  text-decoration: underline;
+  text-underline-offset: 2px;
+}
+.tai-lieu code {
+  font-family: var(--font-mono);
+  font-size: 0.88em;
+  background: var(--surface-2);
+  border: 1px solid var(--border);
+  color: var(--ink);
+  padding: 0.05rem 0.35rem;
+  border-radius: 4px;
+}
+.tai-lieu pre {
+  background: #1c1c1c;
+  color: #f1f2f0;
+  padding: 0.85rem 1rem;
+  border-radius: 10px;
+  overflow-x: auto;
+}
+.tai-lieu pre code {
+  background: none;
+  border: none;
+  color: inherit;
+  padding: 0;
+}
+.tai-lieu .bang-cuon {
+  overflow-x: auto;
+  margin: 0.75rem 0;
+  border: 1px solid var(--border);
+  border-radius: 10px;
+}
+.tai-lieu table {
+  border-collapse: collapse;
+  width: 100%;
+  font-size: 0.9rem;
+}
+.tai-lieu th,
+.tai-lieu td {
+  border-bottom: 1px solid var(--border);
+  padding: 0.45rem 0.7rem;
+  text-align: left;
+}
+.tai-lieu th {
+  background: var(--surface-2);
+  color: var(--ink);
+  font-weight: 600;
+}

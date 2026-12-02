@@ -1,0 +1,119 @@
+[   0.047] [chay-velxio] bài C:\dev\iot-hoc\khoa-cua\firmware-ban-nop (130295 ký tự sketch)
+[   0.047] [chay-velxio] nhắc: Velxio giữ bản biên dịch có bí mật (cau-hinh.h) trong volume velxio-build/velxio-ccache; sau buổi demo xóa (lần biên dịch sau sẽ lâu): docker exec velxio sh -c 'rm -rf /var/lib/velxio-build/esp32/v_* /var/lib/velxio-build/artifacts/* /var/cache/ccache/*'
+[   1.141] [chay-velxio] biên dịch: compiling (1 s)
+[  11.234] [chay-velxio] biên dịch: packaging (11 s)
+[  12.234] [chay-velxio] biên dịch: compiling (12 s)
+[  19.328] [chay-velxio] biên dịch: done (19 s)
+[  19.328] [chay-velxio] biên dịch xong 19 s, ảnh flash 1064 KB, has_wifi=True
+[  19.734] [chay-velxio] chip rc522: biên dịch xong 0.4 s, WASM 49 KB
+[  19.734] [chay-velxio] chip rfid1 (rc522): pin_map={'SDA': 5, 'SCK': 18, 'MOSI': 23, 'MISO': 19, 'RST': 27, 'THE1': 14, 'THE2': 12} attrs={'uid1': 'A1:B2:C3:D4'}
+[  19.844] [chay-velxio] chip as608: biên dịch xong 0.1 s, WASM 30 KB
+[  19.844] [chay-velxio] chip vt1 (as608): pin_map={'TX': 16, 'RX': 17, 'NGON1': 22, 'NGON2': 13} attrs={} uart={'owner': 'vt1', 'rx_uart': 2, 'tx_uart': 2, 'rx_pin': 17, 'tx_pin': 16, 'baud': None, 'frame': '8N1'}
+[   0.016] [chay-velxio] đã gửi start_esp32 (client chay-velxio-ace1774b75e8::esp32, wifi=True, 2 chip, nút [32, 33, 34, 35, 36]), chạy tối đa 90 s
+[   0.125] [chay-velxio] system: {"event": "booting"}
+[   0.422] [chip] [rc522] san sang. The1=A1:B2:C3:D4  The2=DE:AD:BE:EF
+[   0.438] [chip] [as608] san sang. Suc chua 300, 1 mau trong kho (ngon 1 -> ID 1, ngon 2 -> ID 0)
+[   0.438] [chay-velxio] system: {"event": "booted"}
+[   0.766] ets Jul 29 2019 12:21:46
+[   0.766] 
+[   0.766] rst:0x1 (POWERON_RESET),boot:0x12 (SPI_FAST_FLASH_BOOT)
+[   0.828] configsip: 0, SPIWP:0xee
+[   0.844] clk_drv:0x00,q_drv:0x00,d_drv:0x00,cs0_drv:0x00,hd_drv:0x00,wp_drv:0x00
+[   0.844] mode:DIO, clock div:2
+[   0.844] load:0x3fff0030,len:1396
+[   0.844] load:0x40078000,len:13700
+[   0.844] load:0x40080400,len:3008
+[   0.859] entry 0x40080574
+[   3.359] [VAN TAY] Suc chua cam bien 300 mau -> dung ID 1..299
+[   3.375] Van tay OK: 1 mau
+[   3.406] Doc NVS: 0 the, khoi dong lan 1, sai=0, muc_khoa=0, dang_khoa=0, hai_lop=0
+[   3.422] Ly do khoi dong: Bat dien (esp_reset_reason 1)
+[   3.422] Cua cua-chinh / nha nhom3-a7f2, broker 10.89.0.10:8883 (TLS), dau K_cua 04f01e1d, CPU 240 MHz
+[   3.438] [KHOA] Chot da khoa
+[   5.453] [WDT] Watchdog loop(): han 10000 ms, treo -> panic -> khoi dong lai (tu khoi tao TWDT, canh idle 0x0)
+[   5.500] Ban nop nop-2.4 - the / van tay / Exit / 2 lop + MQTT TLS khoacua/nhom3-a7f2/cua-chinh/# + man TFT. San sang.
+[   7.328] [WIFI] Da noi, IP 192.168.4.15, modem sleep BAT
+[   7.391] [MQTT] Sinh client id moi (luu NVS)
+[   7.391] [MQTT] Dang noi TLS 10.89.0.10:8883 (tai khoan cua-chinh, client id khoacua-cua-chinh-f7d2d46857dab6e8) ...
+[  13.203] [MQTT] Da noi TLSv1.2 TLS-ECDHE-ECDSA-WITH-AES-128-GCM-SHA256: bat tay TLS 5704 ms, CONNECT 21 ms, TLS chiem 26700 byte heap
+[  13.203] [MQTT] Nghe lenh o khoacua/nhom3-a7f2/cua-chinh/lenh (QoS 1)
+[  13.219] [NONCE] Doi nonce (vua noi MQTT): 832fa560efb36540
+[  13.234] [GUI WEB] Nhat ky so 1: Khoi dong do he thong. Ly do: Bat dien
+[  13.234] [GUI WEB] Canh bao so 1: Khoi dong do he thong. Ly do: Bat dien
+[  13.281] [GUI WEB] Trang thai: cua KHOA, che do thuong, 0 the, sai 0/5
+[  14.172] [chay-velxio] kịch bản bước 3: gõ Serial0 'tukiem\n'
+[  14.203] [TUKIEM] === Chay vector thu giao thuc v2 (mqtt/vector-thu.json, khoa THU cong khai) ===
+[  14.219] [TUKIEM] OK    1 [lenh] mo
+[  14.219] [TUKIEM] OK    2 [lenh] trang_thai
+[  14.219] [TUKIEM] OK    3 [lenh] huy_khoa_tam
+[  14.234] [TUKIEM] OK    4 [lenh] them_the
+[  14.234] [TUKIEM] OK    5 [lenh] xoa_the
+[  14.250] [TUKIEM] OK    6 [lenh] dk_van_tay
+[  14.250] [TUKIEM] OK    7 [lenh] xoa_van_tay
+[  14.250] [TUKIEM] OK    8 [lenh] che_do_2_lop bat
+[  14.266] [TUKIEM] OK    9 [lenh] che_do_2_lop tat
+[  14.266] [TUKIEM] OK   10 [lenh] mo cua-sau (cung id + nonce voi ca mo: khac cua -> khac ky)
+[  14.281] [TUKIEM] OK   11 [phan_hoi] mo xong, nonce doi
+[  14.281] [TUKIEM] OK   12 [phan_hoi] tu choi nonce cu, nonce giu nguyen
+[  14.297] [TUKIEM] OK   13 [phan_hoi] tin khong co id dung -> id rong
+[  14.297] [TUKIEM] OK   14 [su_kien] nhatky mo bang the (co gio NTP)
+[  14.313] [TUKIEM] OK   15 [su_kien] nhatky khoi_dong khong gio NTP (t = null)
+[  14.313] [TUKIEM] OK   16 [trang_thai] trangthai thuong (co gio NTP)
+[  14.328] [TUKIEM] OK   17 [trang_thai] trangthai khoa_tam + 2 lop (t = null)
+[  14.344] [TUKIEM] OK   18 [lenh_sai] ky_sai: doi ky tu cuoi cua chu ky
+[  14.344] [TUKIEM] OK   19 [lenh_sai] ky_sai: giu chu ky, doi lenh mo -> trang_thai
+[  14.359] [TUKIEM] OK   20 [lenh_sai] ky_sai: ky bang K_cua cua cua-sau, gui cho cua-chinh
+[  14.359] [TUKIEM] OK   21 [lenh_sai] nonce_cu: phat lai lenh mo that sau khi nonce da doi
+[  14.375] [TUKIEM] OK   22 [lenh_sai] trung_id: ban QoS 1 gui lai, bo im lang (xet truoc nonce)
+[  14.391] [TUKIEM] OK   23 [lenh_sai] sai_tham_so: uid chu thuong
+[  14.391] [TUKIEM] OK   24 [lenh_sai] sai_tham_so: vt = 0
+[  14.391] [TUKIEM] OK   25 [lenh_sai] sai_dinh_dang: id chu hoa
+[  14.406] [TUKIEM] OK   26 [lenh_sai] sai_dinh_dang: thua truong (khong nam trong chu ky)
+[  14.406] [TUKIEM] OK   27 [lenh_sai] khong_ho_tro: lenh la
+[  14.422] [TUKIEM] OK   28 [lenh_sai] ky_sai: chu ky hong VA nonce cu -> ky_sai (kiem chu ky TRUOC nonce)
+[  14.422] [TUKIEM] OK   29 [lenh_sai] ky_sai: K_cua cua-chinh cua NHA KHAC (cung K_goc, cung ten cua) ky lenh cho nha nay
+[  14.438] [TUKIEM] OK   30 [lenh_sai] trung_id: id = id_cuoi, thieu ky -> van im lang (xet trung id TRUOC bo truong)
+[  14.453] [TUKIEM] OK   31 [lenh_sai] trung_id: id = id_cuoi, lenh la -> van im lang (xet trung id TRUOC ten lenh)
+[  14.453] [TUKIEM] OK   32 [lenh_sai] sai_tham_so: them_the THIEU uid (buoc 4 chi loai truong la; dung dem doc.size())
+[  14.469] [TUKIEM] OK   33 [lenh_sai] sai_tham_so: dk_van_tay THIEU vt
+[  14.469] [TUKIEM] OK   34 [lenh_sai] sai_dinh_dang: null (khong phai object)
+[  14.469] [TUKIEM] OK   35 [lenh_sai] sai_dinh_dang: mang [] (khong phai object)
+[  14.484] [TUKIEM] OK   36 [lenh_sai] sai_dinh_dang: thieu ky
+[  14.484] [TUKIEM] OK   37 [lenh_sai] sai_dinh_dang: ky viet hoa
+[  14.500] [TUKIEM] OK   38 [lenh_sai] sai_dinh_dang: nonce viet hoa
+[  14.500] [TUKIEM] OK   39 [lenh_sai] sai_dinh_dang: id rong
+[  14.500] [TUKIEM] OK   40 [lenh_sai] sai_dinh_dang: id 24 ky tu
+[  14.500] [TUKIEM] OK   41 [lenh_sai] sai_dinh_dang: lenh la so
+[  14.516] [TUKIEM] OK   42 [lenh_sai] sai_dinh_dang: mo kem tham so bat (truong thua)
+[  14.516] [TUKIEM] OK   43 [lenh_sai] sai_tham_so: vt la chuoi "7"
+[  14.531] [TUKIEM] OK   44 [lenh_sai] sai_tham_so: vt = 7.5
+[  14.531] [TUKIEM] OK   45 [lenh_sai] sai_tham_so: bat = 1 (so, khong phai true/false)
+[  14.531] [TUKIEM] OK   46 [lenh_sai] sai_tham_so: uid 7 byte
+[  14.547] [TUKIEM] OK   47 [tin_tho] hop_le: dung nguyen chuoi server gui
+[  14.547] [TUKIEM] OK   48 [tin_tho] hop_le: co dau cach, xuong dong CRLF, escape \u006f trong gia tri
+[  14.563] [TUKIEM] OK   49 [tin_tho] sai_tham_so: vt viet 7.0 (so thuc, chu ky van dung)
+[  14.563] [TUKIEM] OK   50 [tin_tho] sai_tham_so: vt viet 7e0
+[  14.578] [TUKIEM] OK   51 [tin_tho] sai_tham_so: vt viet 70e-1
+[  14.578] [TUKIEM] OK   52 [tin_tho] sai_dinh_dang: khoa trung id (JSON.parse / json.loads mac dinh lay khoa sau)
+[  14.578] [TUKIEM] OK   53 [tin_tho] sai_dinh_dang: khoa trung lenh
+[  14.594] [TUKIEM] OK   54 [tin_tho] sai_dinh_dang: khoa trung trong object long nhau
+[  14.594] [TUKIEM] OK   55 [tin_tho] sai_dinh_dang: NaN (json.loads mac dinh nhan, JSON.parse khong)
+[  14.609] [TUKIEM] OK   56 [tin_tho] sai_dinh_dang: JSON hong (dau phay cuoi)
+[  14.609] [TUKIEM] Tong: 56/56 OK - TAT CA DAT
+[  14.625] [TUKIEM] Dau K_cua that (8 hex dau SHA-256) = 04f01e1d | cua cua-chinh nha nhom3-a7f2
+[  14.625] [TUKIEM] Nonce hien tai = 832fa560efb36540 (tuoi 1392 ms)
+[  15.609] [chay-velxio] kịch bản bước 6: nhấn nút GPIO32 200 ms
+[  15.656] [MO]   Nut Exit ben trong
+[  15.703] [GUI WEB] Nhat ky so 2: Mo cua bang nut Exit. Ly do: Nut Exit ben trong
+[  15.766] [GUI WEB] Trang thai: cua MO, che do thuong, 0 the, sai 0/5
+[  16.813] [chay-velxio] kịch bản bước 9: gõ Serial0 'bonho\n'
+[  16.828] [MEM] lenh bonho: heap=114016 heap_min=109104 stack_mang_con=11376/16384 stack_loop_con=6176 vong_max=799 ms (wdt bat 10000 ms)
+[  16.828] [chay-velxio] kịch bản: xong mọi bước
+[  16.844] [MEM] heap lanh (kiem toan ven OK) khoi_lon_nhat=73728 stack_toneTask_con=2636 stack_chepNut_con=1464
+[  19.672] [KHOA] Chot da khoa
+[  19.719] [GUI WEB] Trang thai: cua KHOA, che do thuong, 0 the, sai 0/5
+[  45.766] [MAN] Tat den nen (30 s khong dung) - tiet kiem nang luong
+[  73.203] [NONCE] Doi nonce (nhip 60 s): 43ace9186c183c89
+[  73.203] [MEM] nhip 60 s: heap=114036 heap_min=109104 stack_mang_con=11376/16384 stack_loop_con=6176 vong_max=799 ms (wdt bat 10000 ms)
+[  73.266] [GUI WEB] Trang thai: cua KHOA, che do thuong, 0 the, sai 0/5
+[  90.016] [chay-velxio] dừng sau 90.0 s; tin khác nhận được: {'system': 2, 'chip_log': 2, 'gpio_pull': 29, 'gpio_change': 46271, 'gpio_dir': 20, 'ledc_duty': 4}

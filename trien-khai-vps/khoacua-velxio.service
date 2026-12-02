@@ -1,0 +1,22 @@
+[Unit]
+Description=Velxio ESP32 Simulator & Compiler (Non-Docker, Loopback Only)
+After=network-online.target
+Wants=network-online.target
+
+[Service]
+Type=simple
+User=velxio
+Group=velxio
+WorkingDirectory=/opt/velxio
+ExecStart=/bin/bash /opt/velxio/run-velxio.sh
+Restart=always
+RestartSec=3
+NoNewPrivileges=true
+PrivateTmp=true
+ProtectHome=true
+InaccessiblePaths=/etc/khoacua /var/lib/khoacua
+MemoryHigh=700M
+MemoryMax=1800M
+
+[Install]
+WantedBy=multi-user.target

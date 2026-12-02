@@ -1,0 +1,7 @@
+# Giữ LF cho script/cấu hình chạy trong WSL/Docker (máy này bật core.autocrlf=true).
+*.sh      text eol=lf
+*.conf    text eol=lf
+broker/** text eol=lf
+# File .bat giữ CRLF: cmd.exe đọc .bat chỉ có LF thì có lúc nhảy nhầm nhãn (goto/call :nhan) và gộp sai dòng.
+# Đặt SAU broker/** để .bat nào nằm trong broker/ cũng vẫn CRLF (dòng sau thắng dòng trước).
+*.bat     text eol=crlf

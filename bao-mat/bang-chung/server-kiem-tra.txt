@@ -1,0 +1,253 @@
+BẰNG CHỨNG KIỂM TRA SERVER — giai đoạn B (máy chủ trong plugin Vite, chạy bằng `vite preview`)
+Ngày chạy: 2026-10-12, máy Windows 11 + Node v24.13.0. Không có mật khẩu / khóa nào trong file này
+(mật khẩu quản trị dùng để thử được sinh ngẫu nhiên vào file tạm, không in ra; nonce và chữ ký là thông
+tin công khai trên broker, lệnh trích dưới đây đã chết vì nonce đã đổi).
+
+Cấu hình lần chạy:
+- Server: `KHOA_CUA_DU_LIEU=<thư mục tạm> node node_modules/vite/bin/vite.js preview --port 5331`
+  (thư mục dữ liệu TẠM để không đụng du-lieu/ thật; vite preview tự nghe http://localhost:5331 = [::1]).
+- Broker THẬT: container khoacua-broker, TLS 127.0.0.1:8883, server dùng tài khoản `may-chu`.
+- Thiết bị giả: tiến trình con chay.ts (tài khoản `cua-gia`), bật / tắt qua API.
+- Kẻ tấn công: script node dùng tài khoản broker `ke-tan-cong` (mô hình B: đọc +/trangthai, đọc/ghi +/lenh).
+
+==================================================================================================
+1. TEST TỰ ĐỘNG, KIỂU, BUILD
+==================================================================================================
+npm test            → ℹ tests 108 · pass 108 · fail 0 (2,1 s)
+  51 test cũ vẫn đạt: kho 12, ky-lenh 32, may-ghi 7.
+  57 test mới: gac-api 5, dang-nhap 8, luat-cua 11, gui-lenh 14, cong-mqtt 4, thong-ke 5,
+               so-ghi-nang-cap 3, su-kien 3, may-chu 2, thiet-bi-gia 2.
+npm run typecheck   → sạch (exit 0)
+npm run build       → exit 0; bundle trình duyệt dist/assets/index-*.js = 230,00 kB (gzip 68,96 kB)
+  Không còn mqtt.js trong bundle: grep "mqtt-packet|MqttClient|connack" trong dist/assets/*.js = 0 dòng
+  (chữ "mqtt" chỉ còn trong 2 câu chữ giao diện nhắc đường dẫn khoa-cua/mqtt/...).
+
+==================================================================================================
+2. NÂNG CẤP CSDL CŨ (dữ liệu thật)
+==================================================================================================
+CSDL thử = bản chép nhat-ky.sqlite lược đồ cũ (user_version 0, 725 tin, bảng tin có CHECK kenh cũ).
+Log server lúc bật:
+  [may-chu] may-ghi: da nang cap CSDL, ban sao luu: ...\du-lieu\nhat-ky.sqlite.truoc-v1.bak
+  [may-chu] bat: nha nhom3-a7f2, che do rieng, 2 cua, du lieu ...
+  [may-chu] mqtt: da noi mqtts://127.0.0.1:8883 (TLS, tài khoản may-chu), nghe khoacua/nhom3-a7f2/+/#
+Sau nâng cấp: /api/lich-su trả đủ 725 tin cũ + tin mới; bảng mới ket_noi, phanhoi, lenh_gui,
+the_nguoi, bao_mat; cột tin.mo_phong (dữ liệu cũ = 0). Bản .bak chép bằng VACUUM INTO TRƯỚC khi đổi.
+
+==================================================================================================
+3. ĐĂNG NHẬP + LỚP GÁC CSRF
+==================================================================================================
+GET  /api/trang-thai-dang-nhap → {"daCoMatKhau":false,"dangNhap":false,...}
+GET  /api/he-thong (không phiên) → 401
+POST /api/tao-mat-khau thiếu X-Khoa-Cua → {"loi":"thiếu header X-Khoa-Cua: 1","ma":"bi_chan"} 403
+POST /api/tao-mat-khau không Origin     → {"loi":"thiếu Origin","ma":"bi_chan"} 403
+POST /api/tao-mat-khau đúng             → {"ok":true,"vaiTro":"quan_tri",...} 200
+  Set-Cookie: khoacua_phien=<ẩn>; HttpOnly; SameSite=Strict; Path=/; Max-Age=43200
+Đăng xuất → 200; sau đó GET /api/he-thong → 401. Đăng nhập sai → 401 {"ma":"sai"}; đúng → 200.
+Sai 5 lần liên tiếp:
+  lần 1–4: {"loi":"Sai tên hoặc mật khẩu","ma":"sai"} 401
+  lần 5:   {"loi":"Sai quá nhiều lần — thử lại sau 300 giây","ma":"bi_khoa","conLaiGiay":300} 429
+  mật khẩu ĐÚNG khi đang khóa: 429 (không kiểm mật khẩu trong lúc khóa)
+
+CSRF / DNS rebinding (đều có cookie phiên hợp lệ):
+a) POST /api/lenh KHÔNG Origin           → {"loi":"thiếu Origin","ma":"bi_chan"} 403
+b) Origin http://evil.example            → {"loi":"Origin \"http://evil.example\" không được phép"} 403
+c) KHÔNG X-Khoa-Cua (như form HTML)      → {"loi":"thiếu header X-Khoa-Cua: 1"} 403
+d) Content-Type text/plain               → {"loi":"Content-Type phải là application/json"} 403
+e) Host: evil.example:5331 (GET)         → {"loi":"Host \"evil.example:5331\" không được phép — chỉ localhost / 127.0.0.1 / [::1] cổng 5331"} 403
+f) preflight OPTIONS từ trang lạ         → HTTP/1.1 403, không có header Access-Control-*
+g) GET /api/lenh không phiên             → 401
+
+==================================================================================================
+4. SSE /api/su-kien
+==================================================================================================
+curl -N (có phiên): dòng đầu "retry: 3000", sự kiện đầu "event: anh" (ảnh chụp: broker dangNoi true,
+danh sách cửa, trạng thái giữ lại của từng cửa). Trong ~2 phút nhận:
+   1 anh · 39 tin · 15 canh_bao · 2 lenh · 8 thiet_bi_gia · 1 het_phien
+"het_phien" tới đúng lúc đăng xuất phiên đó (dòng sự kiện bị đóng theo phiên). Không có bí mật nào
+trong luồng (đã kiểm bằng test may-chu.test.ts: K_goc không xuất hiện trong /api/* và SSE).
+
+==================================================================================================
+5. THIẾT BỊ GIẢ + LUẬT 8 + LỆNH KÝ
+==================================================================================================
+POST /api/thiet-bi-gia {"hanh_dong":"bat"} → 200, tiến trình con pid 30900
+GET  /api/thiet-bi-gia → dang_chay, {"dangNoi":true,"nonce":"5851343a6d83153a","boot":1,"fw":"gia-ts-2.0"}
+SSE: khoacua/nhom3-a7f2/cua-gia/ketnoi "online"; trangthai v2 có "nonce" (đổi theo nhịp 60 s:
+     5851343a6d83153a → ... → 7db096d1999f843d lúc ký lệnh).
+
+Luật 8 (server chạy 52 s):
+POST /api/lenh {"cua":"cua-gia","lenh":"mo"} →
+  {"loi":"Server vừa khởi động — chờ hết 100 s mới ký lệnh (luật 8: ...)","ma":"vua_khoi_dong","chiTiet":{"conLaiGiay":48}} 409
+
+Sau 102 s:
+POST /api/lenh {"cua":"cua-gia","lenh":"mo"} →
+  {"ketQua":{"id":"6bf31f69671ae74f","cua":"cua-gia","lenh":"mo","nguoiGui":"quan_tri@::1",
+   "trangThai":"xong","lydo":"da_mo","nhan":"Đã mở cửa","nghiGia":0,"tre":null}} 200
+  Bấm → kết luận: 182 ms. Lệnh trên broker (kẻ tấn công bắt được, không retain):
+  {"id":"6bf31f69671ae74f","nonce":"7db096d1999f843d","ky":"1e5fb990bc1d7411f3499bf682471b0d5704264cd2661e8535d02b3f45591693","lenh":"mo"}
+  /api/phan-hoi: cua-gia 6bf31f69671ae74f ok=1 da_mo kiem=hop_le  (chữ ký phanhoi của thiết bị đúng)
+
+==================================================================================================
+6. TẤN CÔNG BẰNG TÀI KHOẢN ke-tan-cong (mô hình B)
+==================================================================================================
+[01:22:06.562] nonce hien tai (doc tu trangthai): e7a2eb9d7130c137
+[01:22:06.565] gui lenh ky sai: {"id":"tancong1","lenh":"mo","nonce":"e7a2eb9d7130c137","ky":"0000…"}
+[01:22:09.071] phat lai lenh that: {"id":"6bf31f69671ae74f","nonce":"7db096d1999f843d","ky":"1e5f…"}
+Thiết bị trả (server kiểm chữ ký phanhoi, /api/phan-hoi):
+  01:22:06.593 cua-gia tancong1          ok=0 ky_sai   kiem=hop_le   ← lệnh ký sai bị chặn
+  01:22:09.136 cua-gia 6bf31f69671ae74f ok=0 nonce_cu kiem=hop_le   ← phát lại bị chặn
+Cửa KHÔNG mở thêm lần nào. Server ghi cảnh báo (/api/bao-mat, bảng bao_mat, SSE "canh_bao"):
+  cua-gia lenh_la          | Có lệnh không do server này gửi trên broker (ai đó có quyền ghi lenh) | {"id":"tancong1"}
+  cua-gia phanhoi_id_la    | Thiết bị trả lời một lệnh không do server gửi: Chữ ký sai — lệnh giả hoặc sai khóa
+  cua-gia lenh_lap_lai     | Một lệnh server đã gửi xuất hiện lại trên broker — có người phát lại | {"id":"6bf31f69671ae74f"}
+  cua-gia phat_lai_bi_chan | Lệnh "Mở cửa" đã xong bị gửi lại lên broker — thiết bị đã chặn (nonce_cu)
+(Cùng lúc, firmware bản nộp của nhánh khác đang chạy trên Velxio ở cua-chinh và được một công cụ khác
+gửi lệnh: server này cũng gắn "lenh_la" cho các lệnh đó — đúng, vì không phải server này ký.)
+
+==================================================================================================
+7. TẮT THIẾT BỊ GIẢ = KILL → DI CHÚC THẬT
+==================================================================================================
+POST /api/thiet-bi-gia {"hanh_dong":"tat"} → 200; tasklist pid 30900: không còn
+GET /api/thiet-bi-gia → tinhTrang: tat, loi: null, "da tat (kill) — broker phat di chuc offline"
+GET /api/ket-noi?cua=cua-gia (bảng ket_noi, chỉ ghi khi đổi):
+  01:20:38.030 cua-gia online
+  01:22:25.977 cua-gia offline     ← di chúc do broker phát ngay khi socket đóng không DISCONNECT
+GET /api/thong-ke?cua=cua-gia → online [{"tyLe":0.762,"onlineGiay":108,"quanSatGiay":142}]
+
+==================================================================================================
+8. THỐNG KÊ + DỮ LIỆU MẪU
+==================================================================================================
+npm run sinh-du-lieu-mau (2 lần, cùng CSDL):
+  Da sinh 294 su kien + 5 moc ket noi (mo_phong = 1) cho nhom3-a7f2/cua-mau, 2026-09-15 -> 2026-10-12
+  Da sinh 294 su kien + 5 moc ket noi (mo_phong = 1) ... (thay 306 dong mo phong cu)   ← không nhân đôi
+/api/lich-su (mặc định) không có dòng cua-mau: 740 tin = cua-chinh 737 + cua-gia 3.
+GET /api/thong-ke?cua=cua-mau:
+  khoảng 2026-09-15 → 2026-10-12, moPhong 294
+  tong {"suKien":294,"mo":257,"moBangTheVanTay":136,"tuChoi":27,"khoaTam":3,"tyLeTuChoi":0.166}
+  theoGio 0,0,0,0,0,0,29,32,23,7,6,11,11,5,9,5,9,36,26,26,7,6,0,9
+  theoCach exit 116, the 87, van_tay 47, web 5, hai_lop 2
+  khóa tạm theo ngày: 2026-09-30 có 3 lần
+  topThe: 5A:00:00:04 "Con nhỏ (mẫu)" 37 · vân tay 13 "Con lớn (mẫu)" 21 · 5A:00:00:02 "Mẹ (mẫu)" 20
+  theLa: DE:AD:00:99 15 lần · 12:34:56:78 5 lần; ngoài giờ 9 lượt; online 99,5 %
+  nhận xét:
+   - thong_tin | Có dữ liệu mô phỏng | 294 sự kiện ... do script sinh-du-lieu-mau.ts tạo
+   - thong_tin | Giờ cao điểm | 17 h–18 h và 7 h–8 h: 68 lượt mở (26.5% tổng số lần mở).
+   - chu_y     | Mở cửa ngoài giờ (23 h – 5 h) | 9 lượt (3.5% số lần mở). Gần nhất 2026-10-10 23:41 bằng van_tay (13).
+   - canh_bao  | Thẻ lạ DE:AD:00:99 thử nhiều lần | Bị từ chối 15 lần, 2026-09-30 02:10 → 02:12
+   - canh_bao  | Thẻ lạ 12:34:56:78 thử nhiều lần | Bị từ chối 5 lần
+   - canh_bao  | Nhiều lần khóa tạm trong một ngày | Ngày 2026-09-30 có 3 lần khóa tạm — dấu hiệu dò thẻ / vân tay
+   - thong_tin | Tỷ lệ từ chối | 16.6% (bình thường, ≤ 20%)
+   - thong_tin | Thời gian online — cua-mau | 99.5% thời gian quan sát.
+  Kết quả trả kèm nguyên văn các câu SQL (trường "sql") để dán vào báo cáo.
+
+==================================================================================================
+9. GIAO DIỆN TỐI THIỂU TRONG TRÌNH DUYỆT (http://localhost:5331)
+==================================================================================================
+Màn đăng nhập hiện ra → đăng nhập → bảng điều khiển lấy lịch sử từ máy ghi + dữ liệu sống qua SSE:
+cua-gia Online (fw gia-ts-2.0), cua-chinh Offline (ảnh chụp cuối). Bấm "Mở cửa" 2 lần ở cua-gia →
+thẻ cửa chuyển "Đang mở", dòng kết quả "✓ Mở cửa: Đã mở cửa" (kết luận server gửi qua SSE "lenh").
+Console trình duyệt: không có lỗi.
+
+==================================================================================================
+10. SERVER CHẾT ĐỘT NGỘT
+==================================================================================================
+taskkill /F /PID <vite preview> (KHÔNG /T): tiến trình thiết bị giả (pid 24516) tự thoát theo — không
+mồ côi (kênh IPC đóng → process.exit). Cổng 5331 đóng. File bi-mat/may-ky.lock còn ghi pid đã chết
+(đúng thiết kế: lần bật sau tự lấy lại vì pid không còn sống); đã xóa bằng tay sau khi thử.
+Mọi tiến trình đã bật trong lần thử (vite preview, thiết bị giả, curl SSE, script kẻ tấn công) đã tắt.
+
+==================================================================================================
+11. VÒNG SỬA 1 SAU PHẢN BIỆN (2026-10-12, 09:45–10:00)
+==================================================================================================
+Server: `KHOA_CUA_DU_LIEU=<thư mục tạm> npx vite --port 5331` (bản DEV, để thử khởi động lại của Vite),
+broker THẬT 127.0.0.1:8883. Mật khẩu thử sinh ngẫu nhiên vào file tạm, không in ra.
+
+npm test → ℹ tests 121 · pass 121 · fail 0 (108 cũ + 13 mới: dang-nhap 2, cong-mqtt 2 [mqtt.js thật +
+broker TCP tí hon], gui-lenh 1, luat-cua 1, thong-ke 1, gac-api 1, may-chu 4, plugin-vite 1 [Vite thật,
+server.restart()]). Mỗi test mới đã chạy thử với bản sửa bị gỡ ra: đều FAIL, gắn lại: PASS.
+npm run typecheck → sạch; npm run build → exit 0, index-*.js 230,14 kB, 0 dấu vết mqtt.js.
+
+a) Vite khởi động lại (sửa may-chu/plugin-vite.ts, may-chu/cong-mqtt.ts — 3 lần liên tiếp):
+   log mỗi lần: "...changed, restarting server..." → "[may-chu] bat" → "[may-chu] da dong" (bản cũ, đúng
+   1 lần) → "server restarted." → client MQTT mới nối lại.
+   /api/he-thong sau mỗi lần: quyenKy = duoc, pid 10000, bi-mat/may-ky.lock = 10000 (trước khi sửa: file
+   khóa bị bản cũ xóa, quyenKy = mat_quyen_ky tới khi tắt hẳn tiến trình).
+b) 40 mật khẩu sai gửi CÙNG LÚC + mật khẩu đúng đứng thứ 41 (417 ms):
+   sai: {401: 4, 429: 36}; lần đúng: 429, không có Set-Cookie, conLaiGiay 300
+   (trước khi sửa: lần đúng → 200 kèm phiên, cả 40 lần sai đều được băm + so thật).
+c) Đường dẫn chưa chuẩn hóa, Host evil.example:5331:
+   /x/../api/…, /./api/…, /%2e/api/…, GET http://evil.example/api/… → 400 bi_chan
+   POST /x/../api/tao-mat-khau (Origin lạ, text/plain) → 400 bi_chan (trước: vào thẳng handler).
+d) Cookie chen: "khoacua_phien=<giả>; khoacua_phien=<thật>" → 200 + Set-Cookie
+   "khoacua_phien=; SameSite=Strict; Path=/api; Max-Age=0"; thứ tự ngược lại → 200 (trước: 401).
+e) Thống kê sau `npm run sinh-du-lieu-mau` (294 sự kiện cua-mau, mo_phong = 1):
+   cả nhà → gomMoPhong false, moPhong 0, moPhongDaBo 294, nhận xét đầu "Đã bỏ dữ liệu mô phỏng", không có
+   nhận xét nào về cua-mau; ?cua=cua-mau → tự gộp (moPhong 294, mo 257); ?mo_phong=1 → gộp (mo 260).
+f) Kịch bản demo mat_mang 115 s (thiết bị giả thật, bấm Exit 2 lần trong lúc mất mạng):
+   nonce trước khi rớt a7859a4c4b4de90b → nối lại nonce f9f72ab1bb85dc15, thiết bị "gui bu 3 tin"
+   (2 nhatky + 1 trangthai mới nhất); cảnh báo bảo mật của cua-gia trong cả kịch bản: [] —
+   nonce_qua_tuoi = 0 (trước khi sửa: 1 cảnh báo nonce_qua_tuoi sai cho nonce trước khi rớt).
+g) Giao diện (trình duyệt tích hợp, tab riêng, đã đóng): đăng nhập → cua-gia Online → bấm "Mở cửa" 2 bước
+   → "🔓 Đang mở", "✓ Mở cửa: Đã mở cửa", nút trở lại "Mở cửa" (không kẹt chờ); console không có lỗi.
+Đã tắt: thiết bị giả (API "tat"), server dev (taskkill /T pid 10000 + con 15568), file khóa ký của chính
+lần thử (ghi pid 10000) đã xóa. Trong lúc thử thấy lệnh "mo" ký hợp lệ trên cua-chinh từ một tiến trình
+khác (nhánh firmware đang chạy) — server ghi lenh_la / phanhoi_id_la đúng thiết kế, không liên quan bản sửa.
+
+==================================================================================================
+12. VÒNG SỬA 2 SAU PHẢN BIỆN (2026-10-12, khoảng 10:40–10:56)
+==================================================================================================
+Cách chạy: script tạm (scratchpad) dựng server Vite dev bằng createServer với plugin thật
+mayChuKhoaCua({thuMucDuLieu, thuMucBiMat}) — dữ liệu VÀ bí mật ở thư mục tạm (bản chép tai-khoan.json,
+ca.crt, khoa-hmac.txt, đã xóa sau khi thử), nên không lấy file khóa ký thật của nhánh khác; tắt êm bằng
+file "dung" (server.close()) để file khóa ký được nhả. Server A: 127.0.0.1:5331; server B: 127.0.0.1:5339
+dùng CHUNG thư mục dữ liệu với A; trang kẻ tấn công: python http.server 127.0.0.1:5338. Broker THẬT 8883.
+
+npm test → ℹ tests 130 · pass 130 · fail 0 (121 cũ + 9 mới: plugin-vite 1 [vite + vite preview thật],
+su-kien 2, gui-lenh 1, luat-cua 3, thiet-bi-gia 1, may-chu 1; gac-api mở rộng ca same-site). Test
+chống nhúng khung và test EPERM đã chạy với bản sửa bị gỡ ra: FAIL; gắn lại: PASS.
+npm run typecheck / build → sạch, exit 0; index-*.js 231,78 kB, 0 dấu vết mqtt.js.
+
+a) Chống nhúng khung (clickjacking):
+   curl -D: "/", "/src/main.tsx", "/api/trang-thai-dang-nhap", "/api/he-thong" (401), "/khong-co.png"
+   → đều có "X-Frame-Options: DENY" + "Content-Security-Policy: frame-ancestors 'none'".
+   Trình duyệt (tab riêng, đã đóng): trang http://127.0.0.1:5338 chứa <iframe src="http://127.0.0.1:5331/">
+   → khung trống, console: Framing 'http://127.0.0.1:5331/' violates the following Content Security Policy
+   directive: "frame-ancestors 'none'". The request has been blocked. Mở thẳng 5331 vẫn bình thường.
+   Sec-Fetch-Site: same-site → 403, cross-site → 403, same-origin → 200, none → 200.
+   POST /api/lenh kèm cookie quản trị + Origin đúng + X-Khoa-Cua + JSON nhưng Sec-Fetch-Site: same-site →
+   403 "request từ trang web khác (Sec-Fetch-Site: same-site)".
+b) Chỗ SSE: 7 lần đăng nhập tài khoản xem, mỗi phiên mở 4 dòng /api/su-kien:
+   x1..x5: cả 4 dòng 200, dòng thứ nhất của mỗi phiên nhận "event: thay_the" rồi bị đóng (mỗi phiên ≤ 3);
+   x6-1 200 (chỗ thứ 16), x6-2..x7-4 → 503 (16 = 20 − 4 chỗ dành cho quản trị). soKhachSse = 16.
+   Quản trị mở SSE lúc đó → 200, nhận "anh" (trước khi sửa: 503).
+c) Thiết bị giả (broker thật): 5 lần quẹt thẻ lạ → khoa_tam muc 1 con_lai 30 → "reset" → boot 2, che_do
+   khoa_tam, muc 1, con_lai 29, sai 5 → quẹt DE:AD:BE:EF → cửa vẫn khóa. Nhật ký SQLite:
+     boot 2 stt 1 khoi_dong he_thong "Khoi dong lai bang phan mem" (nhatky + canhbao)
+     boot 2 stt 2 khoa_tam  he_thong "Khoi dong lai luc khoa tam: khoa lai 30 giay (muc 1)" (nhatky + canhbao)
+     boot 2 stt 3 tu_choi   the      "Dang khoa tam"
+   Tắt (kill) giữa lúc khóa rồi bật lại → boot 3 cũng khóa lại 30 s (nhật ký 10:48:14).
+   (Trước khi sửa: reset → che_do thuong, sai 0, thẻ đúng mở ngay.)
+d) "tat" rồi "bat" ngay: tat → 200, bat → 409 "thiết bị giả đang tắt — bấm lại sau 1 giây ...";
+   4 s sau tinhTrang tat, pid null (trước khi sửa: bat → 200 nhưng không bật gì).
+e) Hai server cùng thư mục dữ liệu: B log "DA CO SERVER KHAC DANG KY LENH (pid 35556)" và "CHI DOC: server
+   pid 35556 dang giu quyen ky ..."; /api/he-thong của B: chiDoc true, quyenKy may_khac_dang_ky.
+   A ký "mo" cho cua-gia → xong da_mo (id 5bcfcb1fbedb98fe). Sau đó trong CSDL chung: 1 dòng nhatky mang
+   ma = id lệnh (không nhân đôi), 1 dòng phanhoi (hop_le), 0 cảnh báo bảo mật; log B: 0 dòng [bao-mat]
+   (trước khi sửa: B ghi lenh_la + phanhoi_id_la cho lệnh hợp lệ của A, mỗi tin nhatky thành 2 dòng).
+   A chết (taskkill /F) → B log "ghi nhat ky (khong con server nao khac giu quyen ky)"; A mới bật → B lại
+   CHI DOC; A tắt êm → B ghi lại (chiDoc false).
+f) Nút kẹt "đang chờ" (trình duyệt, tab riêng, đã đóng; EventSource được bọc để BỎ sự kiện kết luận lệnh):
+   - bấm "Mở cửa" → server kết luận xong (bị bỏ: 4c12565393524ed4:xong) → giao diện "Đang chờ cửa trả lời
+     lệnh “Mở cửa”…" → sau ~15 s tự gỡ, hiện "✓ Mở cửa: Đã mở cửa" (lấy từ GET /api/lenh), nút mở lại.
+   - bấm lần nữa (45ad027b57e934b3:xong bị bỏ) rồi cho dòng SSE nối lại → ảnh chụp "anh" dựng lại danh sách
+     chờ: hết "đang chờ" sau 106 ms, hiện "✓ Mở cửa: Đã mở cửa".
+   - lệnh trang_thai đang chờ (thiết bị bị chặn vòng lặp 20 s) lúc tắt êm server A → lenh_gui ghi
+     het_gio "Server tắt khi lệnh đang chờ — chưa biết cửa đã làm chưa ..." (đọc qua B).
+   Ghi chú: phiên web chỉ nằm trong RAM server, nên server chết / khởi động lại là trình duyệt về màn đăng
+   nhập — nút kẹt chỉ xảy ra khi server vẫn sống mà lỡ sự kiện (dòng SSE đứt rồi nối lại, đua với POST).
+g) Phát hiện thêm khi thử: trên Windows, renameSync ném EPERM nếu file đích đang bị tiến trình khác mở đọc
+   (đo bằng script: 242/281 lần đổi tên lỗi khi có một vòng đọc liên tục). chay.ts ghi "NVS" bằng ghi tạm
+   + đổi tên trong setInterval → lỗi thành uncaughtException → thiết bị giả thoát mã 1 (antivirus / trình
+   soạn thảo mở file thiet-bi-gia.cua-gia.json là đủ). Đã sửa: bắt lỗi, nhịp sau ghi lại; test có vòng đọc
+   liên tục 1 ms: trước khi sửa FAIL (thiết bị chết), sau khi sửa PASS.
+Đã tắt: server A (tắt êm, file khóa ký tạm đã nhả), server B (tắt êm), thiết bị giả (chết theo server),
+python 5338. Cổng 5331 / 5338 / 5339 đều đóng; khoa-cua/bi-mat/ thật không có may-ky.lock, không bị đụng.

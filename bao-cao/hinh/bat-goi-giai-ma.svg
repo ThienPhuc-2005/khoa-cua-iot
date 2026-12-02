@@ -1,0 +1,164 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="800" height="1005" viewBox="0 0 800 1005" role="img">
+<title>Giải mã hai tệp pcap bắt gói trước / sau TLS</title>
+<rect x="0" y="0" width="800" height="1005" fill="#FFFFFF"/>
+<g font-family="Segoe UI, Arial, Helvetica, sans-serif" fill="#1F2328">
+<text x="12" y="28.0" font-size="17" font-weight="700" fill="#C62828">Cổng 1883, không TLS — bat-goi-truoc.pcap (26 gói, chỉ in gói có dữ liệu)</text>
+<text x="12" y="48.0" font-size="14" fill="#555555">Đọc thẳng được tên tài khoản, mật khẩu (thử, đã che), topic và toàn bộ JSON. Nền đỏ: chỗ lộ dữ liệu.</text>
+<rect x="8" y="60.0" width="784" height="26.5" fill="#E8EEF6" stroke="#9AA8B8"/>
+<text x="12" y="79.5" font-size="14.5" font-weight="700">Số</text>
+<text x="52" y="79.5" font-size="14.5" font-weight="700">Giờ (s)</text>
+<text x="122" y="79.5" font-size="14.5" font-weight="700">Chiều</text>
+<text x="272" y="79.5" font-size="14.5" font-weight="700">Giao thức</text>
+<text x="364" y="79.5" font-size="14.5" font-weight="700">Nội dung (Info)</text>
+<rect x="8" y="86.5" width="784" height="46.9" fill="#FDECEC" stroke="#D5DCE4" stroke-width="0.6"/>
+<text x="12" y="104.9" font-size="15.5" font-family="Consolas, 'Courier New', monospace">4</text>
+<text x="52" y="104.9" font-size="15.5" font-family="Consolas, 'Courier New', monospace">0.000</text>
+<text x="122" y="104.9" font-size="15.5">client → broker</text>
+<text x="272" y="104.9" font-size="15.5" font-weight="700" fill="#C62828">MQTT</text>
+<text x="364" y="104.9" font-size="15.5" font-family="Consolas, 'Courier New', monospace">Connect Command, User Name: "may-chu", Password:</text>
+<text x="364" y="125.4" font-size="15.5" font-family="Consolas, 'Courier New', monospace">***(đã che)***</text>
+<rect x="8" y="133.4" width="784" height="26.5" fill="#F5F7FA" stroke="#D5DCE4" stroke-width="0.6"/>
+<text x="12" y="151.8" font-size="15.5" font-family="Consolas, 'Courier New', monospace">6</text>
+<text x="52" y="151.8" font-size="15.5" font-family="Consolas, 'Courier New', monospace">0.000</text>
+<text x="122" y="151.8" font-size="15.5">broker → client</text>
+<text x="272" y="151.8" font-size="15.5" font-weight="700" fill="#C62828">MQTT</text>
+<text x="364" y="151.8" font-size="15.5" font-family="Consolas, 'Courier New', monospace">Connect Ack (return code 0)</text>
+<rect x="8" y="159.8" width="784" height="87.8" fill="#FDECEC" stroke="#D5DCE4" stroke-width="0.6"/>
+<text x="12" y="178.3" font-size="15.5" font-family="Consolas, 'Courier New', monospace">8</text>
+<text x="52" y="178.3" font-size="15.5" font-family="Consolas, 'Courier New', monospace">0.000</text>
+<text x="122" y="178.3" font-size="15.5">client → broker</text>
+<text x="272" y="178.3" font-size="15.5" font-weight="700" fill="#C62828">MQTT</text>
+<text x="364" y="178.3" font-size="15.5" font-family="Consolas, 'Courier New', monospace">Publish Message QoS 1 [khoacua/nhom3-a7f2/cua-gia</text>
+<text x="364" y="198.8" font-size="15.5" font-family="Consolas, 'Courier New', monospace">/lenh] {"id":"demo-batgoi","lenh":"mo","nonce":"0</text>
+<text x="364" y="219.2" font-size="15.5" font-family="Consolas, 'Courier New', monospace">f1e2d3c4b5a6978","ky":"00000000000000000000000000</text>
+<text x="364" y="239.7" font-size="15.5" font-family="Consolas, 'Courier New', monospace">00000000000000000000000000000000000000"}</text>
+<rect x="8" y="247.7" width="784" height="26.5" fill="#F5F7FA" stroke="#D5DCE4" stroke-width="0.6"/>
+<text x="12" y="266.1" font-size="15.5" font-family="Consolas, 'Courier New', monospace">9</text>
+<text x="52" y="266.1" font-size="15.5" font-family="Consolas, 'Courier New', monospace">0.000</text>
+<text x="122" y="266.1" font-size="15.5">broker → client</text>
+<text x="272" y="266.1" font-size="15.5" font-weight="700" fill="#C62828">MQTT</text>
+<text x="364" y="266.1" font-size="15.5" font-family="Consolas, 'Courier New', monospace">Publish Ack</text>
+<rect x="8" y="274.1" width="784" height="26.5" fill="#FFFFFF" stroke="#D5DCE4" stroke-width="0.6"/>
+<text x="12" y="292.6" font-size="15.5" font-family="Consolas, 'Courier New', monospace">10</text>
+<text x="52" y="292.6" font-size="15.5" font-family="Consolas, 'Courier New', monospace">0.001</text>
+<text x="122" y="292.6" font-size="15.5">client → broker</text>
+<text x="272" y="292.6" font-size="15.5" font-weight="700" fill="#C62828">MQTT</text>
+<text x="364" y="292.6" font-size="15.5" font-family="Consolas, 'Courier New', monospace">Disconnect Req</text>
+<rect x="8" y="300.6" width="784" height="46.9" fill="#FDECEC" stroke="#D5DCE4" stroke-width="0.6"/>
+<text x="12" y="319.1" font-size="15.5" font-family="Consolas, 'Courier New', monospace">17</text>
+<text x="52" y="319.1" font-size="15.5" font-family="Consolas, 'Courier New', monospace">0.052</text>
+<text x="122" y="319.1" font-size="15.5">client → broker</text>
+<text x="272" y="319.1" font-size="15.5" font-weight="700" fill="#C62828">MQTT</text>
+<text x="364" y="319.1" font-size="15.5" font-family="Consolas, 'Courier New', monospace">Connect Command, User Name: "may-chu", Password:</text>
+<text x="364" y="339.5" font-size="15.5" font-family="Consolas, 'Courier New', monospace">***(đã che)***</text>
+<rect x="8" y="347.5" width="784" height="26.5" fill="#FFFFFF" stroke="#D5DCE4" stroke-width="0.6"/>
+<text x="12" y="366.0" font-size="15.5" font-family="Consolas, 'Courier New', monospace">19</text>
+<text x="52" y="366.0" font-size="15.5" font-family="Consolas, 'Courier New', monospace">0.052</text>
+<text x="122" y="366.0" font-size="15.5">broker → client</text>
+<text x="272" y="366.0" font-size="15.5" font-weight="700" fill="#C62828">MQTT</text>
+<text x="364" y="366.0" font-size="15.5" font-family="Consolas, 'Courier New', monospace">Connect Ack (return code 0)</text>
+<rect x="8" y="374.0" width="784" height="67.4" fill="#FDECEC" stroke="#D5DCE4" stroke-width="0.6"/>
+<text x="12" y="392.4" font-size="15.5" font-family="Consolas, 'Courier New', monospace">21</text>
+<text x="52" y="392.4" font-size="15.5" font-family="Consolas, 'Courier New', monospace">0.052</text>
+<text x="122" y="392.4" font-size="15.5">client → broker</text>
+<text x="272" y="392.4" font-size="15.5" font-weight="700" fill="#C62828">MQTT</text>
+<text x="364" y="392.4" font-size="15.5" font-family="Consolas, 'Courier New', monospace">Publish Message QoS 1 [khoacua/nhom3-a7f2/cua-gia</text>
+<text x="364" y="412.9" font-size="15.5" font-family="Consolas, 'Courier New', monospace">/nhatky] {"boot":1,"stt":1,"su_kien":"mo","cach":</text>
+<text x="364" y="433.4" font-size="15.5" font-family="Consolas, 'Courier New', monospace">"the","ma":"DE:AD:BE:EF","lydo":"The hop le"}</text>
+<rect x="8" y="441.4" width="784" height="26.5" fill="#FFFFFF" stroke="#D5DCE4" stroke-width="0.6"/>
+<text x="12" y="459.8" font-size="15.5" font-family="Consolas, 'Courier New', monospace">22</text>
+<text x="52" y="459.8" font-size="15.5" font-family="Consolas, 'Courier New', monospace">0.053</text>
+<text x="122" y="459.8" font-size="15.5">broker → client</text>
+<text x="272" y="459.8" font-size="15.5" font-weight="700" fill="#C62828">MQTT</text>
+<text x="364" y="459.8" font-size="15.5" font-family="Consolas, 'Courier New', monospace">Publish Ack</text>
+<rect x="8" y="467.8" width="784" height="26.5" fill="#F5F7FA" stroke="#D5DCE4" stroke-width="0.6"/>
+<text x="12" y="486.3" font-size="15.5" font-family="Consolas, 'Courier New', monospace">23</text>
+<text x="52" y="486.3" font-size="15.5" font-family="Consolas, 'Courier New', monospace">0.053</text>
+<text x="122" y="486.3" font-size="15.5">client → broker</text>
+<text x="272" y="486.3" font-size="15.5" font-weight="700" fill="#C62828">MQTT</text>
+<text x="364" y="486.3" font-size="15.5" font-family="Consolas, 'Courier New', monospace">Disconnect Req</text>
+<text x="12" y="536.3" font-size="17" font-weight="700" fill="#2E7D46">Cổng 8883, TLS 1.3 — bat-goi-sau.pcap (40 gói, kết nối thứ nhất)</text>
+<text x="12" y="556.3" font-size="14" fill="#555555">Chỉ còn bản ghi TLS: không thấy tên tài khoản, mật khẩu, topic hay JSON (nội dung nằm trong Application Data).</text>
+<rect x="8" y="568.3" width="784" height="26.5" fill="#E8EEF6" stroke="#9AA8B8"/>
+<text x="12" y="587.7" font-size="14.5" font-weight="700">Số</text>
+<text x="52" y="587.7" font-size="14.5" font-weight="700">Giờ (s)</text>
+<text x="122" y="587.7" font-size="14.5" font-weight="700">Chiều</text>
+<text x="272" y="587.7" font-size="14.5" font-weight="700">Giao thức</text>
+<text x="364" y="587.7" font-size="14.5" font-weight="700">Nội dung (Info)</text>
+<rect x="8" y="594.7" width="784" height="26.5" fill="#FFFFFF" stroke="#D5DCE4" stroke-width="0.6"/>
+<text x="12" y="613.2" font-size="15.5" font-family="Consolas, 'Courier New', monospace">4</text>
+<text x="52" y="613.2" font-size="15.5" font-family="Consolas, 'Courier New', monospace">0.003</text>
+<text x="122" y="613.2" font-size="15.5">client → broker</text>
+<text x="272" y="613.2" font-size="15.5" font-weight="700" fill="#2E7D46">TLSv1.3</text>
+<text x="364" y="613.2" font-size="15.5" font-family="Consolas, 'Courier New', monospace">Client Hello</text>
+<rect x="8" y="621.2" width="784" height="67.4" fill="#F5F7FA" stroke="#D5DCE4" stroke-width="0.6"/>
+<text x="12" y="639.7" font-size="15.5" font-family="Consolas, 'Courier New', monospace">6</text>
+<text x="52" y="639.7" font-size="15.5" font-family="Consolas, 'Courier New', monospace">0.003</text>
+<text x="122" y="639.7" font-size="15.5">broker → client</text>
+<text x="272" y="639.7" font-size="15.5" font-weight="700" fill="#2E7D46">TLSv1.3</text>
+<text x="364" y="639.7" font-size="15.5" font-family="Consolas, 'Courier New', monospace">Server Hello, Change Cipher Spec, Application</text>
+<text x="364" y="660.1" font-size="15.5" font-family="Consolas, 'Courier New', monospace">Data (23 B), Application Data (999 B),</text>
+<text x="364" y="680.6" font-size="15.5" font-family="Consolas, 'Courier New', monospace">Application Data (96 B), Application Data (69 B)</text>
+<rect x="8" y="688.6" width="784" height="26.5" fill="#FFFFFF" stroke="#D5DCE4" stroke-width="0.6"/>
+<text x="12" y="707.0" font-size="15.5" font-family="Consolas, 'Courier New', monospace">8</text>
+<text x="52" y="707.0" font-size="15.5" font-family="Consolas, 'Courier New', monospace">0.004</text>
+<text x="122" y="707.0" font-size="15.5">client → broker</text>
+<text x="272" y="707.0" font-size="15.5" font-weight="700" fill="#2E7D46">TLSv1.3</text>
+<text x="364" y="707.0" font-size="15.5" font-family="Consolas, 'Courier New', monospace">Change Cipher Spec, Application Data (69 B)</text>
+<rect x="8" y="715.0" width="784" height="26.5" fill="#F5F7FA" stroke="#D5DCE4" stroke-width="0.6"/>
+<text x="12" y="733.5" font-size="15.5" font-family="Consolas, 'Courier New', monospace">9</text>
+<text x="52" y="733.5" font-size="15.5" font-family="Consolas, 'Courier New', monospace">0.004</text>
+<text x="122" y="733.5" font-size="15.5">broker → client</text>
+<text x="272" y="733.5" font-size="15.5" font-weight="700" fill="#2E7D46">TLSv1.3</text>
+<text x="364" y="733.5" font-size="15.5" font-family="Consolas, 'Courier New', monospace">Application Data (266 B)</text>
+<rect x="8" y="741.5" width="784" height="26.5" fill="#FFFFFF" stroke="#D5DCE4" stroke-width="0.6"/>
+<text x="12" y="760.0" font-size="15.5" font-family="Consolas, 'Courier New', monospace">10</text>
+<text x="52" y="760.0" font-size="15.5" font-family="Consolas, 'Courier New', monospace">0.004</text>
+<text x="122" y="760.0" font-size="15.5">client → broker</text>
+<text x="272" y="760.0" font-size="15.5" font-weight="700" fill="#2E7D46">TLSv1.3</text>
+<text x="364" y="760.0" font-size="15.5" font-family="Consolas, 'Courier New', monospace">Application Data (74 B)</text>
+<rect x="8" y="768.0" width="784" height="26.5" fill="#F5F7FA" stroke="#D5DCE4" stroke-width="0.6"/>
+<text x="12" y="786.4" font-size="15.5" font-family="Consolas, 'Courier New', monospace">11</text>
+<text x="52" y="786.4" font-size="15.5" font-family="Consolas, 'Courier New', monospace">0.004</text>
+<text x="122" y="786.4" font-size="15.5">broker → client</text>
+<text x="272" y="786.4" font-size="15.5" font-weight="700" fill="#2E7D46">TLSv1.3</text>
+<text x="364" y="786.4" font-size="15.5" font-family="Consolas, 'Courier New', monospace">Application Data (266 B)</text>
+<rect x="8" y="794.4" width="784" height="26.5" fill="#FFFFFF" stroke="#D5DCE4" stroke-width="0.6"/>
+<text x="12" y="812.9" font-size="15.5" font-family="Consolas, 'Courier New', monospace">13</text>
+<text x="52" y="812.9" font-size="15.5" font-family="Consolas, 'Courier New', monospace">0.046</text>
+<text x="122" y="812.9" font-size="15.5">broker → client</text>
+<text x="272" y="812.9" font-size="15.5" font-weight="700" fill="#2E7D46">TLSv1.3</text>
+<text x="364" y="812.9" font-size="15.5" font-family="Consolas, 'Courier New', monospace">Application Data (21 B)</text>
+<rect x="8" y="820.9" width="784" height="26.5" fill="#F5F7FA" stroke="#D5DCE4" stroke-width="0.6"/>
+<text x="12" y="839.3" font-size="15.5" font-family="Consolas, 'Courier New', monospace">15</text>
+<text x="52" y="839.3" font-size="15.5" font-family="Consolas, 'Courier New', monospace">0.046</text>
+<text x="122" y="839.3" font-size="15.5">client → broker</text>
+<text x="272" y="839.3" font-size="15.5" font-weight="700" fill="#2E7D46">TLSv1.3</text>
+<text x="364" y="839.3" font-size="15.5" font-family="Consolas, 'Courier New', monospace">Application Data (186 B)</text>
+<rect x="8" y="847.3" width="784" height="26.5" fill="#FFFFFF" stroke="#D5DCE4" stroke-width="0.6"/>
+<text x="12" y="865.8" font-size="15.5" font-family="Consolas, 'Courier New', monospace">16</text>
+<text x="52" y="865.8" font-size="15.5" font-family="Consolas, 'Courier New', monospace">0.046</text>
+<text x="122" y="865.8" font-size="15.5">broker → client</text>
+<text x="272" y="865.8" font-size="15.5" font-weight="700" fill="#2E7D46">TLSv1.3</text>
+<text x="364" y="865.8" font-size="15.5" font-family="Consolas, 'Courier New', monospace">Application Data (21 B)</text>
+<rect x="8" y="873.8" width="784" height="26.5" fill="#F5F7FA" stroke="#D5DCE4" stroke-width="0.6"/>
+<text x="12" y="892.3" font-size="15.5" font-family="Consolas, 'Courier New', monospace">17</text>
+<text x="52" y="892.3" font-size="15.5" font-family="Consolas, 'Courier New', monospace">0.046</text>
+<text x="122" y="892.3" font-size="15.5">client → broker</text>
+<text x="272" y="892.3" font-size="15.5" font-weight="700" fill="#2E7D46">TLSv1.3</text>
+<text x="364" y="892.3" font-size="15.5" font-family="Consolas, 'Courier New', monospace">Application Data (19 B)</text>
+<rect x="8" y="900.3" width="784" height="26.5" fill="#FFFFFF" stroke="#D5DCE4" stroke-width="0.6"/>
+<text x="12" y="918.7" font-size="15.5" font-family="Consolas, 'Courier New', monospace">18</text>
+<text x="52" y="918.7" font-size="15.5" font-family="Consolas, 'Courier New', monospace">0.046</text>
+<text x="122" y="918.7" font-size="15.5">client → broker</text>
+<text x="272" y="918.7" font-size="15.5" font-weight="700" fill="#2E7D46">TLSv1.3</text>
+<text x="364" y="918.7" font-size="15.5" font-family="Consolas, 'Courier New', monospace">Application Data (19 B)</text>
+<rect x="8" y="926.7" width="784" height="26.5" fill="#F5F7FA" stroke="#D5DCE4" stroke-width="0.6"/>
+<text x="12" y="945.2" font-size="15.5" font-family="Consolas, 'Courier New', monospace">19</text>
+<text x="52" y="945.2" font-size="15.5" font-family="Consolas, 'Courier New', monospace">0.046</text>
+<text x="122" y="945.2" font-size="15.5">broker → client</text>
+<text x="272" y="945.2" font-size="15.5" font-weight="700" fill="#2E7D46">TLSv1.3</text>
+<text x="364" y="945.2" font-size="15.5" font-family="Consolas, 'Courier New', monospace">Application Data (19 B)</text>
+<text x="12" y="975" font-size="13.5" fill="#555555">In bằng bao-cao/word/ve-bat-goi.py từ hai tệp pcap gốc, cột theo Wireshark; bỏ các gói TCP không có dữ liệu.</text>
+<text x="12" y="994" font-size="13.5" fill="#555555">Lưu lượng là luồng dựng sẵn bằng script trên broker thử, không phải lưu lượng của ESP32.</text>
+</g></svg>

@@ -1,0 +1,106 @@
+BẰNG CHỨNG — TẬP DƯỢT KỊCH BẢN DEMO LẦN 3 (12/10/2026, 21:49–22:21), LẦN ĐẦU ĐI ĐÚNG ĐƯỜNG VELXIO TRÊN TRÌNH DUYỆT
+Người tập: tác tử tập dượt (không phải ba thành viên), dùng trình duyệt tích hợp và Chromium headless của Playwright,
+không mở cửa sổ thật. Số liệu dưới đây chép từ log của chính buổi tập: dòng SSE mà server đẩy xuống (giờ máy, ms),
+log của wokwi/chay-velxio.py (giây tính từ lúc ESP32 ảo khởi động), log server, và biên bản người tập. Các log gốc nằm
+trong thư mục tạm của phiên, không commit. File KHÔNG chứa mật khẩu / khóa.
+Hai lần tập trước: tap-kich-ban.json (lần 1), tap-duot-12-10-lan-2.txt (lần 2) — cả hai lái ESP32 ảo qua chay-velxio.py.
+
+================================================================================================================
+A. VELXIO TRONG TRÌNH DUYỆT (đường demo chính thức: tab Mô phỏng nhúng localhost:3080/editor/)
+================================================================================================================
+Nạp firmware bản nộp (zip do wokwi/sang-velxio.py sinh) vào Velxio editor ở một tab riêng (nạp vào iframe phải qua hộp
+thoại chọn file của hệ điều hành). Thao tác: File -> Import project -> Skip (hộp "Required libraries", 7 thư viện)
+-> Cancel (hộp "Start a new project", hiện mỗi lần Velxio tải mới) -> Run. Ba lần Run.
+
+A1. NGON 1 / NGON 2 KHÔNG CÓ TÁC DỤNG trên Velxio trong trình duyệt (lần Run 3, lúc mạch SPICE còn tốt)
+  21:59:26  DAT THE 2      -> nhatky "mo / the DE:AD:BE:EF", web thấy sau 0,18 s          CÓ
+  21:59:40  EXIT           -> nhatky "mo / nut", web thấy sau 0,13 s                       CÓ
+  21:59:33 – 22:00:40  NGON 1 bấm 5 lần, giữ 150 / 150 / 300 / 1000 / 2500 ms              KHÔNG có sự kiện nào
+            NGON 2 bấm 2 lần, giữ 200 / 1500 ms                                             KHÔNG có sự kiện nào
+  Dòng SSE: không có tin nhatky nào của cua-chinh từ 21:59:40.217 (EXIT) tới 22:05:28.617 (lệnh xoa_the từ web).
+  Đối chứng bằng Chromium headless (nhấn chuột thật, giữ 400 ms): NGON 1, NGON 2 vẫn im; DAT THE 2 có phản ứng.
+  Nguyên nhân (đọc zip do sang-velxio.py sinh và console của Velxio):
+   (1) hai nút NGON nối vào GPIO 34/35 — chân chỉ vào, KHÔNG có điện trở kéo lên. Không ai đặt mức nghỉ thì chân đọc 0
+       (như đang giữ nút), chip không bao giờ thấy sườn xuống. chay-velxio.py tự đặt mức 1 cho các chân này (ghi chú
+       dòng 44, 713 của runner) nên hai lần tập bằng máy không lộ lỗi; giao diện Velxio trên trình duyệt thì không đặt.
+   (2) vt1:NGON1 nối vào esp32:0 nhưng board ESP32 của Velxio không có chân 0:
+       console "[pinPositionCalculator] Pin 0 not found on component esp32".
+  Hệ quả với kịch bản: cảnh 1 (vân tay đúng) và cả cảnh 2 (5 lần ngón lạ -> khóa tạm) không làm được trên iframe.
+
+A2. MÔ PHỎNG MẠCH (SPICE) CỦA VELXIO SẬP 2/3 LẦN RUN; SAU ĐÓ MỌI NÚT TRÊN CANVAS ĐỀU CHẾT
+  Lần Run 1: console liên tục "[circuit-sim] mcu-edge solve failed: memory access out of bounds", nhãn "SPICE 0 nets".
+             Ngay sau khi nối broker có một sự kiện ma: 21:49:54.262 nhatky stt 2 "tu_choi · van_tay · ma 0 · Van tay
+             khong co trong kho", sai = 1 (không ai bấm gì; web hiện "Sai liên tiếp 1/5"). DAT THE 1, EXIT, mọi nút khác
+             không ăn.
+  Lần Run 2: không sập.
+  Lần Run 3: chạy tốt khoảng 10 phút rồi sập lúc 22:05:38 ngay cú bấm DAT THE 2 đầu tiên:
+             "[circuit-sim] solve failed: Maximum call stack size exceeded", nhãn chuyển "SPICE 0 nets"; 5 lần quẹt sau
+             đó không ra sự kiện nào.
+  Lần chạy headless ngắn (khoảng 1 phút): không sập.
+  Cách gỡ đã làm: Stop -> tải lại trang Velxio -> File -> Import project -> Run -> thêm lại thẻ (Velxio xóa flash).
+
+A3. BỐ CỤC "DEMO CHIA ĐÔI" Ở 1024×768 (trình duyệt tích hợp)
+  - Iframe Velxio chuyển sang bố cục hẹp: hai thẻ "</> Code" và "Circuit", mặc định mở thẻ Code (không thấy mạch);
+    thẻ Circuit KHÔNG có nút Run / Stop (nút Run chỉ ở thẻ Code).
+  - Cột phải chỉ thấy ô "Cửa chính" và ô "Cửa giả"; "Nhật ký ra vào" phải cuộn qua cả hai ô mới thấy; bật cua-gia
+    (T−10 bước 9) càng đẩy nhật ký xuống. Bộ lọc mặc định "Mọi cửa" trộn sự kiện của cua-gia.
+  - Nhãn nút trên canvas rất nhỏ khi chiếu (ảnh bao-cao/anh/04-mo-phong-demo-1024.png).
+  - Căn khung cho thấy cả TFT, EXIT (bên trái ESP32) và 4 nút mất khoảng 1,5 phút: thu nhỏ còn 81 %, kéo khung code
+    sang một bên; kéo canvas có lúc kéo nhầm linh kiện (đã kéo lệch đèn LED).
+
+A4. THỜI GIAN
+  - Bấm Run tới lúc web thấy cửa online: 16–18 s (hai lần đo bằng đồng hồ của người tập).
+  - Bắt tay TLS do firmware tự in: 5.777 ms (lần chạy runner 60 s), 6.448 ms (runner, lần tập chính), 5.538 ms (lúc
+    nối lại ở cảnh 5); người tập đọc thêm 5,7 s ở Serial của Velxio trong trình duyệt.
+
+================================================================================================================
+B. LỆNH DÁN SẴN TRONG CHECKLIST: thiếu --giay
+================================================================================================================
+  22:06:58 chạy nguyên văn `cd khoa-cua/wokwi && python chay-velxio.py ../firmware-ban-nop --dieu-khien 8799`:
+  runner in "chạy tối đa 60 s" rồi "dừng sau 60.5 s" (mặc định --giay 60). Phần máy của tap-kich-ban.mjs cần 99–118 s,
+  riêng cảnh 5 đã hơn 60 s -> ESP32 ảo dừng giữa buổi tập. Lần tập chính chạy lại với --giay 1500 ("chạy tối đa 1500 s").
+
+================================================================================================================
+C. CẢNH 4 — LỆNH CỦA TV2 (chép nguyên văn từ kich-ban-demo.md mục 4)
+================================================================================================================
+  (a) nối không mật khẩu: "Connection error: Connection Refused: not authorised." — mã thoát 5.
+  grep log broker: "2026-10-12T15:11:36: Client auto-… disconnected, not authorised." — log broker ghi giờ UTC
+  (15:11 UTC = 22:11 giờ Việt Nam), dễ bị hỏi "vì sao giờ sai".
+  Script kẻ tấn công trên firmware (Velxio, cua-chinh): sai_dinh_dang (runner 166,6 s), nonce_cu (168,6 s), ky_sai
+  (170,6 s); server ghi lenh_la ×2, phanhoi_id_la ×2, lenh_lap_lai, phat_lai_bi_chan.
+
+================================================================================================================
+D. CẢNH 5 — RỚT MẠNG RỒI GỬI BÙ (firmware trên Velxio, ngắt mạng docker của container velxio)
+================================================================================================================
+  mốc 0 = 22:12:31,8 lúc ngắt mạng (docker network disconnect khoacua velxio)
+   +33,8 s  web nhận ketnoi = offline (SSE 22:13:05.664)
+   +49,2 s  firmware tự biết mất broker, bắt đầu nối lại (runner 298,3 s "Dang noi TLS ..."); TFT đổi sang WIFI ở
+            +49,6 s (người tập ghi)
+   +62,5 s  quẹt DAT THE 2 -> cửa mở tại chỗ (runner 311,6 s "Quet the DE:AD:BE:EF", "[MO] The hop le")
+   +62,9 s  nối lại mạng (docker network connect --ip 10.89.0.20 khoacua velxio)
+   +68,4 s  lần bắt tay bắt đầu lúc còn đứt mạng hỏng: "TLS that bai sau 18109 ms: mbedtls -0x0001 ERROR - Generic error"
+            (runner 317,5 s), "Thu lai sau 2128 ms"
+   +76,8 s  bắt tay lại xong "bat tay TLS 5538 ms" (runner 325,9 s); web nhận online (SSE 22:13:48.557), tức khoảng 13,8 s
+            SAU KHI NỐI MẠNG; ngay sau đó nhatky stt 16 "mo / the" tới với giờ gốc t = 1791818007 (gửi bù).
+  Cả cảnh tốn khoảng 77 s phần máy. So với kịch bản: offline (30–46 s), TFT (45–61 s), mất mạng tổng (63 s) nằm trong
+  khoảng đã ghi; "online lại ≈ 6 s sau khi nối" và cột "58–71 s" thì không: lần này online lại sau 13,8 s vì bắt tay đang
+  dở lúc mất mạng phải chờ hỏng (18,1 s) rồi thử lại.
+
+================================================================================================================
+E. DỰ PHÒNG BẰNG THIẾT BỊ GIẢ cua-gia (tab Thiết bị giả)
+================================================================================================================
+  Chạy được: ngón đúng -> web thấy sau 0,06 s; 5 lần ngón lạ -> khóa 30 s; thẻ đúng bị từ chối "Đang khóa tạm"; Exit vẫn
+  mở; mat_mang 60 s -> offline sau 0,01 s (SSE 22:15:14.342), online lại sau 60,1 s (22:16:14.422), gửi bù với giờ gốc;
+  `tan-cong-b.mjs --cua cua-gia` (22:16:27–22:16:39) -> sai_dinh_dang, nonce_cu, ky_sai.
+  Vướng:
+  - Bấm một nút ở tab Thiết bị giả thì dòng "✓ … đã gửi" hiện vài giây ở ô Tiến trình, đẩy khối "Thao tác tại cửa"
+    xuống khoảng 20 px: bấm "Ngón lạ" 5 lần cách 2 s ở tọa độ cố định thì 4 lần trượt.
+  - Muốn bấm Hủy khóa tạm phải chuyển sang tab Điều khiển; một lần lỡ hạn 30 s: khóa tự hết, bậc khóa GIỮ 1, nên lần khóa
+    sau là 60 s. Câu "hủy từ web thì bậc về 0" chỉ đúng khi bấm Hủy kịp trong lúc còn khóa.
+
+================================================================================================================
+F. TIN THỬ CỦA NHÓM KHÁC LỌT VÀO TAB BẢO MẬT
+================================================================================================================
+  21:49:40.587 (server đang chạy): ca W02 của broker/kiem-tra-windows.py ghi "kiem-tra-broker kt-win-1791816579" vào
+  khoacua/nhom3-a7f2/cua-gia/nhatky -> SSE "tin_sai" (không phải JSON) -> tab Bảo mật, mục "Tin sai hợp đồng (1)", nằm
+  đó suốt buổi demo. Lời dặn "chạy kiểm broker khi server tắt" mới nhắc kiem-tra-broker.sh.

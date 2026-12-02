@@ -1,0 +1,81 @@
+BẰNG CHỨNG — BẮT GÓI TRƯỚC / SAU KHI BẬT TLS (kiểu tấn công 6 "Sniff data on private network", bao-mat/README.md mục 5)
+Sinh bằng: broker/bat-goi.sh (chạy trong WSL), kèm hai file pcap bat-goi-truoc.pcap / bat-goi-sau.pcap cùng thư mục.
+Chạy 2026-10-12, mở lại bằng Wireshark được. File này KHÔNG chứa mật khẩu thật.
+
+ĐÍNH CHÍNH (soát lại 12/10/2026 tối):
+- Phần "SAU" dưới đây ghi "TLS 1.2" là NHẦM. Đọc gói Server Hello trong bat-goi-sau.pcap (gói số 6): phần mở rộng
+  supported_versions = 0x0304, bộ mã 0x1302 => TLS 1.3, TLS_AES_256_GCM_SHA384 (client là mosquitto_pub / OpenSSL
+  trong container, không phải ESP32; ESP32 dùng TLS 1.2 ECDHE-ECDSA-AES128-GCM-SHA256, xem thu-tls-velxio.txt).
+  Mẫu "Server Hello + Change Cipher Spec + Application Data" ngay trong gói 6 cũng là dấu hiệu của TLS 1.3.
+- Lưu lượng là LUỒNG DỰNG SẴN bằng script: lệnh "mo" có chữ ký toàn số 0 (không do server ký), và sự kiện nhatky do
+  tài khoản may-chu "thử ghi" — ACL chặn may-chu ghi nhatky nên broker bỏ tin đó, nhưng nội dung vẫn đi qua đường
+  truyền nên vẫn nằm trong pcap. ESP32 / Velxio KHÔNG tham gia phép thử này. Bắt gói khi firmware thật sự nối vào
+  broker (1883 rồi 8883) chưa làm.
+- Bảng giải mã từng gói (cột theo Wireshark, mật khẩu thử đã che): bao-cao/hinh/bat-goi-giai-ma.svg, sinh bằng
+  bao-cao/word/ve-bat-goi.py từ hai tệp pcap này.
+================================================================================================================
+
+CÁCH LÀM (để chạy lại được)
+- Bắt gói NGAY TRONG network namespace của broker: docker run --network container:<broker> ... tcpdump -i any,
+  nên thấy đúng những byte đi qua card mạng của broker — không phải sửa gì trên máy. Image bắt gói: alpine của
+  eclipse-mosquitto:2.0.22 + "apk add tcpdump" (tcpdump 4.99.5, libpcap 1.10.7), đóng băng thành image tạm.
+- KHÔNG bắt trên broker THẬT. Chạy trên BROKER THỬ (broker/broker-thu.sh): broker thử dùng ĐÚNG cấu hình broker
+  thật (mosquitto.conf, acl.mau giống hệt, cùng chứng chỉ server, cùng tham số container của chay-broker.sh) nhưng
+  tài khoản + K_goc là đồ bỏ đi, sinh mới mỗi lần bật và xóa khi tắt. Vì vậy mật khẩu lọt vào pcap cổng 1883 là
+  MẬT KHẨU THỬ (chỉ sống trong /tmp của WSL, mất khi tắt broker thử), không phải mật khẩu thật của hệ thống.
+- Bên gửi: tài khoản broker `may-chu` (thử) publish, qua một container phụ; mật khẩu đưa vào bằng file tùy chọn
+  (XDG_CONFIG_HOME), không nằm trên dòng lệnh. Hai việc: gửi một LỆNH mở cửa {"id","lenh":"mo",...} tới
+  khoacua/<nha>/cua-gia/lenh (ACL cho may-chu ghi +/lenh), và thử ghi một sự kiện tới .../nhatky.
+- Trong phần "TRƯỚC" dưới đây, mật khẩu thử đã được script CHE bằng ***MAT-KHAU-DA-CHE*** trước khi in. Hai file
+  .pcap thì giữ nguyên byte gốc (mật khẩu thử ở dạng rõ trong bat-goi-truoc.pcap — đó chính là điều cần chứng minh;
+  tài khoản thử đó không còn tồn tại sau khi tắt broker thử).
+
+Dòng ký tự lạ ở đầu mỗi dòng -A dưới đây là các byte nhị phân của gói (địa chỉ IP/TCP), tcpdump in ra dạng ".".
+
+----------------------------------------------------------------------------------------------------------------
+TRƯỚC — cổng 1883 KHÔNG TLS (nhưng vẫn phải có mật khẩu): đọc được HẾT
+----------------------------------------------------------------------------------------------------------------
+pcap: bat-goi-truoc.pcap, 26 gói, 2771 byte.
+tcpdump -A (mật khẩu đã che ***), các dòng đọc được:
+
+  ...MQTT...<....may-chu. ***MAT-KHAU-DA-CHE***
+  ...khoacua/nhom3-a7f2/cua-gia/lenh..{"id":"demo-batgoi","lenh":"mo","nonce":"0f1e2d3c4b5a6978","ky":"0000...0000"}
+  ...MQTT...<....may-chu. ***MAT-KHAU-DA-CHE***
+  ...khoacua/nhom3-a7f2/cua-gia/nhatky..{"boot":1,"stt":1,"su_kien":"mo","cach":"the","ma":"DE:AD:BE:EF","lydo":"The hop le"}
+
+=> Trong gói CONNECT đọc thẳng được tên đăng nhập `may-chu` và mật khẩu (ở đây đã che). Trong gói PUBLISH đọc
+   thẳng được tên topic và toàn bộ JSON: lệnh "mo" với nonce + chữ ký, và sự kiện nhật ký với UID thẻ DE:AD:BE:EF.
+   Kẻ bắt gói trong mạng này lấy được mật khẩu MQTT và đọc được mọi lệnh / nhật ký. (Chữ ký HMAC + nonce vẫn chặn
+   hắn MỞ được cửa — đó là lớp B — nhưng tính bí mật thì đã mất hẳn.)
+
+----------------------------------------------------------------------------------------------------------------
+SAU — cổng 8883 TLS (ghi nhầm 1.2 lúc đầu; thực tế TLS 1.3, xem ĐÍNH CHÍNH): chỉ còn bản ghi TLS, không đọc được nội dung
+----------------------------------------------------------------------------------------------------------------
+pcap: bat-goi-sau.pcap, 40 gói, 13501 byte. Cùng một việc (CONNECT + 2 PUBLISH) nhưng qua TLS.
+tcpdump không tự giải mã TLS ở cổng 8883; nhận diện loại bản ghi bằng byte content-type + phiên bản (03 0x) đầu mỗi record:
+
+  Handshake   (16 03 0x): 4 record   (ClientHello / ServerHello / ... bắt tay TLS)
+  AppData     (17 03 0x): 20 record  (CONNECT, PUBLISH, CONNACK, PUBACK... đã mã hoá)
+  ChangeCipher(14 03 0x): 2 record
+
+Tìm chữ 'may-chu' / '"lenh"' / 'nhatky' / 'DE:AD' / 'cua-gia' / mật khẩu trong toàn bộ tải TLS:
+  số dòng đọc được: 0   (không đọc được nội dung nào)
+
+Vài dòng -A đầu của tải (minh hoạ: toàn byte mã hoá):
+  Y.H.Z"...a....................
+  Y.."..ZkO....a................
+  Y.H.Z"...a.kO.............
+
+=> Sau khi bật TLS, cùng tài khoản và cùng lệnh đi qua đường truyền chỉ còn là bản ghi TLS. Không còn thấy tên tài
+   khoản, mật khẩu, tên topic hay JSON. Username/mật khẩu nằm trong Application Data đã mã hoá (MQTT CONNECT đi
+   SAU khi bắt tay TLS xong), nên không rút ra được. Phiên bắt được ở đây là TLS 1.3 (TLS_AES_256_GCM_SHA384,
+   trao đổi khóa ECDHE nên có forward secrecy; client là mosquitto_pub / OpenSSL, xem ĐÍNH CHÍNH). ESP32 dùng TLS 1.2
+   với bộ mã ECDHE-ECDSA-AES128-GCM-SHA256 (thu-tls-velxio.txt), cũng mã hóa có xác thực và có forward secrecy, nên
+   kết luận "không đọc được nội dung" áp dụng cho cả hai phiên bản; riêng lưu lượng của ESP32 thì chưa bắt gói.
+
+KẾT LUẬN
+- 1883 không TLS: lộ mật khẩu + toàn bộ nội dung (chỉ còn HMAC chặn việc ra lệnh). 8883 TLS: không lộ gì.
+- Vì vậy hệ thống dùng 8883 TLS cho mọi chặng MQTT. Lúc chạy phép thử này, cổng 1883 của broker thật còn nghe trong
+  mạng docker (không publish ra ngoài); sau đó listener 1883 đã bị tắt ở bản nộp (bao-mat/README.md rủi ro 19, đã xử
+  lý), broker thử của bat-goi.sh tự thêm 1883 vào bản sao cấu hình để có đối chứng. Hai file pcap kèm theo để mở lại
+  bằng Wireshark.

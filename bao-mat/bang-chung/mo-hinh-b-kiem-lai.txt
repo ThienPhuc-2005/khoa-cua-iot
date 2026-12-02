@@ -1,0 +1,38 @@
+BẰNG CHỨNG — KIỂM LẠI KỊCH BẢN MÔ HÌNH B CÒN ĐÚNG (bao-mat/README.md mục 2, 7; kiểu tấn công 4)
+Chạy 2026-10-12 ~15:53 (+07). Bằng chứng gốc, đầy đủ hơn: server-kiem-tra.txt mục 6 (thiết bị giả TS + broker thật)
+và firmware-velxio.txt mục 5, 12.2 (firmware bản nộp trên Velxio). File này chỉ là lần CHẠY LẠI NHANH để xác nhận.
+File KHÔNG chứa mật khẩu / khóa thật.
+================================================================================================================
+
+CÁCH CÔ LẬP (không đụng gì đang chạy)
+- Hoàn toàn trên BROKER THỬ (broker/broker-thu.sh, 127.0.0.1:18885): tài khoản + K_goc bỏ đi, sinh mới, xóa sau.
+- KHÔNG đụng broker thật, KHÔNG đụng server dashboard đang chạy (giữ bi-mat/may-ky.lock), KHÔNG đụng firmware
+  trên Velxio. Harness: scratchpad/f3-mohinhb.mts, chạy bằng tsx.
+- Dùng ĐÚNG mã của bản nộp, không viết lại: thiết bị = dashboard/may-chu/thiet-bi-gia/chay.ts (fork như tab
+  "Thiết bị giả"); ký = dashboard/may-chu/ky-lenh.ts (taoLenh/kyLenh). Harness KHÔNG gọi giuQuyenKy() nên không
+  phải "server ký thứ hai" (giống firmware-ban-nop/thu-dau-cuoi.ts, HANDOFF.md).
+- Thiết bị giả `cua-gia` nối broker thử (TLS, tài khoản thử). Kẻ tấn công = tài khoản `ke-tan-cong` thử (ACL
+  mô hình B: đọc +/trangthai, đọc/ghi +/lenh). Người quan sát = tài khoản `may-chu` thử đọc phanhoi của cua-gia.
+
+KẾT QUẢ (3 ca, đều ĐÚNG như thiết kế)
+
+== CA 1: nối KHÔNG mật khẩu qua TLS -> broker từ chối ==
+  Client ẩn danh nối mqtts://127.0.0.1:18885 (không username/password):
+  => "Connection refused: Not authorized"  (CONNACK not authorized; allow_anonymous false — lớp A chặn).
+
+== CA 2: ký sai -> ky_sai (lớp B, trên thiết bị) ==
+  ke-tan-cong đọc nonce hiện tại từ trangthai (7b12e9656174641e), gửi lệnh mở với chữ ký toàn số 0:
+    {"id":"ksai01","lenh":"mo","nonce":"7b12e9656174641e","ky":"0000...0000"}
+  => phanhoi của thiết bị: lydo = ky_sai. Cửa KHÔNG mở. (HMAC chặn lệnh tự chế của kẻ đã vào broker.)
+
+== CA 3: phát lại lệnh thật đã dùng -> nonce_cu (lớp B) ==
+  Harness ký ĐÚNG một lệnh "mo" bằng K_cua(cua-gia) thử trên nonce 7b12e9656174641e:
+    {"id":"b27fad17bf73399b","nonce":"7b12e9656174641e","ky":"4e04...79b5","lenh":"mo"}
+  Gửi lần 1 => phanhoi lydo = da_mo (cửa mở; thiết bị đổi nonce ngay sau lệnh hợp lệ).
+  Một lệnh xen giữa (id khác) để dời idCuoi — vì phát lại ĐÚNG id vừa xử lý sẽ bị coi là tin QoS1 gửi lại
+    (trung_id) và thiết bị lặng (đúng thiết kế, kiemLenh bước 2). Kẻ tấn công thật phát lại lệnh cũ sau nhiều lệnh.
+  Phát lại y hệt tin lần 1 (nonce đã bị tiêu) => phanhoi lydo = nonce_cu. Cửa KHÔNG mở thêm.
+  (Nonce dùng một lần + thiết bị đổi nonce sau mỗi lệnh hợp lệ -> không phát lại được.)
+
+KẾT LUẬN: ky_sai = OK, da_mo = OK, nonce_cu (phát lại) = OK, ẩn danh bị từ chối = OK.
+Lớp A (TLS + mật khẩu + ACL) và lớp B (HMAC + nonce) vẫn chặn đúng kịch bản mô hình B như hai file bằng chứng gốc.

@@ -1,0 +1,111 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1100" height="680" viewBox="0 0 1100 680" role="img" aria-labelledby="tieu-de mo-ta">
+  <title id="tieu-de">Cây nguồn và ngân sách dòng của khóa cửa</title>
+  <desc id="mo-ta">Adapter 12 V 2 A cấp hai nhánh: tiếp điểm relay tới chốt G51 0,6 A và LM2596 hạ xuống 5 V. Nhánh 5 V cấp cuộn relay 70 mA và ESP32 VIN qua AMS1117 ra 3,3 V cho ESP32 240 mA, AS608 120 mA, TFT 40 mA, còi 30 mA, RC522 26 mA (trang bán module). Tổng 12 V khoảng 0,88 A với dòng phát điển hình của ESP32, adapter dư khoảng 2,3 lần; xấu nhất (ESP32 500 mA theo khuyến nghị nguồn của Espressif, RC522 100 mA theo mức tối đa của bộ phát trong datasheet MFRC522) khoảng 1,05 A, dư khoảng 1,9 lần.</desc>
+  <defs>
+    <marker id="mDo" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto"><path d="M0,0 L10,5 L0,10 z" fill="#C62828"/></marker>
+    <marker id="mCam" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto"><path d="M0,0 L10,5 L0,10 z" fill="#E07B00"/></marker>
+    <marker id="mNau" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto"><path d="M0,0 L10,5 L0,10 z" fill="#8D6E00"/></marker>
+  </defs>
+  <rect x="0" y="0" width="1100" height="680" fill="#FFFFFF"/>
+  <g font-family="Segoe UI, Arial, Helvetica, sans-serif" fill="#1F2328">
+    <text x="550" y="32" text-anchor="middle" font-size="19" font-weight="700">Cây nguồn và ngân sách dòng (mọi tải cùng ở dòng lớn)</text>
+    <text x="550" y="54" text-anchor="middle" font-size="12.5" fill="#555555">ESP32 240 mA là dòng phát điển hình (datasheet ESP32); RC522 26 mA là thông số trên trang bán module. Đo lại ở Bài 0, ghi vào phan-cung.md</text>
+    <text x="550" y="72" text-anchor="middle" font-size="12.5" fill="#555555">"Xấu nhất" tính ESP32 500 mA (khuyến nghị nguồn của Espressif) và RC522 100 mA (dòng bộ phát tối đa, datasheet NXP MFRC522)</text>
+
+    <!-- Adapter -->
+    <rect x="30" y="260" width="200" height="108" rx="6" fill="#FDECEC" stroke="#C62828" stroke-width="1.6"/>
+    <text x="130" y="285" text-anchor="middle" font-size="14" font-weight="700">Adapter 12 V 2 A</text>
+    <text x="130" y="305" text-anchor="middle" font-size="12">cấp tối đa 2 A (24 W)</text>
+    <text x="130" y="323" text-anchor="middle" font-size="12">dùng ≈ 0,88 A (điển hình)</text>
+    <text x="130" y="341" text-anchor="middle" font-size="12" font-weight="700" fill="#2E7D46">dư ≈ 2,3 lần</text>
+    <text x="130" y="359" text-anchor="middle" font-size="11.5" fill="#555555">xấu nhất 1,05 A, dư ≈ 1,9 lần</text>
+
+    <!-- Thanh 12 V -->
+    <line x1="230" y1="305" x2="270" y2="305" stroke="#C62828" stroke-width="3"/>
+    <line x1="270" y1="130" x2="270" y2="470" stroke="#C62828" stroke-width="3"/>
+    <circle cx="270" cy="305" r="4" fill="#C62828"/>
+    <text x="262" y="230" text-anchor="end" font-size="13" font-weight="700" fill="#C62828">12 V</text>
+    <line x1="270" y1="130" x2="328" y2="130" stroke="#C62828" stroke-width="3" marker-end="url(#mDo)"/>
+    <line x1="270" y1="470" x2="328" y2="470" stroke="#C62828" stroke-width="3" marker-end="url(#mDo)"/>
+
+    <!-- Nhanh chot -->
+    <rect x="330" y="95" width="190" height="70" rx="6" fill="#FFFFFF" stroke="#C62828" stroke-width="1.4"/>
+    <text x="425" y="120" text-anchor="middle" font-size="13" font-weight="700">Tiếp điểm relay (NO)</text>
+    <text x="425" y="140" text-anchor="middle" font-size="12">chịu 10 A / 30 VDC</text>
+    <text x="425" y="157" text-anchor="middle" font-size="11.5" fill="#555555">đóng khi GPIO26 = mức cao</text>
+    <line x1="520" y1="130" x2="578" y2="130" stroke="#C62828" stroke-width="3" marker-end="url(#mDo)"/>
+    <rect x="580" y="95" width="220" height="70" rx="6" fill="#FDECEC" stroke="#C62828" stroke-width="1.4"/>
+    <text x="690" y="120" text-anchor="middle" font-size="13" font-weight="700">Chốt G51 12 V</text>
+    <text x="690" y="140" text-anchor="middle" font-size="12">0,60 A khi mở (4 s mỗi lần)</text>
+    <text x="690" y="157" text-anchor="middle" font-size="11.5" fill="#555555">+ diode 1N5406 (3 A, 600 V)</text>
+
+    <!-- LM2596 -->
+    <rect x="330" y="425" width="190" height="90" rx="6" fill="#FFF4E5" stroke="#E07B00" stroke-width="1.6"/>
+    <text x="425" y="449" text-anchor="middle" font-size="13" font-weight="700">LM2596 (hạ áp xung)</text>
+    <text x="425" y="468" text-anchor="middle" font-size="12">12 V → 5,0 V, hiệu suất ~80 %</text>
+    <text x="425" y="486" text-anchor="middle" font-size="12">lấy ≈ 0,28 A từ 12 V</text>
+    <text x="425" y="504" text-anchor="middle" font-size="12">tải 0,54 A / 3 A (18 %)</text>
+
+    <!-- Thanh 5 V -->
+    <line x1="520" y1="470" x2="560" y2="470" stroke="#E07B00" stroke-width="3"/>
+    <line x1="560" y1="320" x2="560" y2="560" stroke="#E07B00" stroke-width="3"/>
+    <circle cx="560" cy="470" r="4" fill="#E07B00"/>
+    <text x="552" y="400" text-anchor="end" font-size="13" font-weight="700" fill="#E07B00">5 V</text>
+    <line x1="560" y1="320" x2="598" y2="320" stroke="#E07B00" stroke-width="3" marker-end="url(#mCam)"/>
+    <line x1="560" y1="560" x2="598" y2="560" stroke="#E07B00" stroke-width="3" marker-end="url(#mCam)"/>
+
+    <rect x="600" y="290" width="200" height="60" rx="6" fill="#FFFFFF" stroke="#E07B00" stroke-width="1.4"/>
+    <text x="700" y="314" text-anchor="middle" font-size="13" font-weight="700">Cuộn relay + LED</text>
+    <text x="700" y="334" text-anchor="middle" font-size="12">≈ 70 mA khi hút</text>
+
+    <rect x="600" y="515" width="200" height="108" rx="6" fill="#FFFFFF" stroke="#8D6E00" stroke-width="1.4"/>
+    <text x="700" y="538" text-anchor="middle" font-size="13" font-weight="700">AMS1117 3,3 V (board)</text>
+    <text x="700" y="557" text-anchor="middle" font-size="12">≈ 0,47 A (47 % của 1 A)</text>
+    <text x="700" y="575" text-anchor="middle" font-size="12">xấu nhất ≈ 0,80 A (80 %)</text>
+    <text x="700" y="593" text-anchor="middle" font-size="11.5" fill="#555555">tỏa ≈ 0,8 W, xấu nhất ≈ 1,4 W</text>
+    <text x="700" y="611" text-anchor="middle" font-size="11.5" font-weight="700" fill="#8D6E00">điểm sát nhất</text>
+    <line x1="800" y1="560" x2="868" y2="560" stroke="#8D6E00" stroke-width="3" marker-end="url(#mNau)"/>
+    <text x="834" y="552" text-anchor="middle" font-size="13" font-weight="700" fill="#8D6E00">3,3 V</text>
+
+    <!-- Tai 3,3 V -->
+    <rect x="870" y="290" width="210" height="330" rx="6" fill="#FFFBEA" stroke="#8D6E00" stroke-width="1.4"/>
+    <text x="975" y="314" text-anchor="middle" font-size="13" font-weight="700">Tải 3,3 V (dòng lớn)</text>
+    <g font-size="12">
+      <text x="884" y="342">ESP32 phát (điển hình)</text><text x="1066" y="342" text-anchor="end">240 mA</text>
+      <text x="884" y="368">AS608 lúc quét</text><text x="1066" y="368" text-anchor="end">120 mA</text>
+      <text x="884" y="394">TFT + đèn nền</text><text x="1066" y="394" text-anchor="end">40 mA</text>
+      <text x="884" y="420">Còi đang kêu</text><text x="1066" y="420" text-anchor="end">30 mA</text>
+      <text x="884" y="446">RC522 lúc đọc thẻ</text><text x="1066" y="446" text-anchor="end">26 mA</text>
+      <text x="884" y="472">LED nguồn, CH340</text><text x="1066" y="472" text-anchor="end">~10 mA</text>
+    </g>
+    <line x1="884" y1="486" x2="1066" y2="486" stroke="#8D6E00"/>
+    <text x="884" y="508" font-size="12.5" font-weight="700">Cộng</text>
+    <text x="1066" y="508" text-anchor="end" font-size="12.5" font-weight="700">≈ 466 mA</text>
+    <text x="884" y="528" font-size="12" font-weight="700">Xấu nhất *</text>
+    <text x="1066" y="528" text-anchor="end" font-size="12" font-weight="700">≈ 800 mA</text>
+    <text x="884" y="546" font-size="11" fill="#555555">* ESP32 500 mA (Espressif khuyên</text>
+    <text x="884" y="561" font-size="11" fill="#555555">nguồn ≥ 500 mA); RC522 100 mA</text>
+    <text x="884" y="576" font-size="11" fill="#555555">(tối đa theo datasheet MFRC522)</text>
+    <text x="884" y="595" font-size="11" fill="#555555">Lúc chờ: ESP32 20–100 mA</text>
+    <text x="884" y="610" font-size="11" fill="#555555">(datasheet ESP32)</text>
+
+    <!-- Chong sut ap -->
+    <rect x="830" y="95" width="250" height="150" rx="6" fill="#F5F9FF" stroke="#2B5C9E" stroke-width="1.2"/>
+    <text x="844" y="117" font-size="13" font-weight="700" fill="#2B5C9E">Chống sụt áp khi chốt hút</text>
+    <text x="844" y="138" font-size="11.5">• Tụ 470–1000 µF ngay OUT LM2596</text>
+    <text x="844" y="156" font-size="11.5">• VIN không dưới ~4,7 V lúc chốt hút</text>
+    <text x="858" y="172" font-size="11.5">(AMS1117 cần chênh ~1,1 V)</text>
+    <text x="844" y="190" font-size="11.5">• Dây 12 V của chốt đi riêng, ngắn</text>
+    <text x="844" y="208" font-size="11.5">• Diode dập xung cảm ứng khi nhả</text>
+    <text x="844" y="226" font-size="11.5">• Chốt chỉ cấp điện 4 s mỗi lần mở</text>
+
+    <!-- Cong don -->
+    <rect x="30" y="530" width="500" height="128" rx="6" fill="#F2FAF4" stroke="#2E7D46" stroke-width="1.2"/>
+    <text x="44" y="551" font-size="13" font-weight="700" fill="#2E7D46">Cộng dồn (ESP32 lấy dòng phát điển hình 240 mA)</text>
+    <text x="44" y="571" font-size="12">5 V: 0,47 A (nhánh 3,3 V) + 0,07 A (relay) ≈ 0,54 A → 2,7 W</text>
+    <text x="44" y="589" font-size="12">12 V vào LM2596: 2,7 W ÷ 0,8 ÷ 12 V ≈ 0,28 A</text>
+    <text x="44" y="607" font-size="12">12 V tổng: 0,28 A + 0,60 A (chốt) ≈ 0,88 A → adapter 2 A dư ≈ 2,3 lần</text>
+    <text x="44" y="625" font-size="12">Chốt khởi động gấp 1,5 (0,9 A): tổng ≈ 1,18 A, vẫn dư ≈ 1,7 lần</text>
+    <text x="44" y="645" font-size="12" font-weight="700">Xấu nhất: 5 V ≈ 0,87 A; 12 V tổng ≈ 1,05 A → adapter dư ≈ 1,9 lần</text>
+  </g>
+</svg>
